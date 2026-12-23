@@ -18,7 +18,7 @@ function storage(): Storage | null {
 const PATHS: Record<WatchItem['kind'], string> = { token: '/token/', address: '/address/', validator: '/validator/' };
 
 export default function WatchlistPage() {
-  usePageMeta('Watchlist · SwiftExplorer', 'Saved tokens, wallets and validators on this device.');
+  usePageMeta('Watchlist · Swift Explorer', 'Saved tokens, wallets and validators on this device.');
   const [items, setItems] = useState(() => readWatchlist(storage()));
   const nicknames = useNicknames();
 

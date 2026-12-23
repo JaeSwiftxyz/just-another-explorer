@@ -32,7 +32,7 @@ function og_default_card(string $label = 'Solana explorer'): array
         'label' => $label,
         'title' => 'Read Solana in plain English.',
         'subtitle' => 'Transactions, wallets, tokens and blocks — explained.',
-        'share' => 'SwiftExplorer — Read Solana in plain English.',
+        'share' => 'Swift Explorer — Read Solana in plain English.',
     ];
 }
 
@@ -187,7 +187,7 @@ function og_render_png(array $card): string
     // brand mark + wordmark
     imagefilledrectangle($img, 70, 58, 122, 110, $accent);
     imagettftext($img, 26, 0, 82, 96, $dark, $mono, 'S');
-    imagettftext($img, 26, 0, 140, 96, $ink, $ui, 'SwiftExplorer');
+    imagettftext($img, 26, 0, 140, 96, $ink, $ui, 'Swift Explorer');
     $right = 'jaeswift.xyz/explorer';
     $box = imagettfbbox(15, 0, $monoRegular, $right);
     imagettftext($img, 15, 0, OG_WIDTH - 70 - abs($box[2] - $box[0]), 94, $muted, $monoRegular, $right);
@@ -245,26 +245,26 @@ function og_meta_tags(array $route, array $server): string
     $kind = in_array($type, ['tx', 'address', 'token', 'validator', 'block'], true) ? $type : 'home';
     $card = $kind === 'home' ? og_default_card() : og_card_data($kind, $id);
     if ($type === 'network') {
-        $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — SwiftExplorer'];
+        $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — Swift Explorer'];
     }
     if ($type === 'learn') {
         $article = learn_articles()[$id] ?? ['title' => 'Learn Solana', 'summary' => 'Short, plain answers about Solana.'];
         $card = ['label' => 'Learn', 'title' => $article['title'], 'subtitle' => $article['summary'], 'share' => $article['title']];
     }
     if ($type === 'watchlist') {
-        $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — SwiftExplorer'];
+        $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — Swift Explorer'];
     }
     $host = (string) ($server['HTTP_HOST'] ?? 'jaeswift.xyz');
     $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
     $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';
     $origin = $scheme . '://' . $host;
     $image = $kind === 'home' ? $origin . '/explorer/og/home.png' : $origin . '/explorer/og/' . $kind . '/' . rawurlencode($id) . '.png';
-    $title = $kind === 'home' ? (string) $card['share'] : (string) $card['share'] . ' · SwiftExplorer';
+    $title = $kind === 'home' ? (string) $card['share'] : (string) $card['share'] . ' · Swift Explorer';
     $desc = og_clean((string) $card['title'] . ' — ' . (string) $card['subtitle']);
     $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     return '<title>' . $e($title) . '</title>' . "\n"
         . '<meta name="description" content="' . $e($desc) . '">' . "\n"
-        . '<meta property="og:site_name" content="SwiftExplorer">' . "\n"
+        . '<meta property="og:site_name" content="Swift Explorer">' . "\n"
         . '<meta property="og:type" content="website">' . "\n"
         . '<meta property="og:title" content="' . $e($title) . '">' . "\n"
         . '<meta property="og:description" content="' . $e($desc) . '">' . "\n"

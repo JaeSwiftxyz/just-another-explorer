@@ -104,7 +104,7 @@ export default function AddressPage() {
   const { id = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchAddress(id), [id]);
   usePageMeta(
-    data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · SwiftExplorer` : 'Address · SwiftExplorer',
+    data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · Swift Explorer` : 'Address · Swift Explorer',
     data ? `${data.sol} SOL${data.sol_usd !== null ? ` (${formatUsd(data.sol_usd)})` : ''} · ${data.holding_count} token holdings.` : undefined,
   );
   if (data?.is_mint) return <Navigate replace to={`/token/${id}`} />;

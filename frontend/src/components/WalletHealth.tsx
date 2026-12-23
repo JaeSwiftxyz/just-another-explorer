@@ -53,7 +53,7 @@ export default function WalletHealth({ address, names }: { address: AddressRespo
         </p>
       )}
       <p className="muted small">
-        SwiftExplorer only reads and never asks you to sign. <Link to="/learn/reclaim-locked-sol">How to get it back safely</Link>
+        Swift Explorer only reads and never asks you to sign. <Link to="/learn/reclaim-locked-sol">How to get it back safely</Link>
       </p>
     </section>
   );

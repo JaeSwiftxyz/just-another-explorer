@@ -15,7 +15,7 @@ export default function Navbar() {
         <span className="brand-mark" aria-hidden="true">
           S
         </span>
-        SwiftExplorer
+        Swift Explorer
       </Link>
       <button
         type="button"

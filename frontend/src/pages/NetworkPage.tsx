@@ -59,7 +59,7 @@ function Validators({ data }: { data: ValidatorsResponse }) {
 }
 
 export default function NetworkPage() {
-  usePageMeta('Network · SwiftExplorer', 'Solana network stats, epoch progress and top validators.');
+  usePageMeta('Network · Swift Explorer', 'Solana network stats, epoch progress and top validators.');
   const network = useFetch(fetchNetwork, []);
   const validators = useFetch(fetchValidators, []);
   const { loading, reload } = network;

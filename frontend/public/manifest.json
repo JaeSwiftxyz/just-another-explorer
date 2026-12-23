@@ -1,6 +1,6 @@
 {
-  "name": "SwiftExplorer",
-  "short_name": "SwiftExplorer",
+  "name": "Swift Explorer",
+  "short_name": "Swift Explorer",
   "description": "Read Solana in plain English.",
   "start_url": "/explorer/",
   "scope": "/explorer/",

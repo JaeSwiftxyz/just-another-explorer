@@ -58,7 +58,7 @@ export default function TokenPage() {
   const { mint = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchToken(mint), [mint]);
   usePageMeta(
-    data ? `${data.token.known ? `${data.token.symbol} — ${data.token.name}` : `Token ${shortId(data.mint)}`} · SwiftExplorer` : 'Token · SwiftExplorer',
+    data ? `${data.token.known ? `${data.token.symbol} — ${data.token.name}` : `Token ${shortId(data.mint)}`} · Swift Explorer` : 'Token · Swift Explorer',
     data ? `${formatUsd(data.price_usd)} · market cap ${formatUsd(data.mcap)} · ${formatCompact(Number(data.supply))} supply.` : undefined,
   );
 

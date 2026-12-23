@@ -152,7 +152,7 @@ export default function TxPage() {
   const { id = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchTx(id), [id]);
   usePageMeta(
-    data ? `Transaction ${shortId(data.id)} · SwiftExplorer` : 'Transaction · SwiftExplorer',
+    data ? `Transaction ${shortId(data.id)} · Swift Explorer` : 'Transaction · Swift Explorer',
     data?.sentence.text !== '' && data?.sentence.text ? data.sentence.text : undefined,
   );
 

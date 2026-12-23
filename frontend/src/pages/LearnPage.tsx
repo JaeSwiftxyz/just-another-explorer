@@ -108,7 +108,7 @@ export default function LearnPage() {
   const article = slug ? ALL.find((a) => a.slug === slug) : undefined;
   const category = slug ? CATEGORY_OF.get(slug) : undefined;
   usePageMeta(
-    article ? `${article.title} · SwiftExplorer` : 'Learn Solana · SwiftExplorer',
+    article ? `${article.title} · Swift Explorer` : 'Learn Solana · Swift Explorer',
     article?.summary ?? 'Plain-language guides to how Solana works, how to trade, how to stay safe, and how to read the explorer.',
   );
 

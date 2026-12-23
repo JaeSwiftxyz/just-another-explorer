@@ -23,7 +23,7 @@
      ],
      [
       "What it is not",
-      "Solana is not a bank or a company. Nobody can reverse a transaction for you or reset your password. That is why it helps to understand what you are signing, and why SwiftExplorer explains it in plain English."
+      "Solana is not a bank or a company. Nobody can reverse a transaction for you or reset your password. That is why it helps to understand what you are signing, and why Swift Explorer explains it in plain English."
      ]
     ]
    },
@@ -46,7 +46,7 @@
      ],
      [
       "What can go wrong",
-      "When the network gets busy, some transactions fail or pay higher fees to jump the queue. If too many validators stop at once, the whole network can halt until enough come back. SwiftExplorer shows how much stake is needed to halt Solana, and where validators are located."
+      "When the network gets busy, some transactions fail or pay higher fees to jump the queue. If too many validators stop at once, the whole network can halt until enough come back. Swift Explorer shows how much stake is needed to halt Solana, and where validators are located."
      ]
     ]
    },
@@ -61,7 +61,7 @@
      ],
      [
       "Lamports",
-      "The smallest unit of SOL is a lamport. One SOL is 1,000,000,000 lamports. You will see lamports on SwiftExplorer when an amount is tiny, like the fee of 0.000005 SOL, or 5,000 lamports, that a simple transaction pays."
+      "The smallest unit of SOL is a lamport. One SOL is 1,000,000,000 lamports. You will see lamports on Swift Explorer when an amount is tiny, like the fee of 0.000005 SOL, or 5,000 lamports, that a simple transaction pays."
      ],
      [
       "Where new SOL comes from",
@@ -92,7 +92,7 @@
      ],
      [
       "Read-only connections",
-      "Some tools, including SwiftExplorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
+      "Some tools, including Swift Explorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
      ]
     ]
    },
@@ -134,7 +134,7 @@
      ],
      [
       "Checking one yourself",
-      "On SwiftExplorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
+      "On Swift Explorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
      ]
     ]
    },
@@ -176,7 +176,7 @@
      ],
      [
       "Why the number matters",
-      "Solana runs on independent validators, not one company’s servers. On SwiftExplorer you can see who they are, how much stake each holds, and how many together could halt the network. More validators in more places is healthier."
+      "Solana runs on independent validators, not one company’s servers. On Swift Explorer you can see who they are, how much stake each holds, and how many together could halt the network. More validators in more places is healthier."
      ]
     ]
    },
@@ -210,7 +210,7 @@
     "sections": [
      [
       "About two days",
-      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on SwiftExplorer’s network page."
+      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on Swift Explorer’s network page."
      ],
      [
       "Why it exists",
@@ -233,7 +233,7 @@
      ],
      [
       "Transactions per second",
-      "TPS is the number of transactions the network processes each second. On Solana it rises and falls with demand, from a few hundred in quiet moments to several thousand when busy. SwiftExplorer shows a live figure and a chart of the last hour."
+      "TPS is the number of transactions the network processes each second. On Solana it rises and falls with demand, from a few hundred in quiet moments to several thousand when busy. Swift Explorer shows a live figure and a chart of the last hour."
      ],
      [
       "How long until it is final",
@@ -282,7 +282,7 @@
      ],
      [
       "Who can mint or freeze",
-      "The mint account records whether anyone can create more tokens or freeze token accounts. If those powers have not been given up, more tokens could be issued or yours could be frozen. SwiftExplorer’s safety checks show this for every token."
+      "The mint account records whether anyone can create more tokens or freeze token accounts. If those powers have not been given up, more tokens could be issued or yours could be frozen. Swift Explorer’s safety checks show this for every token."
      ],
      [
       "Where to see it",
@@ -328,7 +328,7 @@
      ],
      [
       "In an explorer",
-      "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. SwiftExplorer’s money flow draws exactly that."
+      "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. Swift Explorer’s money flow draws exactly that."
      ]
     ]
    },
@@ -442,7 +442,7 @@
      ],
      [
       "What to look at",
-      "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On SwiftExplorer all of this is on the token page. None of it is financial advice."
+      "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On Swift Explorer all of this is on the token page. None of it is financial advice."
      ]
     ]
    }
@@ -468,7 +468,7 @@
      ],
      [
       "Getting rent back",
-      "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on SwiftExplorer shows how many empty accounts you have and how much they hold."
+      "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on Swift Explorer shows how many empty accounts you have and how much they hold."
      ],
      [
       "Priority fees",
@@ -521,7 +521,7 @@
      ],
      [
       "Clean up permissions",
-      "Look at your wallet check on SwiftExplorer for token delegates that can spend your tokens. Remove any you do not recognise inside your own wallet or a revoke tool you trust."
+      "Look at your wallet check on Swift Explorer for token delegates that can spend your tokens. Remove any you do not recognise inside your own wallet or a revoke tool you trust."
      ]
     ]
    },
@@ -536,11 +536,11 @@
      ],
      [
       "How to check",
-      "Open your wallet on SwiftExplorer and look at the wallet check. It lists token delegates with an amount left to spend."
+      "Open your wallet on Swift Explorer and look at the wallet check. It lists token delegates with an amount left to spend."
      ],
      [
       "How to remove one",
-      "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. SwiftExplorer only reads and never asks you to sign."
+      "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. Swift Explorer only reads and never asks you to sign."
      ],
      [
       "What this does not cover",
@@ -563,7 +563,7 @@
      ],
      [
       "What helps here",
-      "SwiftExplorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
+      "Swift Explorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
      ]
     ]
    },
@@ -574,7 +574,7 @@
     "sections": [
      [
       "A curated list",
-      "Solana has no official registry of tokens. SwiftExplorer marks a token as verified when it appears on a public list maintained by a data provider. That shows someone has reviewed the token’s identity and details."
+      "Solana has no official registry of tokens. Swift Explorer marks a token as verified when it appears on a public list maintained by a data provider. That shows someone has reviewed the token’s identity and details."
      ],
      [
       "It is not a guarantee",
@@ -582,7 +582,7 @@
      ],
      [
       "What else to check",
-      "Treat verification as one box among several. Look at whether the supply can be increased, whether tokens can be frozen, who holds the largest share, and how much trading there is. SwiftExplorer shows each of these on the token page."
+      "Treat verification as one box among several. Look at whether the supply can be increased, whether tokens can be frozen, who holds the largest share, and how much trading there is. Swift Explorer shows each of these on the token page."
      ]
     ]
    },
@@ -601,7 +601,7 @@
      ],
      [
       "What you can do",
-      "Check the holder list and safety checks before buying. Start small. Understand that on a blockchain there is no one to call to get your money back. SwiftExplorer shows the top holders and the token’s authorities on every token page."
+      "Check the holder list and safety checks before buying. Start small. Understand that on a blockchain there is no one to call to get your money back. Swift Explorer shows the top holders and the token’s authorities on every token page."
      ]
     ]
    },
@@ -616,7 +616,7 @@
      ],
      [
       "Read the safety checks",
-      "On the token page, SwiftExplorer lists what the mint allows: whether more tokens can be created, whether your tokens can be frozen, and any special features like transfer fees. It also says whether the token is on a verified list."
+      "On the token page, Swift Explorer lists what the mint allows: whether more tokens can be created, whether your tokens can be frozen, and any special features like transfer fees. It also says whether the token is on a verified list."
      ],
      [
       "Look at the holders",
@@ -631,14 +631,14 @@
   ]
  },
  {
-  "category": "Using SwiftExplorer",
+  "category": "Using Swift Explorer",
   "slug": "using-swift-explorer",
   "blurb": "How the pages are laid out and what the explorer can and cannot tell you.",
   "articles": [
    {
     "slug": "read-a-transaction",
     "title": "How to read a transaction page",
-    "summary": "What each part of a SwiftExplorer transaction shows.",
+    "summary": "What each part of a Swift Explorer transaction shows.",
     "sections": [
      [
       "The short line",
@@ -692,7 +692,7 @@
      ],
      [
       "Wallet check",
-      "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and SwiftExplorer only reads."
+      "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and Swift Explorer only reads."
      ],
      [
       "Recap and connections",
