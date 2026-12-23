@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+frontend/dist/
+app/
+data/
+.env
+.env.*
+llm.json
+rpc.json
+*.pem
+*.key

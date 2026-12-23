@@ -1,0 +1,381 @@
+<?php
+declare(strict_types=1);
+
+/** Failure reasons, scam signs, past prices, holder spread and the 30-day recap. All from data, no model. */
+
+const MEMO_PROGRAMS = ['MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo'];
+const COMPUTE_PROGRAM = 'ComputeBudget111111111111111111111111111111';
+const SYSTEM_PROGRAM = '11111111111111111111111111111111';
+const DUST_LAMPORTS = 100000;
+const RECAP_SAMPLE = 40;
+const RECAP_SECONDS = 20;
+
+/** @return array{title:string,detail:string,tip:string}|null */
+function why_failed(mixed $err, array $logs): ?array
+{
+    if ($err === null) {
+        return null;
+    }
+    $text = implode("\n", array_map('strval', $logs));
+    $error = (string) json_encode($err);
+    $code = preg_match('/"Custom":(\d+)/', $error, $m) ? (int) $m[1] : null;
+    // the first "failed" line is the innermost program, the one that actually refused
+    $program = preg_match('/^Program (\S+) failed/m', $text, $m) ? $m[1] : '';
+    $why = fn(string $title, string $detail, string $tip) => ['title' => $title, 'detail' => $detail, 'tip' => $tip];
+
+    if (str_contains($error, 'InsufficientFundsForFee') || $err === 'AccountNotFound') {
+        return $why('Not enough SOL for the fee', 'The paying wallet could not cover the network fee.', 'Add a little SOL to the wallet and try again.');
+    }
+    if (str_contains($error, 'InsufficientFundsForRent')) {
+        return $why('Not enough SOL left for rent', 'It would have left an account below the minimum SOL Solana requires to keep it open.', 'Keep about 0.01 SOL spare and try again.');
+    }
+    if (str_contains($text, 'exceeded CUs meter') || str_contains($error, 'ComputationalBudgetExceeded')) {
+        return $why('Ran out of compute', 'The transaction needed more processing than it asked for.', 'Retry from the app; it can request a higher limit.');
+    }
+    if (preg_match('/slippage|TooLittleOutputReceived|AmountOutBelowMinimum|TooMuchSolRequired|TooLittleSolReceived|too much SOL required|too little SOL received/i', $text)
+        || ($code === 6001 && str_starts_with($program, 'JUP6'))) {
+        return $why('Price moved too far', 'The price changed between signing and execution by more than the allowed slippage, so the swap was cancelled.', 'Try again, or raise slippage slightly if the token is volatile.');
+    }
+    if (preg_match('/insufficient lamports (\d+), need (\d+)/', $text, $m)) {
+        return $why('Not enough SOL', 'The wallet had ' . sol_shift($m[1], 9) . ' SOL and needed ' . sol_shift($m[2], 9) . ' SOL for that step.', 'Add SOL or lower the amount.');
+    }
+    if (preg_match('/insufficient funds/i', $text)) {
+        return $why('Not enough balance', 'The wallet held less of a token than the transaction tried to move.', 'Check the balance and lower the amount.');
+    }
+    if (preg_match('/account is frozen|AccountFrozen/i', $text)) {
+        return $why('Token account frozen', 'The token’s issuer has frozen this account.', 'Only the issuer can unfreeze it. Be wary of this token.');
+    }
+    if (str_contains($text, 'already in use')) {
+        return $why('Account already exists', 'It tried to create an account that was already there, often because it had already run once.', 'Check whether an earlier attempt succeeded.');
+    }
+    $name = $program === '' ? 'The program' : sol_program_name($program);
+    // program messages are whatever the program chose to log, so they are quoted, not adopted
+    if (preg_match('/Error Message: ([^\n]{1,160})/', $text, $m) || preg_match('/^Program log: Error: ([^\n]{1,160})/m', $text, $m)) {
+        return $why('The program refused', $name . ' said: “' . rtrim($m[1], '. ') . '”.', 'Retry from the app you used, or check its conditions.');
+    }
+    $reason = $code === null ? 'the error ' . tx_error_string($err) : 'error code ' . $code;
+    return $why('The program refused', $name . ' rejected it with ' . $reason . ' and did not say why in words.', 'Retry from the app you used.');
+}
+
+/** Signs worth a second look. $viewer limits them to things aimed at that wallet. */
+function scam_flags(array $raws, ?string $viewer = null): array
+{
+    $flags = [];
+    $seen = [];
+    foreach ($raws as $raw) {
+        $message = $raw['result']['transaction']['message'] ?? [];
+        $signers = [];
+        foreach (($message['accountKeys'] ?? []) as $key) {
+            $address = is_array($key) ? (string) ($key['pubkey'] ?? '') : (string) $key;
+            $seen[$address] = true;
+            if (is_array($key) && ($key['signer'] ?? false)) {
+                $signers[] = $address;
+            }
+        }
+        foreach (['preTokenBalances', 'postTokenBalances'] as $field) {
+            foreach (($raw['result']['meta'][$field] ?? []) as $balance) {
+                $seen[(string) ($balance['owner'] ?? '')] = true;
+            }
+        }
+        $instructions = $message['instructions'] ?? [];
+        // only a plain send can be dust: swaps and tips move tiny amounts all the time
+        $plain = array_filter($instructions, fn($i) => !in_array($i['programId'] ?? '', [SYSTEM_PROGRAM, COMPUTE_PROGRAM, ...MEMO_PROGRAMS], true)) === [];
+        foreach ($instructions as $instruction) {
+            $program = $instruction['programId'] ?? '';
+            $parsed = $instruction['parsed'] ?? null;
+            if ($plain && $program === SYSTEM_PROGRAM && ($parsed['type'] ?? '') === 'transfer') {
+                $info = $parsed['info'] ?? [];
+                $lamports = (int) ($info['lamports'] ?? 0);
+                $from = $info['source'] ?? '';
+                $to = $info['destination'] ?? '';
+                if ($lamports > 0 && $lamports < DUST_LAMPORTS && $from !== $to && ($viewer === null || ($to === $viewer && $from !== $viewer))) {
+                    $flags['dust'] = ['title' => 'Tiny transfer (dust)', 'detail' => 'Scammers send specks of SOL so their address shows up in your history. Never copy an address from history.'];
+                }
+            }
+            if (in_array($program, MEMO_PROGRAMS, true) && is_string($parsed)
+                && ($viewer === null || !in_array($viewer, $signers, true))
+                && preg_match('#https?://|www\.|\b[a-z0-9-]+\.(com|io|xyz|app|net|org|gg|site|top)\b#i', $parsed)) {
+                $flags['memo'] = ['title' => 'Link in a memo', 'detail' => 'Unsolicited links sent on-chain are usually phishing. Do not visit it or connect a wallet there.'];
+            }
+        }
+    }
+    $groups = [];
+    foreach (array_keys($seen) as $address) {
+        $address = (string) $address;
+        if (strlen($address) >= 32) {
+            $groups[substr($address, 0, 3) . substr($address, -3)][] = $address;
+        }
+    }
+    foreach ($groups as $group) {
+        if (count($group) > 1) {
+            $flags['lookalike'] = ['title' => 'Look-alike addresses', 'detail' => 'Two different addresses here start and end the same. Compare every character before sending.', 'addresses' => array_slice($group, 0, 2)];
+            break;
+        }
+    }
+    return array_values($flags);
+}
+
+/** Who sent what to whom, worked out from balance changes: biggest sender pays biggest receiver. */
+function tx_flows(array $raw): array
+{
+    $meta = $raw['result']['meta'] ?? [];
+    if (($meta['err'] ?? null) !== null) {
+        return [];
+    }
+    $keys = array_map(fn($k) => is_array($k) ? (string) ($k['pubkey'] ?? '') : (string) $k, $raw['result']['transaction']['message']['accountKeys'] ?? []);
+    [, $sol, $deltas] = wallet_deltas($raw, '');
+    $net = [];
+    foreach ($deltas as $owner => $mints) {
+        foreach ($mints as $mint => $amount) {
+            $net[$mint][$owner] = $amount;
+        }
+    }
+    // token accounts only hold rent in SOL; their wrapped SOL is already counted under the owner
+    $tokenAccounts = [];
+    foreach (array_merge($meta['preTokenBalances'] ?? [], $meta['postTokenBalances'] ?? []) as $b) {
+        $tokenAccounts[$keys[$b['accountIndex'] ?? -1] ?? ''] = true;
+    }
+    foreach ($sol as $key => $lamports) {
+        if (!isset($tokenAccounts[$key])) {
+            $net[WSOL][$key] = ($net[WSOL][$key] ?? 0.0) + $lamports / 1e9;
+        }
+    }
+
+    $flows = [];
+    foreach ($net as $mint => $owners) {
+        $out = array_map('abs', array_filter($owners, fn($a) => $a < -1e-12));
+        $in = array_filter($owners, fn($a) => $a > 1e-12);
+        arsort($out);
+        arsort($in);
+        while ($out !== [] && $in !== []) {
+            $from = array_key_first($out);
+            $to = array_key_first($in);
+            $amount = min($out[$from], $in[$to]);
+            $flows[] = ['from' => (string) $from, 'to' => (string) $to, 'mint' => (string) $mint, 'value' => $amount];
+            $out[$from] -= $amount;
+            $in[$to] -= $amount;
+            if ($out[$from] <= 1e-9) {
+                unset($out[$from]);
+            }
+            if ($in[$to] <= 1e-9) {
+                unset($in[$to]);
+            }
+        }
+    }
+    // specks of SOL are rent and tips; show them only when nothing bigger moved
+    $real = array_filter($flows, fn($f) => $f['mint'] !== WSOL || $f['value'] >= SOL_DUST_LAMPORTS / 1e9);
+    $signer = $keys[0] ?? '';
+    $flows = array_values($real === [] ? $flows : $real);
+    // what the signer paid reads first, then what came back
+    $rank = fn($f) => $f['from'] === $signer ? 0 : ($f['to'] === $signer ? 1 : 2);
+    usort($flows, fn($a, $b) => $rank($a) <=> $rank($b));
+    return array_map(
+        fn($f) => ['from' => $f['from'], 'to' => $f['to'], 'mint' => $f['mint'], 'amount' => sol_decimal($f['value'], 9)],
+        array_slice($flows, 0, 6)
+    );
+}
+
+/** @return array<string,float> mint => USD price at that moment */
+function api_prices_at(?int $time, array $mints, ?callable $fetcher = null): array
+{
+    if ($time === null || $mints === []) {
+        return [];
+    }
+    $mints = array_values(array_unique($mints));
+    $url = 'https://coins.llama.fi/prices/historical/' . $time . '/' . implode(',', array_map(fn($m) => 'solana:' . $m, $mints));
+    $fetcher ??= $GLOBALS['sx_history_fetcher'] ?? fn(string $u) => api_jup_get($u, TTL_TX);
+    $data = $fetcher($url);
+    $out = [];
+    foreach ($mints as $mint) {
+        $price = $data['coins']['solana:' . $mint]['price'] ?? null;
+        if (is_numeric($price)) {
+            $out[$mint] = (float) $price;
+        }
+    }
+    return $out;
+}
+
+/** What the signer moved, priced at the time and today. Takes facts after token views are added. */
+function tx_values(array $facts, array $now, ?callable $history = null): array
+{
+    $moves = array_map(fn($m) => ['symbol' => 'SOL', 'mint' => SOL_MINT] + $m, $facts['sol_moves']);
+    $tokens = array_values(array_filter($facts['token_moves'], fn($m) => in_array($m['owner'], $facts['signers'], true)));
+    foreach ($tokens !== [] || $moves !== [] ? $tokens : $facts['token_moves'] as $move) {
+        $moves[] = ['symbol' => ($move['token']['symbol'] ?? '') ?: 'tokens'] + $move;
+    }
+    $moves = array_slice($moves, 0, 8);
+    $then = api_prices_at($facts['time'], array_column($moves, 'mint'), $history);
+    $rows = array_map(fn($m) => [
+        'symbol' => $m['symbol'],
+        'mint' => $m['mint'],
+        'direction' => $m['direction'],
+        'amount' => $m['amount'],
+        'then_usd' => api_usd((float) $m['amount'], $then[$m['mint']] ?? null),
+        'now_usd' => api_usd((float) $m['amount'], $now[$m['mint']] ?? null),
+    ], $moves);
+    // under a cent is rent or fee noise next to a real movement
+    $real = array_values(array_filter($rows, fn($r) => $r['now_usd'] === null || $r['now_usd'] >= 0.01));
+    return $real === [] ? $rows : $real;
+}
+
+function api_holders(string $mint, string $ip, ?callable $http = null): array
+{
+    if ($limited = api_gate($ip)) {
+        return $limited;
+    }
+    if (sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
+        return api_error(400, 'unknown');
+    }
+    $http ??= fn(string $url) => api_jup_get($url, TTL_POOL);
+    $report = $http('https://api.rugcheck.xyz/v1/tokens/' . rawurlencode($mint) . '/report');
+    if (!is_array($report)) {
+        return api_error(502, 'offline');
+    }
+    if (empty($report['topHolders'])) {
+        return api_error(404, 'not-found');
+    }
+    $known = $report['knownAccounts'] ?? [];
+    $holders = [];
+    foreach (array_slice($report['topHolders'], 0, 10) as $holder) {
+        $label = $known[$holder['owner'] ?? ''] ?? $known[$holder['address'] ?? ''] ?? null;
+        $holders[] = [
+            'owner' => (string) ($holder['owner'] ?? ''),
+            'pct' => round((float) ($holder['pct'] ?? 0), 2),
+            'label' => (string) ($label['name'] ?? ''),
+            'pool' => ($label['type'] ?? '') === 'AMM',
+        ];
+    }
+    $sum = fn(array $list) => round((float) array_sum(array_column($list, 'pct')), 1);
+    return api_ok_body([
+        'holders' => $holders,
+        'top10_pct' => $sum($holders),
+        'top10_wallets_pct' => $sum(array_filter($holders, fn($h) => !$h['pool'])),
+        'total_holders' => $report['totalHolders'] ?? null,
+    ]);
+}
+
+function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $sw = null, ?int $now = null): array
+{
+    if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
+        return api_error(400, 'unknown');
+    }
+    $file = rpc_cache_dir() . '/recap-' . sha1($id) . '.json';
+    if ($now === null && is_file($file) && time() - (int) filemtime($file) < 3600) {
+        $saved = json_decode((string) file_get_contents($file), true);
+        if (is_array($saved)) {
+            return api_ok_body($saved);
+        }
+    }
+    // one recap costs dozens of node calls, so it has its own small budget
+    if (!limits_take('recap', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $rpc = api_rpc($rpc);
+    $recent = $rpc('getSignaturesForAddress', [$id, ['limit' => 1000]], TTL_RECENT);
+    if (($recent['error'] ?? null) !== null) {
+        return api_rpc_error($recent['error']);
+    }
+    $since = ($now ?? time()) - 30 * 86400;
+    $all = $recent['result'] ?? [];
+    $month = array_values(array_filter($all, fn($e) => (int) ($e['blockTime'] ?? 0) >= $since));
+    // 30 rolling days, so the count can never read 31
+    $days = array_unique(array_map(fn($e) => min(29, intdiv(max(0, ($now ?? time()) - (int) $e['blockTime']), 86400)), $month));
+
+    $raws = [];
+    $deadline = microtime(true) + RECAP_SECONDS;
+    foreach (array_slice($month, 0, RECAP_SAMPLE) as $entry) {
+        do {
+            $raw = $rpc('getTransaction', [(string) $entry['signature'], ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
+            // the free nodes count requests per 10s, so waiting usually gets the rest
+            $wait = ($raw['error'] ?? null) === 'rate-limited' && microtime(true) + 2 < $deadline;
+            if ($wait) {
+                sleep(2);
+            }
+        } while ($wait);
+        if (($raw['error'] ?? null) !== null || microtime(true) > $deadline) {
+            break;
+        }
+        $raws[(string) $entry['signature']] = $raw;
+    }
+
+    $fees = 0;
+    $swaps = 0;
+    $programs = [];
+    $moves = [];
+    $peers = [];
+    foreach ($raws as $signature => $raw) {
+        $message = $raw['result']['transaction']['message'] ?? [];
+        $first = $message['accountKeys'][0] ?? null;
+        if ((is_array($first) ? ($first['pubkey'] ?? '') : $first) === $id) {
+            $fees += (int) ($raw['result']['meta']['fee'] ?? 0);
+        }
+        foreach (array_unique(array_column($message['instructions'] ?? [], 'programId')) as $program) {
+            $name = sol_program_name($program);
+            // plumbing and unnamed programs say nothing about what the wallet does
+            if (!in_array($program, [SYSTEM_PROGRAM, COMPUTE_PROGRAM, ...MEMO_PROGRAMS], true) && $name !== sol_short($program) && !preg_match('/token/i', $name)) {
+                $programs[$name] = ($programs[$name] ?? 0) + 1;
+            }
+        }
+        if (($raw['result']['meta']['err'] ?? null) !== null) {
+            continue;
+        }
+        // unverified tokens and dust are how strangers push themselves into a history
+        foreach (tx_flows($raw) as $flow) {
+            $way = $flow['from'] === $id ? 'sent' : ($flow['to'] === $id ? 'received' : null);
+            $trusted = $flow['mint'] === WSOL ? (float) $flow['amount'] >= SOL_DUST_LAMPORTS / 1e9 : token_meta($flow['mint']) !== null;
+            if ($way !== null && $trusted) {
+                $peer = $way === 'sent' ? $flow['to'] : $flow['from'];
+                $peers[$peer] ??= ['sent' => 0, 'received' => 0];
+                $peers[$peer][$way]++;
+            }
+        }
+        [$mine] = wallet_deltas($raw, $id);
+        if (array_filter($mine, fn($d) => $d > 0) !== [] && array_filter($mine, fn($d) => $d < 0) !== []) {
+            $swaps++;
+        }
+        foreach ($mine as $mint => $delta) {
+            if ($mint === WSOL || token_meta((string) $mint) !== null) {
+                $moves[] = ['signature' => $signature, 'mint' => (string) $mint, 'amount' => abs($delta)];
+            }
+        }
+    }
+
+    $priceMap = $moves === [] ? [] : api_prices(array_column($moves, 'mint'), $prices);
+    $biggest = null;
+    foreach ($moves as $move) {
+        $usd = api_usd((float) $move['amount'], $priceMap[$move['mint']] ?? null);
+        if ($usd !== null && ($biggest === null || $usd > $biggest['usd'])) {
+            $biggest = ['signature' => $move['signature'], 'usd' => $usd];
+        }
+    }
+    if ($biggest !== null) {
+        $symbol = fn(string $mint) => token_meta($mint)['symbol'] ?? 'tokens';
+        $biggest['summary'] = history_summary($raws[$biggest['signature']], $id, api_labels([], $sw), $symbol);
+    }
+    arsort($programs);
+    uasort($peers, fn($a, $b) => $b['sent'] + $b['received'] <=> $a['sent'] + $a['received']);
+    $peers = array_slice($peers, 0, 8, true);
+    $names = api_labels(array_keys($peers), $sw);
+    $connections = [];
+    foreach ($peers as $peer => $count) {
+        $connections[] = ['address' => (string) $peer, 'name' => $names[$peer] ?? ''] + $count;
+    }
+
+    $body = [
+        'tx_count' => count($month),
+        'more' => count($all) === 1000 && count($month) === 1000,
+        'failed' => count(array_filter($month, fn($e) => ($e['err'] ?? null) !== null)),
+        'days_active' => count($days),
+        'sampled' => count($raws),
+        'swaps' => $swaps,
+        'fees_sol' => sol_sol($fees),
+        'top_program' => $programs === [] ? null : (string) array_key_first($programs),
+        'biggest' => $biggest,
+        'connections' => $connections,
+    ];
+    // a recap cut short by a busy node should be retried, not kept
+    if ($now === null && count($raws) === min(count($month), RECAP_SAMPLE)) {
+        file_put_contents($file, json_encode($body));
+    }
+    return api_ok_body($body);
+}

@@ -1,0 +1,347 @@
+export class ApiRequestError extends Error {
+  status: number;
+  code: string;
+
+  constructor(status: number, code: string) {
+    super(`${code} (${status})`);
+    this.name = 'ApiRequestError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function apiErrorMessage(code: string, status: number): string {
+  switch (code) {
+    case 'rate-limited':
+      return 'Too many lookups just now. Wait a minute and try again.';
+    case 'not-found':
+      return 'Nothing on Solana matches that. Check the id is complete.';
+    case 'unknown':
+      return 'Paste a transaction signature, an address, a token mint or a slot number.';
+    default:
+      return 'A Solana node did not answer. Try again in a moment.';
+  }
+}
+
+export interface TokenView {
+  known: boolean;
+  mint: string;
+  symbol: string;
+  name: string;
+  logo: string | null;
+}
+
+export interface Sentence {
+  text: string;
+  error: string | null;
+  cached: boolean;
+}
+
+export interface InstructionView {
+  program: string;
+  program_id: string;
+  type: string;
+  data: string;
+  logo: string | null;
+}
+
+export interface TokenMove {
+  mint: string;
+  owner: string;
+  amount: string;
+  direction: 'in' | 'out';
+  token: TokenView;
+  usd: number | null;
+}
+
+export interface Warning {
+  title: string;
+  detail: string;
+  addresses?: string[];
+}
+
+export interface Why {
+  title: string;
+  detail: string;
+  tip: string;
+}
+
+export interface TxValue {
+  symbol: string;
+  mint: string;
+  direction: 'in' | 'out';
+  amount: string;
+  then_usd: number | null;
+  now_usd: number | null;
+}
+
+export interface Flow {
+  from: string;
+  to: string;
+  mint: string;
+  amount: string;
+  token: TokenView;
+}
+
+export interface Connection {
+  address: string;
+  name: string;
+  sent: number;
+  received: number;
+}
+
+export interface TickerBlock {
+  slot: number;
+  tx_count: number;
+  time: number | null;
+}
+
+export interface TxResponse {
+  flows: Flow[];
+  why: Why | null;
+  warnings: Warning[];
+  values: TxValue[];
+  ok: true;
+  id: string;
+  fee: string;
+  slot: number;
+  time: number | null;
+  success: boolean;
+  error: string | null;
+  signers: string[];
+  names: Record<string, string>;
+  prices: Record<string, number>;
+  compute_units: number | null;
+  accounts: string[];
+  fee_usd: number | null;
+  instructions: InstructionView[];
+  sol_moves: { account: string; amount: string; direction: 'in' | 'out'; usd: number | null }[];
+  token_moves: TokenMove[];
+  log_tail: string[];
+  sentence: Sentence;
+}
+
+export interface RecentTx {
+  signature: string;
+  slot: number;
+  time: number | null;
+  err: boolean;
+  memo: string | null;
+}
+
+export interface Permission {
+  account: string;
+  mint: string;
+  delegate: string;
+  amount: string;
+  token: TokenView;
+}
+
+export interface AddressResponse {
+  permissions: Permission[];
+  empty_accounts: { count: number; sol: string };
+  ok: true;
+  id: string;
+  sol: string;
+  owner: string;
+  executable: boolean;
+  is_mint: boolean;
+  data_len: number;
+  sol_usd: number | null;
+  total_usd: number | null;
+  unpriced: number;
+  name: string;
+  holdings: { mint: string; display: string; token: TokenView; usd: number | null }[];
+  holding_count: number;
+  recent: RecentTx[];
+}
+
+export type BlockResponse =
+  | {
+      ok: true;
+      id: string;
+      slot: number;
+      height: number;
+      time: number | null;
+      hash: string;
+      parent: number;
+      prev_slot: number;
+      next_slot: number;
+      tx_count: number;
+      signatures: string[];
+      rewards: string;
+      sentence: Sentence;
+    }
+  | { ok: false; reason: 'skipped' };
+
+export interface TokenSafety {
+  checks: { level: 'ok' | 'info' | 'warn' | 'bad'; label: string }[];
+  top_holders_pct: number | null;
+  first_pool_at: string | null;
+}
+
+export interface TokenResponse {
+  safety: TokenSafety | null;
+  ok: true;
+  mint: string;
+  token: TokenView;
+  price_usd: number | null;
+  price_change_24h: number | null;
+  mcap: number | null;
+  fdv: number | null;
+  holders_count: number | null;
+  supply: string;
+  decimals: number;
+}
+
+export interface NetworkResponse {
+  ok: true;
+  slot: number;
+  epoch: number;
+  epoch_progress: number;
+  tps: number | null;
+  supply: string;
+  tps_history: number[];
+  epoch_ends_in: number | null;
+  sol_price: number | null;
+  sol_change_24h: number | null;
+}
+
+export interface ValidatorInfo {
+  vote: string;
+  name: string;
+  logo: string | null;
+  website: string;
+  city: string;
+  country: string;
+  stake_sol: string;
+  share_pct: number;
+  commission: number;
+  delinquent: boolean;
+  uptime: number | null;
+  skip_rate: number | null;
+  version: string;
+  client: string;
+  jito: boolean;
+  rank: number | null;
+  lat: number | null;
+  lon: number | null;
+}
+
+export interface ValidatorsResponse {
+  ok: true;
+  total_stake: string;
+  total: number;
+  halt_count: number | null;
+  validators: ValidatorInfo[];
+}
+
+export type ValidatorResponse = { ok: true } & ValidatorInfo;
+
+export interface SearchResponse {
+  ok: true;
+  tokens: { mint: string; symbol: string; name: string; logo: string | null }[];
+}
+
+export type ChartRange = '24h' | '7d' | '30d' | '1y';
+
+export interface ChartResponse {
+  ok: true;
+  mint: string;
+  range: ChartRange;
+  points: { t: number; o: number; h: number; l: number; c: number }[];
+}
+
+const RETRY_MS = [1000, 2500];
+
+async function once<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/explorer${path}`, init);
+  } catch {
+    throw new ApiRequestError(0, 'offline');
+  }
+  const body = await res.json().catch(() => null);
+  // a skipped slot is an answer, not a failure: {ok:false, reason:'skipped'}
+  if (!res.ok || !body || (body.ok === false && body.reason !== 'skipped')) {
+    throw new ApiRequestError(res.status, body?.error ?? 'offline');
+  }
+  return body as T;
+}
+
+/** Reads are retried when a node is busy or the network drops; our own rate limit (429) is not. */
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await once<T>(path, init);
+    } catch (e) {
+      const busy = e instanceof ApiRequestError && (e.status === 0 || e.status === 502);
+      if (!busy || init?.method === 'POST' || attempt >= RETRY_MS.length) throw e;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS[attempt]));
+    }
+  }
+}
+
+const get = <T>(kind: string, id: string) => request<T>(`/api/${kind}/${encodeURIComponent(id)}`);
+
+export const fetchTx = (id: string) => get<TxResponse>('tx', id);
+export const fetchAddress = (id: string) => get<AddressResponse>('address', id);
+export const fetchHistory = (id: string) =>
+  request<{ ok: true; summaries: Record<string, string>; warnings: Warning[] }>(`/api/address/${encodeURIComponent(id)}/history`);
+export interface HomeResponse {
+  ok: true;
+  trending: {
+    mint: string;
+    symbol: string;
+    name: string;
+    logo: string | null;
+    price_usd: number | null;
+    change_24h: number | null;
+    flags: string;
+  }[];
+  validators: ValidatorInfo[];
+  halt_count: number | null;
+}
+export const fetchHome = () => request<HomeResponse>('/api/home');
+export interface HoldersResponse {
+  ok: true;
+  holders: { owner: string; pct: number; label: string; pool: boolean }[];
+  top10_pct: number;
+  top10_wallets_pct: number;
+  total_holders: number | null;
+}
+export const fetchHolders = (mint: string) => request<HoldersResponse>(`/api/token/${encodeURIComponent(mint)}/holders`);
+
+export interface RecapResponse {
+  ok: true;
+  tx_count: number;
+  more: boolean;
+  failed: number;
+  days_active: number;
+  sampled: number;
+  swaps: number;
+  fees_sol: string;
+  top_program: string | null;
+  biggest: { signature: string; usd: number; summary: string } | null;
+  connections: Connection[];
+}
+export const fetchRecap = (id: string) => request<RecapResponse>(`/api/address/${encodeURIComponent(id)}/recap`);
+
+export const fetchLatest = (id: string) => request<{ ok: true; times: number[] }>(`/api/address/${encodeURIComponent(id)}/latest`);
+export const fetchDaily = () => request<{ ok: true; date: string; signature: string; sol: string; usd: number | null }>('/api/daily');
+export const fetchBlocks = () => request<{ ok: true; blocks: TickerBlock[] }>('/api/blocks');
+export const fetchBlock = (slot: string) => get<BlockResponse>('block', slot);
+export const fetchToken = (mint: string) => get<TokenResponse>('token', mint);
+export const fetchNetwork = () => request<NetworkResponse>('/api/network');
+export const fetchValidators = () => request<ValidatorsResponse>('/api/validators');
+export const fetchValidator = (vote: string) => get<ValidatorResponse>('validator', vote);
+export const searchTokens = (q: string) => request<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}`);
+export const fetchTokenChart = (mint: string, range: ChartRange) =>
+  request<ChartResponse>(`/api/token/${encodeURIComponent(mint)}/chart?range=${range}`);
+
+export const explain = (id: string, kind: 'tx' | 'block', simple = false) =>
+  request<{ text: string; cached: boolean; error: string | null }>('/api/explain', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(simple ? { id, kind, simple } : { id, kind }),
+  });

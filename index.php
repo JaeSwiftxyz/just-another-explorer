@@ -1,0 +1,156 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Front controller. JSON API and token logos; every other path is the SPA shell.
+ * No other chains, no token directory, no settings, no accounts.
+ */
+
+require_once __DIR__ . '/lib/solana.php';
+require_once __DIR__ . '/lib/routes.php';
+require_once __DIR__ . '/lib/rpc.php';
+require_once __DIR__ . '/lib/facts.php';
+require_once __DIR__ . '/lib/explain.php';
+require_once __DIR__ . '/lib/limits.php';
+require_once __DIR__ . '/lib/meta.php';
+require_once __DIR__ . '/lib/logo.php';
+require_once __DIR__ . '/lib/logos.php';
+require_once __DIR__ . '/lib/validators.php';
+require_once __DIR__ . '/lib/api.php';
+require_once __DIR__ . '/lib/share.php';
+require_once __DIR__ . '/lib/extras.php';
+require_once __DIR__ . '/lib/home.php';
+require_once __DIR__ . '/lib/insight.php';
+require_once __DIR__ . '/lib/care.php';
+
+function client_ip(): string
+{
+    return $_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '?';
+}
+
+function json_out(array $payload, int $status = 200): void
+{
+    http_response_code($status);
+    header('content-type: application/json');
+    header('cache-control: no-store');
+    echo json_encode($payload);
+}
+
+$route = route_for($_SERVER['REQUEST_URI'] ?? '/');
+
+switch ($route['type']) {
+    case 'healthz':
+        json_out(['ok' => true, 'chain' => 'solana']);
+        break;
+
+    case 'logo':
+        $out = logo_resolve($route['id']);
+        header('content-type: ' . $out['type']);
+        header('x-content-type-options: nosniff');
+        header('cache-control: public, max-age=' . $out['max_age'] . ($out['max_age'] >= 86400 ? ', immutable' : ''));
+        echo $out['body'];
+        break;
+
+    case 'logo_validator':
+        $out = logo_resolve_validator($route['id']);
+        header('content-type: ' . $out['type']);
+        header('x-content-type-options: nosniff');
+        header('cache-control: public, max-age=' . $out['max_age'] . ($out['max_age'] >= 86400 ? ', immutable' : ''));
+        echo $out['body'];
+        break;
+
+    case 'og':
+        $parts = explode('/', $route['id'], 2);
+        $out = og_image($parts[0], $parts[1] ?? '');
+        header('content-type: image/png');
+        header('x-content-type-options: nosniff');
+        header('cache-control: public, max-age=' . $out['max_age']);
+        echo $out['body'];
+        break;
+
+    case 'api_tx':
+    case 'api_address':
+    case 'api_block':
+    case 'api_token':
+        $res = match ($route['type']) {
+            'api_tx' => api_tx($route['id'], client_ip()),
+            'api_address' => api_address($route['id'], client_ip()),
+            'api_block' => api_block($route['id'], client_ip()),
+            'api_token' => api_token($route['id'], client_ip()),
+        };
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_validator':
+        $res = api_validator($route['id']);
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_holders':
+    case 'api_recap':
+        $res = $route['type'] === 'api_holders' ? api_holders($route['id'], client_ip()) : api_recap($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_latest':
+    case 'api_daily':
+        $res = $route['type'] === 'api_latest' ? api_latest($route['id'], client_ip()) : api_daily();
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_history':
+        $res = api_history($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_blocks':
+        $res = api_blocks();
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_home':
+        $res = api_home();
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_search':
+        $res = api_search((string) ($_GET['q'] ?? ''));
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_chart':
+        $res = api_token_chart($route['id'], (string) ($_GET['range'] ?? '24h'));
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_network':
+    case 'api_validators':
+        $res = $route['type'] === 'api_network' ? api_network() : api_validators();
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_explain':
+        $payload = json_decode((string) file_get_contents('php://input'), true);
+        $res = api_explain(is_array($payload) ? $payload : [], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_unknown':
+        json_out(['ok' => false, 'error' => 'not-found'], 404);
+        break;
+
+    default:
+        $shell = __DIR__ . '/app/index.html';
+        if (!is_file($shell)) {
+            http_response_code(503);
+            header('content-type: text/plain; charset=utf-8');
+            echo 'Explorer UI not built.';
+            break;
+        }
+        $html = (string) file_get_contents($shell);
+        $html = preg_replace('#<title>.*?</title>\s*#s', '', $html, 1) ?? $html;
+        $html = str_replace('<!--OG-->', og_meta_tags($route, $_SERVER), $html);
+        header('content-type: text/html; charset=utf-8');
+        header('cache-control: no-store');
+        echo $html;
+}

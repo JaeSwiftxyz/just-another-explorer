@@ -1,0 +1,107 @@
+<?php
+declare(strict_types=1);
+
+/** URL -> object type. Nothing else is routed. */
+
+function route_for(string $uri): array
+{
+    $parts = parse_url($uri);
+    $path = rawurldecode($parts['path'] ?? '/');
+    $queryString = $parts['query'] ?? '';
+    if (str_starts_with($path, '/explorer')) {
+        $path = substr($path, strlen('/explorer'));
+    }
+    $path = '/' . trim($path, '/');
+    if ($path === '/' || $path === '') {
+        return ['type' => 'home', 'id' => ''];
+    }
+
+    if (preg_match('#^/logo/token/([^/]+)$#', $path, $match)) {
+        return ['type' => 'logo', 'id' => $match[1]];
+    }
+    if (preg_match('#^/logo/validator/([^/]+)$#', $path, $match)) {
+        return ['type' => 'logo_validator', 'id' => $match[1]];
+    }
+
+    if ($path === '/og/home.png') {
+        return ['type' => 'og', 'id' => 'home'];
+    }
+    if (preg_match('#^/og/(tx|address|token|validator|block)/([^/]+)\.png$#', $path, $match)) {
+        return ['type' => 'og', 'id' => $match[1] . '/' . $match[2]];
+    }
+
+    if (preg_match('#^/api/token/([^/]+)/chart$#', $path, $match)) {
+        return ['type' => 'api_chart', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/address/([^/]+)/history$#', $path, $match)) {
+        return ['type' => 'api_history', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/token/([^/]+)/holders$#', $path, $match)) {
+        return ['type' => 'api_holders', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/address/([^/]+)/recap$#', $path, $match)) {
+        return ['type' => 'api_recap', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/address/([^/]+)/latest$#', $path, $match)) {
+        return ['type' => 'api_latest', 'id' => $match[1]];
+    }
+    if ($path === '/api/daily') {
+        return ['type' => 'api_daily', 'id' => ''];
+    }
+    if (preg_match('#^/api/validator/([^/]+)$#', $path, $match)) {
+        return ['type' => 'api_validator', 'id' => $match[1]];
+    }
+    if ($path === '/api/blocks') {
+        return ['type' => 'api_blocks', 'id' => ''];
+    }
+    if ($path === '/api/home') {
+        return ['type' => 'api_home', 'id' => ''];
+    }
+    if ($path === '/api/search') {
+        return ['type' => 'api_search', 'id' => ''];
+    }
+    if (preg_match('#^/api/(tx|address|block|token)/([^/]+)$#', $path, $match)) {
+        return ['type' => 'api_' . $match[1], 'id' => $match[2]];
+    }
+    if (preg_match('#^/api/(network|validators|explain)$#', $path, $match)) {
+        return ['type' => 'api_' . $match[1], 'id' => ''];
+    }
+
+    if ($path === '/api/healthz') {
+        return ['type' => 'healthz', 'id' => ''];
+    }
+    if (preg_match('#^/api(/|$)#', $path)) {
+        return ['type' => 'api_unknown', 'id' => ''];
+    }
+
+    if (preg_match('#^/learn(?:/([a-z0-9-]+))?$#', $path, $match)) {
+        return ['type' => 'learn', 'id' => $match[1] ?? ''];
+    }
+    if ($path === '/network') {
+        return ['type' => 'network', 'id' => ''];
+    }
+    if ($path === '/watchlist') {
+        return ['type' => 'watchlist', 'id' => ''];
+    }
+
+    $segments = array_values(array_filter(explode('/', trim($path, '/')), fn($s) => $s !== ''));
+    $route = $segments[0] ?? '';
+    $rest = implode('/', array_slice($segments, 1));
+
+    if ($route === 'validator' && sol_detect($rest)['type'] === 'address') {
+        return ['type' => 'validator', 'id' => $rest];
+    }
+
+    if ($route === 'search') {
+        parse_str($queryString, $query);
+        $rest = (string) ($query['q'] ?? '');
+        $route = '';
+    }
+
+    $detected = sol_detect($rest);
+    if ($route !== '' && in_array($route, ['tx', 'address', 'block'], true)) {
+        return $detected['type'] === $route ? $detected : ['type' => 'unknown', 'id' => $rest];
+    }
+    return $detected;
+}
+

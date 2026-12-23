@@ -1,0 +1,117 @@
+import { motion } from 'motion/react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import ErrorPanel from '../components/ErrorPanel';
+import Fields from '../components/Fields';
+import NicknameButton from '../components/NicknameButton';
+import WalletHealth from '../components/WalletHealth';
+import { applyNicknames, useNicknames } from '../lib/nicknames';
+import PageTransition from '../components/PageTransition';
+import RecapCard from '../components/RecapCard';
+import Warnings from '../components/Warnings';
+import Skeleton from '../components/Skeleton';
+import StatCard from '../components/StatCard';
+import TokenBadge from '../components/TokenBadge';
+import WatchButton from '../components/WatchButton';
+import { fetchAddress, fetchHistory, type AddressResponse } from '../lib/api';
+import { formatUsd, shortId, timeAgo } from '../lib/format';
+import { item, stagger } from '../lib/stagger';
+import { useFetch } from '../lib/useFetch';
+import { usePageMeta } from '../lib/usePageMeta';
+
+function Facts({ address }: { address: AddressResponse }) {
+  // loaded after the page, so a slow node never holds up the balances
+  const history = useFetch(() => fetchHistory(address.id), [address.id]);
+  const summaries = history.data?.summaries ?? {};
+  const nicknames = useNicknames();
+  return (
+    <>
+      <h1 className="row">
+        {!address.executable && <img src="/explorer/assets/logos/wallet.svg" alt="" width={32} height={32} />}
+        {address.executable ? 'Program' : 'Wallet'} <span className="mono">{nicknames[address.id] ?? (address.name || shortId(address.id))}</span>
+        <NicknameButton address={address.id} />
+        <WatchButton kind="address" id={address.id} label={`${address.executable ? 'Program' : 'Wallet'} ${shortId(address.id)}`} />
+      </h1>
+      <div className="stats">
+        {address.total_usd !== null && (
+          <StatCard
+            label="Portfolio"
+            value={formatUsd(address.total_usd)}
+            sub={address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
+          />
+        )}
+        <StatCard
+          label="SOL balance"
+          value={`${address.sol} SOL`}
+          sub={address.sol_usd !== null ? `≈ ${formatUsd(address.sol_usd)}` : undefined}
+        />
+      </div>
+
+      <Warnings warnings={history.data?.warnings ?? []} />
+      {!address.executable && <WalletHealth address={address} names={nicknames} />}
+      {!address.executable && <RecapCard address={address.id} />}
+
+      <h2 className="label">Account</h2>
+      <Fields
+        fields={[
+          address.owner !== '' && ['Owner program', <span className="mono">{shortId(address.owner)}</span>],
+          ['Executable', address.executable ? 'yes, a program' : 'no'],
+          ['Data size', `${address.data_len} bytes`],
+        ]}
+      />
+
+      <h2 className="label">Token holdings</h2>
+      {address.holdings.length === 0 ? (
+        <p className="muted">No token holdings on this address.</p>
+      ) : (
+        <motion.ul className="neu-raised card rows" {...stagger}>
+          {address.holdings.map((holding, i) => (
+            <motion.li key={i} className="row" variants={item}>
+              <TokenBadge token={holding.token} />
+              <span className="amount">
+                {holding.display}
+                {holding.usd !== null && <span className="usd"> ≈ {formatUsd(holding.usd)}</span>}
+              </span>
+            </motion.li>
+          ))}
+        </motion.ul>
+      )}
+      {address.holding_count > 50 && <p className="muted small">Showing 50 of {address.holding_count} holdings.</p>}
+
+      <h2 className="label">Recent transactions</h2>
+      {address.recent.length === 0 ? (
+        <p className="muted">No recent transactions.</p>
+      ) : (
+        <motion.ul className="neu-raised card rows" {...stagger}>
+          {address.recent.map((tx) => (
+            <motion.li key={tx.signature} variants={item}>
+              <Link to={`/tx/${tx.signature}`} className="row">
+                <span className="dot" style={{ background: tx.err ? 'var(--down)' : 'var(--up)' }} aria-hidden="true" />
+                <span className="sr-only">{tx.err ? 'Failed' : 'Succeeded'}</span>
+                {summaries[tx.signature] && <strong>{applyNicknames(summaries[tx.signature], nicknames)}</strong>}
+                <span className="mono">{shortId(tx.signature)}</span>
+                <span className="muted small">{timeAgo(tx.time)}</span>
+                {tx.memo && <span className="muted small">{tx.memo}</span>}
+              </Link>
+            </motion.li>
+          ))}
+        </motion.ul>
+      )}
+    </>
+  );
+}
+
+export default function AddressPage() {
+  const { id = '' } = useParams();
+  const { data, error, reload } = useFetch(() => fetchAddress(id), [id]);
+  usePageMeta(
+    data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · SwiftExplorer` : 'Address · SwiftExplorer',
+    data ? `${data.sol} SOL${data.sol_usd !== null ? ` (${formatUsd(data.sol_usd)})` : ''} · ${data.holding_count} token holdings.` : undefined,
+  );
+  if (data?.is_mint) return <Navigate replace to={`/token/${id}`} />;
+
+  return (
+    <PageTransition>
+      {data ? <Facts address={data} /> : error ? <ErrorPanel error={error} onRetry={reload} /> : <Skeleton lines={5} />}
+    </PageTransition>
+  );
+}

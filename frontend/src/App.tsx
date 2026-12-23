@@ -1,0 +1,68 @@
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import PageTransition from './components/PageTransition';
+import AddressPage from './pages/AddressPage';
+import BlockPage from './pages/BlockPage';
+import HomePage from './pages/HomePage';
+import LearnPage from './pages/LearnPage';
+import NetworkPage from './pages/NetworkPage';
+import SearchPage from './pages/SearchPage';
+import ValidatorPage from './pages/ValidatorPage';
+import WatchlistPage from './pages/WatchlistPage';
+import TokenPage from './pages/TokenPage';
+import TxPage from './pages/TxPage';
+import { ThemeProvider } from './theme';
+
+function NotFound() {
+  return (
+    <PageTransition>
+      <div className="neu-raised panel">
+        <h1>Page not found</h1>
+        <p>
+          <Link to="/">Back to the search</Link>
+        </p>
+      </div>
+    </PageTransition>
+  );
+}
+
+function AppRoutes() {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/tx/:id" element={<TxPage />} />
+        <Route path="/address/:id" element={<AddressPage />} />
+        <Route path="/block/:slot" element={<BlockPage />} />
+        <Route path="/network" element={<NetworkPage />} />
+        <Route path="/token/:mint" element={<TokenPage />} />
+        <Route path="/validator/:vote" element={<ValidatorPage />} />
+        <Route path="/learn/:slug?" element={<LearnPage />} />
+        <Route path="/watchlist" element={<WatchlistPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <div className="bg-fx" aria-hidden="true" />
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter basename="/explorer">
+          <Navbar />
+          <main className="shell">
+            <AppRoutes />
+          </main>
+          <footer className="foot">
+            Free, no account. Public Solana RPC only. <a href="/">jaeswift.xyz</a>
+          </footer>
+        </BrowserRouter>
+      </MotionConfig>
+    </ThemeProvider>
+  );
+}

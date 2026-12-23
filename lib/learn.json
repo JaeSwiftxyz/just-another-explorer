@@ -1,0 +1,120 @@
+[
+ {
+  "slug": "why-swaps-fail",
+  "title": "Why do Solana swaps fail?",
+  "summary": "The usual reasons a swap is cancelled, and what to try.",
+  "sections": [
+   [
+    "Price moved too far",
+    "When you sign a swap you accept a limit on how much worse the price may get before it goes through. That limit is called slippage. If the price moves past it, the whole swap is cancelled. Try again, or raise slippage a little for a token that moves quickly. A high setting lets you get a much worse price, so raise it with care."
+   ],
+   [
+    "Not enough SOL",
+    "Besides the amount you swap, you need SOL for the network fee, and sometimes a deposit to open an account for a token you have not held before. Keeping a little SOL spare avoids most of these."
+   ],
+   [
+    "Ran out of compute",
+    "Every transaction asks for an amount of processing power. A complicated route can need more than it asked for. Retrying from the app usually fixes it."
+   ],
+   [
+    "What it costs you",
+    "A failed transaction changes nothing else, but the network fee is still paid."
+   ]
+  ]
+ },
+ {
+  "slug": "fees-and-rent",
+  "title": "Fees and rent on Solana",
+  "summary": "Why a little SOL leaves your wallet, and which part you can get back.",
+  "sections": [
+   [
+    "Network fee",
+    "Every transaction pays a small fee. The base part is 0.000005 SOL per signature, and you may add a priority fee to be processed sooner. Fees are not returned, even if the transaction fails."
+   ],
+   [
+    "Rent deposit",
+    "Holding a token needs its own small account on the chain. Opening it locks a deposit, called rent. The amount is set by the network and has changed over time, so your older accounts may hold more than new ones."
+   ],
+   [
+    "Getting rent back",
+    "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on SwiftExplorer shows how many empty accounts you have and how much they hold."
+   ]
+  ]
+ },
+ {
+  "slug": "token-permissions",
+  "title": "Token permissions: who can spend your tokens",
+  "summary": "What a delegate is and why old ones are worth checking.",
+  "sections": [
+   [
+    "What it is",
+    "A token account can name a delegate: another address allowed to move up to a set amount of that token. Some apps use this on purpose. Scams use it to take tokens later."
+   ],
+   [
+    "How to check",
+    "Open your wallet on SwiftExplorer and look at the wallet check. It lists token delegates with an amount left to spend."
+   ],
+   [
+    "How to remove one",
+    "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. SwiftExplorer only reads and never asks you to sign."
+   ],
+   [
+    "What this does not cover",
+    "Delegates are one kind of risk. A clean list does not mean a wallet is safe: a leaked recovery phrase or a bad signature can still empty it."
+   ]
+  ]
+ },
+ {
+  "slug": "reclaim-locked-sol",
+  "title": "How to get back SOL locked in empty accounts",
+  "summary": "Safely closing empty token accounts, and the traps to avoid.",
+  "sections": [
+   [
+    "Why the SOL is there",
+    "Each token account holds a rent deposit. When you sell or send all of a token, the empty account usually stays, with its deposit."
+   ],
+   [
+    "Closing them",
+    "Some wallets have a close or burn option that closes empty accounts and returns the deposit to you."
+   ],
+   [
+    "Beware of rent reclaim sites",
+    "Sites that promise free SOL and ask you to connect and sign can drain a wallet, or take a large cut. Check the address carefully, read the transaction before signing, and if in doubt, leave the SOL where it is. It is a small amount."
+   ]
+  ]
+ },
+ {
+  "slug": "address-poisoning",
+  "title": "Address poisoning: the look-alike trick",
+  "summary": "How scammers get their address into your history.",
+  "sections": [
+   [
+    "The trick",
+    "A scammer makes an address that starts and ends like one you use, then sends you a tiny amount so it appears in your history. Later you copy it by mistake and send money to them."
+   ],
+   [
+    "How to avoid it",
+    "Never copy an address from transaction history. Use a saved contact, or check every character. A transfer cannot be reversed."
+   ],
+   [
+    "What helps here",
+    "SwiftExplorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
+   ]
+  ]
+ },
+ {
+  "slug": "what-is-slippage",
+  "title": "What is slippage?",
+  "summary": "The gap between the price you saw and the price you got.",
+  "sections": [
+   [
+    "In short",
+    "Prices move between the moment you press swap and the moment it happens. Slippage is that difference."
+   ],
+   [
+    "The setting",
+    "Your slippage limit is the most you will accept. Set low, swaps fail more often. Set high, you can receive much less than expected, and bots may take advantage of the gap."
+   ]
+  ]
+ }
+]

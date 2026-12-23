@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ApiRequestError, explain, type Sentence } from '../lib/api';
+import { formatUsd } from '../lib/format';
+import { useNicknames } from '../lib/nicknames';
+import { revealCounts, useTypewriter } from '../lib/reveal';
+import { richSentence, type SentenceContext } from '../lib/sentence';
+
+function failure(error: string | null): string {
+  switch (error) {
+    case 'rate-limited':
+      return 'too many sentences this hour — try again shortly.';
+    case 'no-key':
+      return 'the writer is not configured.';
+    default:
+      return 'the writer did not answer.';
+  }
+}
+
+const NONE: SentenceContext = { addresses: [], names: {}, tokens: {}, prices: {} };
+
+export default function SentenceCard({
+  sentence,
+  id,
+  kind,
+  context = NONE,
+}: {
+  sentence: Sentence;
+  id: string;
+  kind: 'tx' | 'block';
+  context?: SentenceContext;
+}) {
+  const [current, setCurrent] = useState(sentence);
+  const [pending, setPending] = useState(false);
+  const [beginner, setBeginner] = useState<Sentence | null>(null);
+  const [simple, setSimple] = useState(false);
+  const [trouble, setTrouble] = useState('');
+
+  async function toggleSimple() {
+    setTrouble('');
+    if (simple || beginner) {
+      setSimple(!simple);
+      return;
+    }
+    setPending(true);
+    try {
+      const next = await explain(id, kind, true);
+      if (next.text) {
+        setBeginner(next);
+        setSimple(true);
+      } else setTrouble(failure(next.error));
+    } catch (e) {
+      setTrouble(failure(e instanceof ApiRequestError ? e.code : 'offline'));
+    }
+    setPending(false);
+  }
+
+  async function retry() {
+    setPending(true);
+    try {
+      setCurrent(await explain(id, kind));
+    } catch (e) {
+      setCurrent({ text: '', cached: false, error: e instanceof ApiRequestError ? e.code : 'offline' });
+    }
+    setPending(false);
+  }
+
+  const text = simple && beginner ? beginner.text : current.text;
+  const nicknames = useNicknames();
+  const segments = richSentence(text, { ...context, nicknames });
+  // a nickname changes the length, so typing counts what is actually on screen
+  const written = segments.map((s) => s.text).join('');
+  const [shown, skip] = useTypewriter(written);
+  const counts = revealCounts(segments.map((s) => s.text), shown);
+  const typing = shown < written.length;
+  // untyped text stays in place but invisible, so nothing jumps and screen readers get it all
+  const typed = (text: string, count: number) =>
+    count >= text.length ? (
+      text
+    ) : (
+      <>
+        {text.slice(0, count)}
+        {count > 0 && <span className="caret" aria-hidden="true" />}
+        <span className="untyped">{text.slice(count)}</span>
+      </>
+    );
+
+  return (
+    <div className="neu-raised card sentence" aria-live="polite" onClick={typing ? skip : undefined}>
+      {current.text ? (
+        <>
+          <p>
+            {segments.map((s, i) =>
+              s.href ? (
+                <span key={i}>
+                  <Link to={s.href} className={counts[i] > 0 ? `hl ${s.type}` : 'untyped'}>
+                    {typed(s.text, counts[i])}
+                  </Link>
+                  {s.usd !== undefined && (
+                    <span className={counts[i] >= s.text.length ? 'usd' : 'usd untyped'}> {s.usd < 0.01 ? '<$0.01' : `≈ ${formatUsd(s.usd)}`}</span>
+                  )}
+                </span>
+              ) : (
+                <span key={i}>{typed(s.text, counts[i])}</span>
+              ),
+            )}
+          </p>
+          {segments.some((s) => s.usd !== undefined) && <p className="muted small usd-note">USD at today's prices</p>}
+          <button type="button" className="neu-raised neu-press button simple-toggle" aria-pressed={simple} disabled={pending} onClick={toggleSimple}>
+            {pending ? 'Rewriting…' : simple ? 'Back to the short version' : 'Explain like I’m new'}
+          </button>
+          {trouble && <p className="muted small">Could not rewrite it: {trouble}</p>}
+        </>
+      ) : (
+        <>
+          <p className="muted">{failure(current.error)}</p>
+          <button type="button" className="neu-raised neu-press button" disabled={pending} onClick={retry}>
+            Try the sentence again
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
