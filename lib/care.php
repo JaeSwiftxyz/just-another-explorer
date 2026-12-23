@@ -102,8 +102,20 @@ function api_daily(?callable $rpc = null, ?callable $prices = null, ?string $dat
     return api_ok_body($body);
 }
 
-/** @return array<string,array{title:string,summary:string}> slug => article, shared with the page */
+/** @return list<array{category:string,slug:string,blurb:string,articles:list<array>}> the learn library, shared with the page */
+function learn_categories(): array
+{
+    return (array) json_decode((string) file_get_contents(__DIR__ . '/learn.json'), true);
+}
+
+/** @return array<string,array{title:string,summary:string,sections:list<array>}> every article by slug, whatever its category */
 function learn_articles(): array
 {
-    return array_column((array) json_decode((string) file_get_contents(__DIR__ . '/learn.json'), true), null, 'slug');
+    $out = [];
+    foreach (learn_categories() as $category) {
+        foreach ($category['articles'] ?? [] as $article) {
+            $out[$article['slug']] = $article;
+        }
+    }
+    return $out;
 }

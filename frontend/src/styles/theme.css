@@ -869,3 +869,23 @@ body { overflow-x: clip; }
 @media (hover: none) { .explain-this { opacity: 1; transform: none; } }
 .sentence .check-help { display: block; margin-top: 8px; padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--accent) 9%, transparent); border-left: 3px solid var(--accent); overflow: hidden; }
 .sentence .check-help .hl { padding: 0 3px; }
+
+/* learn hub: categories drop open into their guides */
+.learn-intro { max-width: 640px; margin: 8px 0 26px; font-size: 1.05rem; line-height: 1.6; }
+.learn-cats { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.learn-cats .learn-cat { margin: 0; padding: 6px 8px; }
+.learn-cat-head { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; width: 100%; padding: 14px 14px; border: 0; border-radius: 16px; background: none; color: var(--ink); font-family: var(--font-ui); text-align: left; cursor: pointer; }
+.learn-cat-head:hover strong, .learn-cat-head:focus-visible strong { color: var(--accent); }
+.learn-cat-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.learn-cat-text strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; transition: color .15s ease; }
+.learn-plus { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.learn-links { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; padding: 0 8px; list-style: none; overflow: hidden; }
+.learn-links li { margin: 0; }
+.learn-link { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 13px 16px; border-radius: 14px; text-align: left; text-decoration: none; white-space: normal; line-height: 1.4; font-family: var(--font-ui); letter-spacing: 0; font-size: 0.95rem; }
+.learn-link strong { font-size: 1rem; font-weight: 700; }
+.learn-link:hover strong { color: var(--accent); }
+.article-summary { margin: 0 0 22px; font-size: 1.05rem; line-height: 1.6; }
+.article .article-more { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+.article .article-more .label { margin: 0 0 12px; color: var(--muted); }
+.article .learn-links { padding: 0; }
+@media (max-width: 520px) { .learn-cat-head { grid-template-columns: 1fr auto; } .learn-cat-meta { display: none; } }

@@ -1,120 +1,755 @@
 [
  {
-  "slug": "why-swaps-fail",
-  "title": "Why do Solana swaps fail?",
-  "summary": "The usual reasons a swap is cancelled, and what to try.",
-  "sections": [
-   [
-    "Price moved too far",
-    "When you sign a swap you accept a limit on how much worse the price may get before it goes through. That limit is called slippage. If the price moves past it, the whole swap is cancelled. Try again, or raise slippage a little for a token that moves quickly. A high setting lets you get a much worse price, so raise it with care."
-   ],
-   [
-    "Not enough SOL",
-    "Besides the amount you swap, you need SOL for the network fee, and sometimes a deposit to open an account for a token you have not held before. Keeping a little SOL spare avoids most of these."
-   ],
-   [
-    "Ran out of compute",
-    "Every transaction asks for an amount of processing power. A complicated route can need more than it asked for. Retrying from the app usually fixes it."
-   ],
-   [
-    "What it costs you",
-    "A failed transaction changes nothing else, but the network fee is still paid."
-   ]
+  "category": "Solana basics",
+  "slug": "solana-basics",
+  "blurb": "What Solana is, how it works, and the words everyone uses.",
+  "articles": [
+   {
+    "slug": "what-is-solana",
+    "title": "What is Solana?",
+    "summary": "A fast, low-cost blockchain for payments, trading and apps.",
+    "sections": [
+     [
+      "A shared public record",
+      "Solana is a blockchain: a public record of who owns what and of every change ever made to it. Anyone can read it, and anyone can send a transaction to change it. No company or government owns it. Thousands of independent computers around the world each keep a copy and agree on the same history."
+     ],
+     [
+      "Built for speed and low fees",
+      "Many blockchains handle a few transactions a second and charge dollars for each one. Solana was designed to be much faster and far cheaper: it handles thousands of transactions a second, and a typical transaction costs a fraction of a cent. That makes it practical for trading, payments, games and apps that people use every day."
+     ],
+     [
+      "Where it came from",
+      "Solana was started in 2020 by Anatoly Yakovenko and co-founders. Its native coin is SOL. The software is open source, and the people who keep it running are called validators."
+     ],
+     [
+      "What it is not",
+      "Solana is not a bank or a company. Nobody can reverse a transaction for you or reset your password. That is why it helps to understand what you are signing, and why SwiftExplorer explains it in plain English."
+     ]
+    ]
+   },
+   {
+    "slug": "how-does-solana-work",
+    "title": "How does Solana work?",
+    "summary": "Proof of History, validators and parallel processing, without the jargon.",
+    "sections": [
+     [
+      "Proof of History",
+      "Ordinary blockchains ask computers to agree on the order of events, which is slow. Solana keeps its own clock, called Proof of History: a continuous chain of hashes that proves how much time has passed and puts every transaction in a fixed order before validators ever see it."
+     ],
+     [
+      "Validators and stake",
+      "The network is run by validators, computers that take turns producing blocks and voting on the ones they receive. A validator’s turn comes in proportion to how much SOL is staked with it. Validators that follow the rules earn rewards; those that do not lose rewards and, in serious cases, part of their stake."
+     ],
+     [
+      "Doing many things at once",
+      "Most blockchains run transactions one after another. Solana runs those that touch different accounts at the same time, across many CPU cores, which is why it can handle so many more. It also passes new transactions straight to the validator whose turn it is instead of flooding the whole network."
+     ],
+     [
+      "What can go wrong",
+      "When the network gets busy, some transactions fail or pay higher fees to jump the queue. If too many validators stop at once, the whole network can halt until enough come back. SwiftExplorer shows how much stake is needed to halt Solana, and where validators are located."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-sol",
+    "title": "What is SOL?",
+    "summary": "Solana’s own coin: what it is used for and how it is measured.",
+    "sections": [
+     [
+      "The native coin",
+      "SOL is the coin that the Solana network itself uses. Every transaction pays a small fee in SOL, validators stake SOL, and wallets need a little SOL to exist. It is also the main thing people trade on Solana."
+     ],
+     [
+      "Lamports",
+      "The smallest unit of SOL is a lamport. One SOL is 1,000,000,000 lamports. You will see lamports on SwiftExplorer when an amount is tiny, like the fee of 0.000005 SOL, or 5,000 lamports, that a simple transaction pays."
+     ],
+     [
+      "Where new SOL comes from",
+      "There is no company minting SOL at will. The network creates new SOL to pay staking rewards, at a rate that started at 8% a year and steps down every year until it settles at 1.5%. That rate is public and set by code."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-wallet",
+    "title": "What is a wallet?",
+    "summary": "Keys, addresses, and why nobody can reset them for you.",
+    "sections": [
+     [
+      "Two halves",
+      "A Solana wallet is really two things: a public address, which you can share freely, like an account number, and a private key, which you keep secret. Your address is where people send you SOL and tokens. Only someone with the private key can move them."
+     ],
+     [
+      "A seed phrase",
+      "Most wallets do not store the private key itself. They show a seed phrase of 12 or 24 words that can rebuild every address in the wallet. Anyone who sees those words controls your money. No real support person will ever ask for them."
+     ],
+     [
+      "What the wallet app does",
+      "Apps like Phantom, Solflare and Backpack hold your keys and sign transactions when you ask. When you click swap or send, the wallet shows what you are approving and signs it only if you confirm."
+     ],
+     [
+      "Not your keys, not your coins",
+      "If your SOL sits on an exchange, the exchange holds the keys and you have an account. With your own wallet in your own hands, you are the only one who can move or lose it."
+     ],
+     [
+      "Read-only connections",
+      "Some tools, including SwiftExplorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-signature",
+    "title": "What is a signature?",
+    "summary": "How Solana knows a wallet approved a transaction.",
+    "sections": [
+     [
+      "A mathematical proof",
+      "A private key can create a signature on a message, and anyone with the public address can check that the signature is real. Checking it does not reveal the private key. On Solana the signature is a short string of letters and numbers attached to the transaction."
+     ],
+     [
+      "What it proves",
+      "A valid signature proves that whoever holds the private key approved exact instructions. It does not prove who tapped approve, or that the person understood what they were signing."
+     ],
+     [
+      "Public, not secret",
+      "Signatures are visible to everyone in the transaction data. They are not passwords: someone who sees your signature cannot use it to move your funds. That is why every transaction can be checked by anyone, at any time."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-transaction",
+    "title": "What is a transaction?",
+    "summary": "Instructions, signatures, and why it either fully works or does nothing.",
+    "sections": [
+     [
+      "A list of instructions",
+      "A Solana transaction is a list of instructions that run one after another. An instruction might send SOL, swap tokens through a program, or create an account. Each one names the program that runs it and the accounts it touches."
+     ],
+     [
+      "Signed and all-or-nothing",
+      "The transaction must be signed by every wallet it needs approval from. Once sent, it either succeeds completely or fails completely. A failed transaction leaves every balance as it was, apart from the fee. There is no half-finished state."
+     ],
+     [
+      "What it costs",
+      "Every transaction pays a small network fee. If the network is busy, the app may add a priority fee to be included sooner. Some actions also lock a small rent deposit that you get back when an account is closed."
+     ],
+     [
+      "Checking one yourself",
+      "On SwiftExplorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-block",
+    "title": "What is a block?",
+    "summary": "A batch of transactions and the chain’s history at one moment.",
+    "sections": [
+     [
+      "Every 400 milliseconds",
+      "Solana aims to produce a new block every 0.4 seconds. Each one has a number, called a slot, and points back to the one before it, which is what makes the whole history a chain. Occasionally a slot is skipped and has no block."
+     ],
+     [
+      "What is inside",
+      "A block contains the transactions it accepted, the rewards paid to validators, and a fingerprint called a blockhash. Because blocks come so quickly, the transactions in one block all happened at about the same moment."
+     ],
+     [
+      "Confirmed and final",
+      "After a block is produced, validators vote on it. Most apps treat a transaction as confirmed within a second or two, which is enough for most uses. Finalized is the strongest status: it means enough stake voted that the block will not be rolled back."
+     ]
+    ]
+   },
+   {
+    "slug": "what-are-validators",
+    "title": "What are validators?",
+    "summary": "The computers that run Solana, and who gets to produce blocks.",
+    "sections": [
+     [
+      "They keep the ledger",
+      "A validator is a computer running the Solana program. Validators pass around new transactions, take turns putting them into blocks, and vote on blocks they have seen. Each validator is identified by an address, and many show a name and logo from public data."
+     ],
+     [
+      "Leaders take turns",
+      "Only one validator, called the leader, produces blocks at a given moment. The schedule is fixed in advance and weighted by stake: a validator with twice the stake gets about twice the turns. Other validators vote on the leader’s block to confirm it."
+     ],
+     [
+      "Rewards and penalties",
+      "Validators earn a share of the fees in blocks they produce and of staking rewards. A validator that is offline or votes against the rest misses rewards, and one that attacks the network can have stake taken away."
+     ],
+     [
+      "Why the number matters",
+      "Solana runs on independent validators, not one company’s servers. On SwiftExplorer you can see who they are, how much stake each holds, and how many together could halt the network. More validators in more places is healthier."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-staking",
+    "title": "What is staking?",
+    "summary": "Locking SOL to help secure the network and earn rewards.",
+    "sections": [
+     [
+      "Delegating to a validator",
+      "Staking means putting SOL behind a validator so it can help produce and confirm blocks. You do not send the SOL to the validator. It stays in your own stake account, and only you can withdraw it."
+     ],
+     [
+      "Rewards",
+      "In return, staked SOL earns new SOL at roughly the network’s inflation rate, minus the commission the validator takes. Rewards build up automatically while you stay staked. A validator that is often offline pays less or nothing."
+     ],
+     [
+      "Changing your mind",
+      "You can ask to unstake at any time, but the change takes effect at the boundary between epochs, which is about two days. Until then the SOL is still staked."
+     ],
+     [
+      "Liquid staking",
+      "Some services give you a token representing staked SOL, so it can still be traded or used while it earns rewards. That token adds another layer of risk, so it is worth understanding before you use it."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-an-epoch",
+    "title": "What is an epoch?",
+    "summary": "Solana’s calendar: about two days between each change.",
+    "sections": [
+     [
+      "About two days",
+      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on SwiftExplorer’s network page."
+     ],
+     [
+      "Why it exists",
+      "Many things on Solana only change when an epoch starts. The schedule of which validator leads which slot is recalculated, staking rewards are paid out, and requests to stake or unstake take effect."
+     ],
+     [
+      "In practice",
+      "If you stake SOL, you usually wait until the next epoch to see rewards start. A change that seems slow today may simply be waiting for the epoch to turn over."
+     ]
+    ]
+   },
+   {
+    "slug": "how-fast-is-solana",
+    "title": "How fast is Solana?",
+    "summary": "Slots, transactions per second and how long confirmation takes.",
+    "sections": [
+     [
+      "Blocks every 0.4 seconds",
+      "Solana produces a block every 400 milliseconds or so. That rapid rhythm is why trades and payments feel instant. When more work arrives than expected, blocks can take a little longer."
+     ],
+     [
+      "Transactions per second",
+      "TPS is the number of transactions the network processes each second. On Solana it rises and falls with demand, from a few hundred in quiet moments to several thousand when busy. SwiftExplorer shows a live figure and a chart of the last hour."
+     ],
+     [
+      "How long until it is final",
+      "Most wallets and apps count a transaction as confirmed within a second or two. Full finality takes a little longer, as enough validators must vote on the block. In practice, if a transaction shows as succeeded on an explorer, it is done."
+     ]
+    ]
+   }
   ]
  },
  {
-  "slug": "fees-and-rent",
-  "title": "Fees and rent on Solana",
-  "summary": "Why a little SOL leaves your wallet, and which part you can get back.",
-  "sections": [
-   [
-    "Network fee",
-    "Every transaction pays a small fee. The base part is 0.000005 SOL per signature, and you may add a priority fee to be processed sooner. Fees are not returned, even if the transaction fails."
-   ],
-   [
-    "Rent deposit",
-    "Holding a token needs its own small account on the chain. Opening it locks a deposit, called rent. The amount is set by the network and has changed over time, so your older accounts may hold more than new ones."
-   ],
-   [
-    "Getting rent back",
-    "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on SwiftExplorer shows how many empty accounts you have and how much they hold."
-   ]
+  "category": "Tokens and trading",
+  "slug": "tokens-and-trading",
+  "blurb": "Tokens, swaps, prices and the risks that come with them.",
+  "articles": [
+   {
+    "slug": "what-is-a-token",
+    "title": "What is a token?",
+    "summary": "How digital assets other than SOL exist on Solana.",
+    "sections": [
+     [
+      "Not the same as SOL",
+      "SOL is the network’s own coin. Every other asset on Solana is a token, created and managed by a program. The original standard is called SPL Token; a newer version, Token-2022, adds optional features like fees on transfers."
+     ],
+     [
+      "Anyone can create one",
+      "Making a new token takes a few clicks and costs a fraction of a dollar. There is no approval needed and no central list. That is great for creativity, and it also means plenty of worthless and dishonest tokens exist."
+     ],
+     [
+      "Where tokens live",
+      "A token is held in a token account owned by your wallet, usually one per token. That is why holding a token has a small rent deposit attached, and why empty token accounts still hold a little SOL you may be able to reclaim."
+     ],
+     [
+      "Real or imitation",
+      "Thousands of tokens share names, symbols and logos. The only thing that tells one from another is its mint address. Always check the mint address, not the ticker."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-mint",
+    "title": "What is a mint address?",
+    "summary": "The one thing that tells a real token from a copy.",
+    "sections": [
+     [
+      "The token’s identity",
+      "Every token has its own address called the mint, which controls its supply. The symbol and name are just labels that anyone can copy. Two tokens can both call themselves USDC, but only one has the mint address of the real one."
+     ],
+     [
+      "Who can mint or freeze",
+      "The mint account records whether anyone can create more tokens or freeze token accounts. If those powers have not been given up, more tokens could be issued or yours could be frozen. SwiftExplorer’s safety checks show this for every token."
+     ],
+     [
+      "Where to see it",
+      "You can see the mint address on the token’s page and in the top bar of the explorer. Clicking a token in a sentence takes you to its page using its mint address, so the name shown there is the real one."
+     ]
+    ]
+   },
+   {
+    "slug": "what-are-wrapped-sol",
+    "title": "What is wrapped SOL?",
+    "summary": "Why you sometimes see wSOL or “SOL (wrapped)” when trading.",
+    "sections": [
+     [
+      "Native and wrapped",
+      "SOL is the native coin, and it is not a token. Trading pools and some programs only accept tokens. So wallets wrap SOL: they lock 1 SOL and create 1 wrapped SOL (wSOL) in a token account."
+     ],
+     [
+      "One for one",
+      "Wrapped SOL is always worth the same as SOL, one to one, and can be unwrapped at any time. When you swap SOL for a token, the transaction usually wraps your SOL first and wraps it back after. That is why a swap can show SOL going out and the token coming in."
+     ],
+     [
+      "Why the explorer says wrapped",
+      "An explorer reads the exact on-chain movement, so it may call the SOL side “SOL (wrapped)”. It is still your SOL."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-swap",
+    "title": "What is a swap?",
+    "summary": "Trading one token for another on Solana.",
+    "sections": [
+     [
+      "Exchanging through a pool",
+      "A swap trades one token for another at the current market price. On Solana most swaps go through automated pools of two tokens. Apps called aggregators, such as Jupiter, split an order across several pools to get the best price."
+     ],
+     [
+      "What a swap costs",
+      "You pay the network fee, sometimes a small platform fee, and the price impact of your trade, which is how much your order moves the price against you. A large order in a small pool moves the price more."
+     ],
+     [
+      "Why the price differs",
+      "The price you see before signing and the price when the swap runs are moments apart. If it moves past your slippage limit, the swap is cancelled instead of giving you a worse rate."
+     ],
+     [
+      "In an explorer",
+      "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. SwiftExplorer’s money flow draws exactly that."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-slippage",
+    "title": "What is slippage?",
+    "summary": "The gap between the price you saw and the price you got.",
+    "sections": [
+     [
+      "In short",
+      "Prices move between the moment you press swap and the moment it happens. Slippage is that difference."
+     ],
+     [
+      "The setting",
+      "Your slippage limit is the most you will accept. Set low, swaps fail more often. Set high, you can receive much less than expected, and bots may take advantage of the gap."
+     ]
+    ]
+   },
+   {
+    "slug": "why-swaps-fail",
+    "title": "Why do Solana swaps fail?",
+    "summary": "The usual reasons a swap is cancelled, and what to try.",
+    "sections": [
+     [
+      "Price moved too far",
+      "When you sign a swap you accept a limit on how much worse the price may get before it goes through. That limit is called slippage. If the price moves past it, the whole swap is cancelled. Try again, or raise slippage a little for a token that moves quickly. A high setting lets you get a much worse price, so raise it with care."
+     ],
+     [
+      "Not enough SOL",
+      "Besides the amount you swap, you need SOL for the network fee, and sometimes a deposit to open an account for a token you have not held before. Keeping a little SOL spare avoids most of these."
+     ],
+     [
+      "Ran out of compute",
+      "Every transaction asks for an amount of processing power. A complicated route can need more than it asked for. Retrying from the app usually fixes it."
+     ],
+     [
+      "What it costs you",
+      "A failed transaction changes nothing else, but the network fee is still paid."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-liquidity-pool",
+    "title": "What is a liquidity pool?",
+    "summary": "The shared pot of two tokens that many swaps trade against.",
+    "sections": [
+     [
+      "A pot of two tokens",
+      "Instead of buyers and sellers finding each other, many swaps trade against a pool that holds two tokens, for example SOL and USDC. A formula sets the price from how much of each token is in the pool."
+     ],
+     [
+      "Who provides liquidity",
+      "People who deposit both tokens earn a share of the fees every swap pays. In return they take the risk that the price moves and their share is worth less than simply holding, called impermanent loss."
+     ],
+     [
+      "Why it matters to traders",
+      "A pool with more money in it can absorb bigger trades with less price movement. A small pool can be moved sharply by a single order. Pool size is also one reason a token can be easy to buy but hard to sell without moving the price."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-market-cap",
+    "title": "What is market cap and FDV?",
+    "summary": "Two sizes of a token, and why the gap between them matters.",
+    "sections": [
+     [
+      "Market cap",
+      "Market cap is the price multiplied by the number of tokens circulating, meaning those that can already be traded. It is a rough measure of how much the market values the token today."
+     ],
+     [
+      "FDV",
+      "FDV, or fully diluted value, multiplies the price by the total supply including tokens that do not circulate yet. Those tokens may belong to the team, early backers or a treasury and can be sold later."
+     ],
+     [
+      "When the gap is wide",
+      "If FDV is much higher than market cap, a lot of supply is locked up. When it becomes available it can add selling pressure. Both figures come from public data and are estimates, so treat them as a guide, not a verdict."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-stablecoin",
+    "title": "What is a stablecoin?",
+    "summary": "Tokens designed to always be worth about one dollar.",
+    "sections": [
+     [
+      "A digital dollar",
+      "A stablecoin is a token built to track a real currency, usually the US dollar. USDC is the most used one on Solana. The aim is a coin you can trade with and hold without its price jumping around."
+     ],
+     [
+      "How it stays at one dollar",
+      "The company behind a stablecoin holds reserves in banks and government bonds, and promises to exchange one coin for one dollar. People trading can buy or sell whenever the price drifts, which pulls it back toward a dollar."
+     ],
+     [
+      "It can still wobble",
+      "A stablecoin is only as good as its reserves and the promise behind it. Some have briefly fallen below a dollar in a crisis. On a network like Solana, the safest rule is to use the official mint address of a well-known stablecoin, not a coin with the same symbol."
+     ]
+    ]
+   },
+   {
+    "slug": "what-are-meme-coins",
+    "title": "What is a meme coin?",
+    "summary": "Tokens that run on hype, and the risks that come with them.",
+    "sections": [
+     [
+      "Run on attention",
+      "A meme coin is a token with no product or revenue behind it. Its price comes from attention, jokes and community. Some have grown very large, but most are created to catch a moment and fade."
+     ],
+     [
+      "Easy to launch, easy to dump",
+      "Creating a meme coin costs very little. The people who launch it often hold a large share. If they sell at once, or if early buyers rush out, the price can collapse in minutes. That is a rug pull."
+     ],
+     [
+      "What to look at",
+      "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On SwiftExplorer all of this is on the token page. None of it is financial advice."
+     ]
+    ]
+   }
   ]
  },
  {
-  "slug": "token-permissions",
-  "title": "Token permissions: who can spend your tokens",
-  "summary": "What a delegate is and why old ones are worth checking.",
-  "sections": [
-   [
-    "What it is",
-    "A token account can name a delegate: another address allowed to move up to a set amount of that token. Some apps use this on purpose. Scams use it to take tokens later."
-   ],
-   [
-    "How to check",
-    "Open your wallet on SwiftExplorer and look at the wallet check. It lists token delegates with an amount left to spend."
-   ],
-   [
-    "How to remove one",
-    "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. SwiftExplorer only reads and never asks you to sign."
-   ],
-   [
-    "What this does not cover",
-    "Delegates are one kind of risk. A clean list does not mean a wallet is safe: a leaked recovery phrase or a bad signature can still empty it."
-   ]
+  "category": "Fees and rent",
+  "slug": "fees-and-rent-category",
+  "blurb": "What a transaction really costs and which part comes back.",
+  "articles": [
+   {
+    "slug": "fees-and-rent",
+    "title": "Fees and rent on Solana",
+    "summary": "Why a little SOL leaves your wallet, and which part you can get back.",
+    "sections": [
+     [
+      "Network fee",
+      "Every transaction pays a small fee. The base part is 0.000005 SOL per signature, and you may add a priority fee to be processed sooner. Fees are not returned, even if the transaction fails."
+     ],
+     [
+      "Rent deposit",
+      "Holding a token needs its own small account on the chain. Opening it locks a deposit, called rent. The amount is set by the network and has changed over time, so your older accounts may hold more than new ones."
+     ],
+     [
+      "Getting rent back",
+      "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on SwiftExplorer shows how many empty accounts you have and how much they hold."
+     ],
+     [
+      "Priority fees",
+      "When the network is busy, you or your app can add a priority fee on top of the base fee. It is a tip to the validator that processes your transaction first, and it changes with demand. It is still paid whether the transaction succeeds or fails, so on a congested day a failed swap can cost more than on a quiet one."
+     ]
+    ]
+   },
+   {
+    "slug": "reclaim-locked-sol",
+    "title": "How to get back SOL locked in empty accounts",
+    "summary": "Safely closing empty token accounts, and the traps to avoid.",
+    "sections": [
+     [
+      "Why the SOL is there",
+      "Each token account holds a rent deposit. When you sell or send all of a token, the empty account usually stays, with its deposit."
+     ],
+     [
+      "Closing them",
+      "Some wallets have a close or burn option that closes empty accounts and returns the deposit to you."
+     ],
+     [
+      "Beware of rent reclaim sites",
+      "Sites that promise free SOL and ask you to connect and sign can drain a wallet, or take a large cut. Check the address carefully, read the transaction before signing, and if in doubt, leave the SOL where it is. It is a small amount."
+     ]
+    ]
+   }
   ]
  },
  {
-  "slug": "reclaim-locked-sol",
-  "title": "How to get back SOL locked in empty accounts",
-  "summary": "Safely closing empty token accounts, and the traps to avoid.",
-  "sections": [
-   [
-    "Why the SOL is there",
-    "Each token account holds a rent deposit. When you sell or send all of a token, the empty account usually stays, with its deposit."
-   ],
-   [
-    "Closing them",
-    "Some wallets have a close or burn option that closes empty accounts and returns the deposit to you."
-   ],
-   [
-    "Beware of rent reclaim sites",
-    "Sites that promise free SOL and ask you to connect and sign can drain a wallet, or take a large cut. Check the address carefully, read the transaction before signing, and if in doubt, leave the SOL where it is. It is a small amount."
-   ]
+  "category": "Staying safe",
+  "slug": "staying-safe",
+  "blurb": "Scams, warning signs and how to check before you buy.",
+  "articles": [
+   {
+    "slug": "how-to-keep-a-wallet-safe",
+    "title": "How to keep a wallet safe",
+    "summary": "The few habits that stop almost every crypto scam.",
+    "sections": [
+     [
+      "Guard your seed phrase",
+      "Your seed phrase is the master key to every address in the wallet. No legitimate service will ever ask for it, and no real support chat will ask you to type it into a site. If someone has the words, they have your money."
+     ],
+     [
+      "Use separate wallets",
+      "Many people keep a hardware wallet or seed phrase for savings and a separate wallet with a little SOL for trading and trying new apps. A mistake in one then cannot touch the other."
+     ],
+     [
+      "Check before you sign",
+      "Read what the wallet asks you to approve. A request to “verify” or “claim” that needs your seed phrase or a blind signature is a warning sign. Bookmark the sites you use instead of clicking links from posts, messages or memos."
+     ],
+     [
+      "Clean up permissions",
+      "Look at your wallet check on SwiftExplorer for token delegates that can spend your tokens. Remove any you do not recognise inside your own wallet or a revoke tool you trust."
+     ]
+    ]
+   },
+   {
+    "slug": "token-permissions",
+    "title": "Token permissions: who can spend your tokens",
+    "summary": "What a delegate is and why old ones are worth checking.",
+    "sections": [
+     [
+      "What it is",
+      "A token account can name a delegate: another address allowed to move up to a set amount of that token. Some apps use this on purpose. Scams use it to take tokens later."
+     ],
+     [
+      "How to check",
+      "Open your wallet on SwiftExplorer and look at the wallet check. It lists token delegates with an amount left to spend."
+     ],
+     [
+      "How to remove one",
+      "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. SwiftExplorer only reads and never asks you to sign."
+     ],
+     [
+      "What this does not cover",
+      "Delegates are one kind of risk. A clean list does not mean a wallet is safe: a leaked recovery phrase or a bad signature can still empty it."
+     ]
+    ]
+   },
+   {
+    "slug": "address-poisoning",
+    "title": "Address poisoning: the look-alike trick",
+    "summary": "How scammers get their address into your history.",
+    "sections": [
+     [
+      "The trick",
+      "A scammer makes an address that starts and ends like one you use, then sends you a tiny amount so it appears in your history. Later you copy it by mistake and send money to them."
+     ],
+     [
+      "How to avoid it",
+      "Never copy an address from transaction history. Use a saved contact, or check every character. A transfer cannot be reversed."
+     ],
+     [
+      "What helps here",
+      "SwiftExplorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
+     ]
+    ]
+   },
+   {
+    "slug": "what-does-verified-mean",
+    "title": "What does “verified” mean?",
+    "summary": "What a verified token list does and does not promise.",
+    "sections": [
+     [
+      "A curated list",
+      "Solana has no official registry of tokens. SwiftExplorer marks a token as verified when it appears on a public list maintained by a data provider. That shows someone has reviewed the token’s identity and details."
+     ],
+     [
+      "It is not a guarantee",
+      "Verification says nothing about whether the price will go up or down, or whether a token is a good buy. It also does not cover every risk: a verified token can still be volatile or have a small market."
+     ],
+     [
+      "What else to check",
+      "Treat verification as one box among several. Look at whether the supply can be increased, whether tokens can be frozen, who holds the largest share, and how much trading there is. SwiftExplorer shows each of these on the token page."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-rug-pull",
+    "title": "What is a rug pull?",
+    "summary": "When the people behind a token take the money and run.",
+    "sections": [
+     [
+      "The usual pattern",
+      "A team launches a token and builds excitement while holding a large share of the supply. Once others have bought, the team sells its tokens, removes the money that lets people trade it, or mints more, and the price collapses."
+     ],
+     [
+      "Signs to watch for",
+      "A very new token, a small number of wallets holding a large share, supply that can still be minted, liquidity that can be withdrawn by the creator, and pressure to buy quickly. None of these proves a scam, but together they raise the risk."
+     ],
+     [
+      "What you can do",
+      "Check the holder list and safety checks before buying. Start small. Understand that on a blockchain there is no one to call to get your money back. SwiftExplorer shows the top holders and the token’s authorities on every token page."
+     ]
+    ]
+   },
+   {
+    "slug": "how-to-check-a-token",
+    "title": "How to check a token before buying",
+    "summary": "A quick routine using the token page.",
+    "sections": [
+     [
+      "Start with the mint",
+      "Search for the token or paste its mint address. Make sure the address is the one the project publishes. Anyone can copy a name and logo."
+     ],
+     [
+      "Read the safety checks",
+      "On the token page, SwiftExplorer lists what the mint allows: whether more tokens can be created, whether your tokens can be frozen, and any special features like transfer fees. It also says whether the token is on a verified list."
+     ],
+     [
+      "Look at the holders",
+      "The top ten holders are shown with bars and a note on how much they own together. A few wallets holding most of the supply can sell at any time and move the price hard."
+     ],
+     [
+      "Check how it trades",
+      "Look at the price chart over several ranges, the market cap and how much money is in the pools. Thin trading means you may not be able to sell at the price you see."
+     ]
+    ]
+   }
   ]
  },
  {
-  "slug": "address-poisoning",
-  "title": "Address poisoning: the look-alike trick",
-  "summary": "How scammers get their address into your history.",
-  "sections": [
-   [
-    "The trick",
-    "A scammer makes an address that starts and ends like one you use, then sends you a tiny amount so it appears in your history. Later you copy it by mistake and send money to them."
-   ],
-   [
-    "How to avoid it",
-    "Never copy an address from transaction history. Use a saved contact, or check every character. A transfer cannot be reversed."
-   ],
-   [
-    "What helps here",
-    "SwiftExplorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
-   ]
-  ]
- },
- {
-  "slug": "what-is-slippage",
-  "title": "What is slippage?",
-  "summary": "The gap between the price you saw and the price you got.",
-  "sections": [
-   [
-    "In short",
-    "Prices move between the moment you press swap and the moment it happens. Slippage is that difference."
-   ],
-   [
-    "The setting",
-    "Your slippage limit is the most you will accept. Set low, swaps fail more often. Set high, you can receive much less than expected, and bots may take advantage of the gap."
-   ]
+  "category": "Using SwiftExplorer",
+  "slug": "using-swift-explorer",
+  "blurb": "How the pages are laid out and what the explorer can and cannot tell you.",
+  "articles": [
+   {
+    "slug": "read-a-transaction",
+    "title": "How to read a transaction page",
+    "summary": "What each part of a SwiftExplorer transaction shows.",
+    "sections": [
+     [
+      "The short line",
+      "The top of the page says in one sentence what the transaction did, for example swapped SOL for USDC. Press “Explain like I’m new” for simpler words, or open “Full explanation” for the longer version that names the wallets and amounts."
+     ],
+     [
+      "The tick list",
+      "Below it, a tick list shows what the data confirms: that it succeeded, the fee, whether money moved, whether the tokens are verified, who signed, and whether SOL is left for future fees. Hover or tap “Explain this” for a note on any item."
+     ],
+     [
+      "Money and value",
+      "The money flow draws who sent what to whom. The two value panels show what was moved at the time of the transaction and what it is worth today. The “at the time” figure uses the price at that moment, so it can differ a lot from today."
+     ],
+     [
+      "The raw evidence",
+      "Further down are the details, instructions, every SOL and token movement, the accounts involved and the program logs. Everything above is worked out from these, so you can check it yourself."
+     ]
+    ]
+   },
+   {
+    "slug": "what-the-tick-list-means",
+    "title": "What the tick list means",
+    "summary": "Every line the checklist can show, and what it is really saying.",
+    "sections": [
+     [
+      "Ticks are facts, not advice",
+      "A tick means the data confirms something specific. “Money moved” means balances changed as shown. “Tokens accounted for” means every token involved is on a verified list. None of it means the trade was good for you."
+     ],
+     [
+      "Signs and signatures",
+      "“Signed by its wallet” means the transaction carries a valid signature from the wallet that owns the funds. It does not say who pressed approve. If more than one wallet was needed, it says so."
+     ],
+     [
+      "Warnings and notes",
+      "An amber warning means something deserves a second look: an unverified token, a dusty transfer, look-alike addresses or little SOL left. A note with an “i” just explains something neutral, like a program the explorer cannot name."
+     ],
+     [
+      "When it fails",
+      "A red cross means the transaction did not go through. The entry gives the likely reason and what to try, and reminds you that nothing changed except the fee."
+     ]
+    ]
+   },
+   {
+    "slug": "read-a-wallet",
+    "title": "How to read a wallet page",
+    "summary": "Portfolio, holdings, the wallet check and the recap.",
+    "sections": [
+     [
+      "Balance and portfolio",
+      "At the top you see the SOL balance and an estimated total. The total counts SOL and verified tokens with a known price. It leaves unverified tokens out so that airdropped spam cannot inflate it, so it can differ from other tools."
+     ],
+     [
+      "Wallet check",
+      "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and SwiftExplorer only reads."
+     ],
+     [
+      "Recap and connections",
+      "The 30-day recap counts transactions and active days, finds the biggest move, and draws a map of wallets this one deals with most. The counts over the full month are exact; the other figures come from the newest sampled transactions, and the card says when it is partial."
+     ],
+     [
+      "Your own labels",
+      "You can give any address a private nickname and add wallets to your watchlist. Both are stored only in your browser. Use the watchlist to see what is new since your last visit."
+     ]
+    ]
+   },
+   {
+    "slug": "read-a-token",
+    "title": "How to read a token page",
+    "summary": "Price, safety checks, the chart and the holder list.",
+    "sections": [
+     [
+      "Price and size",
+      "The top cards show the current price and its change over 24 hours, the market cap, the fully diluted value, the number of holders and the total supply. Very new or small tokens may show no price."
+     ],
+     [
+      "Safety checks",
+      "Each line is something the mint allows or does not. A tick is good news; a warning or cross tells you more can be minted, tokens can be frozen, transfers have extra rules, or the token is not on a verified list."
+     ],
+     [
+      "Chart",
+      "The chart draws the price from 24 hours up to a year. For the longer ranges it uses a public price history, which may differ slightly from prices on one exchange."
+     ],
+     [
+      "Top holders",
+      "The ten biggest holders are listed with how much each owns. Trading pools are faded so you can see how much real wallets hold. If a few wallets own a lot, the price is easier for them to move."
+     ]
+    ]
+   },
+   {
+    "slug": "how-explanations-are-written",
+    "title": "How the explanations are written",
+    "summary": "What is added by rules, what a language model writes, and what neither knows.",
+    "sections": [
+     [
+      "The facts come from the chain",
+      "Balances, amounts, fees, the money flow, failure reasons and the tick list are worked out by fixed rules from Solana data and public prices. They are not written by a language model and do not change from one visit to the next."
+     ],
+     [
+      "A model writes the words",
+      "The short line and the full explanation are written by an AI model from those facts only, with instructions not to invent names or prices. It can still be wrong or awkward, so the data is always shown underneath."
+     ],
+     [
+      "USD values use today’s prices",
+      "Unless a panel says “at the time”, dollar values use today’s price. Prices come from public data sources and may be missing for small tokens, in which case they are shown as unavailable rather than guessed."
+     ],
+     [
+      "What it cannot know",
+      "An explorer can see what happened, not why a person did it or who they are. When a program is not on its list, or the data is thin, it says so."
+     ]
+    ]
+   }
   ]
  }
 ]
