@@ -1,14 +1,27 @@
-# SwiftExplorer
-
+# Swift Explorer
 **Read Solana in plain English.** Paste a transaction, wallet, token or slot and see what happened, with the evidence underneath.
 
-**[Try it live](https://jaeswift.xyz/explorer/)** · Free, no account.
+Every transaction on Solana is public, but that doesn't mean you can read it. Open one in a typical blockchain explorer and you get long strings of letters and numbers, program names and raw instructions. Swift Explorer was built to fix that. Paste in a transaction, wallet address, token or block number, and it tells you what happened in normal sentences. The full on-chain details are still underneath, so you can check everything for yourself.
 
 [![SwiftExplorer: typing an address, a transaction explained in plain English, money flow and the validator globe](media/preview.gif)](media/swift-explorer-promo.mp4)
 
-**[Watch the full 42-second video](media/swift-explorer-promo.mp4)** (with sound)
+Transactions are the heart of it. Swift Explorer writes a short explanation of who sent what, who received it and what it cost, with every wallet and token clickable. If you're new to crypto, press "Explain like I'm new" and it rewrites the explanation in everyday words, explaining terms as it goes. Below that, an animated money flow shows tokens moving from one wallet to another, so you can follow a swap at a glance. You can also see what the amounts were worth when the transaction happened, next to what they're worth today.
 
-## What it does
+When a transaction fails, most explorers leave you with an error code. Swift Explorer looks at the error and tells you the likely reason, such as the price moving too far or not having enough SOL, then suggests what to try next. It also points out common warning signs, including tiny "dust" transfers, links hidden in memos, unverified tokens and look-alike addresses designed to trick you into sending money to the wrong place.
+
+Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with.
+
+Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price.
+
+Swift Explorer also shows you Solana itself, live. Watch new blocks arrive, see how many transactions the network is handling each second, and check how long is left in the current epoch. Explore the validators that keep Solana running, sort and filter them, and spin a globe showing where they are in the world. The homepage also features trending verified tokens and a transaction of the day.
+
+You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. There are a few themes and a set of short Learn articles covering topics like slippage, fees and scams, and you can add it to your phone's home screen like an app.
+
+Swift Explorer is free and there's no account to create. Your nicknames, watchlist and recent searches are saved in your own browser. Connecting a wallet is optional and read-only: it lets you jump straight to your own wallet, and it never asks you to sign anything or approve a transaction.
+
+**[Try it live](https://jaeswift.xyz/explorer/)** · Free, no account.
+
+## TL:DR?
 
 **Transactions**
 - A plain-English explanation, plus an "Explain like I'm new" version
@@ -90,3 +103,4 @@ cd frontend && npm test
 
 - Warnings and checks cover known patterns only. A clean result does not prove that a wallet or token is safe.
 - Nothing here is financial advice.
+- Our hosted Swift Explorer uses Venice.ai API - #1 for uncensored and unrestricted intelligence.
