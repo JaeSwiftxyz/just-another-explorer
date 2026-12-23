@@ -10,8 +10,6 @@ import SentenceCard from '../components/SentenceCard';
 import Skeleton from '../components/Skeleton';
 import TokenBadge from '../components/TokenBadge';
 import ValuePanels from '../components/ValuePanels';
-import Warnings from '../components/Warnings';
-import WhyFailed from '../components/WhyFailed';
 import { fetchTx, type TxResponse } from '../lib/api';
 import { formatUsd, shortId, utcTime } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
@@ -38,7 +36,9 @@ function sentenceContext(tx: TxResponse) {
   return { addresses, names: tx.names, tokens, prices: tx.prices };
 }
 
-function Facts({ tx }: { tx: TxResponse }) {
+function Facts({ raw }: { raw: TxResponse }) {
+  // replies saved before the tick list existed have neither field
+  const tx = { ...raw, gist: raw.gist ?? '', checks: raw.checks ?? [] };
   const names = { ...tx.names, ...useNicknames() };
   const named = (address: string) => names[address] ?? shortId(address);
   return (
@@ -48,9 +48,7 @@ function Facts({ tx }: { tx: TxResponse }) {
         {shortId(tx.id)}
         <ShareButton text={tx.sentence.text || `Solana transaction ${shortId(tx.id)}, explained`} />
       </h1>
-      <SentenceCard sentence={tx.sentence} id={tx.id} kind="tx" context={sentenceContext(tx)} />
-      {tx.why && <WhyFailed why={tx.why} />}
-      <Warnings warnings={tx.warnings} />
+      <SentenceCard sentence={tx.sentence} id={tx.id} kind="tx" context={sentenceContext(tx)} gist={tx.gist} checks={tx.checks} />
       <ValuePanels values={tx.values} time={tx.time} />
       <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} />
 
@@ -160,7 +158,7 @@ export default function TxPage() {
 
   return (
     <PageTransition>
-      {data ? <Facts tx={data} /> : error ? <ErrorPanel error={error} onRetry={reload} /> : <Skeleton lines={5} />}
+      {data ? <Facts raw={data} /> : error ? <ErrorPanel error={error} onRetry={reload} /> : <Skeleton lines={5} />}
     </PageTransition>
   );
 }

@@ -126,7 +126,7 @@ function tx_names(array $facts, ?callable $sw = null): array
 /** The writer gets names for addresses instead of the full account list. */
 function tx_prompt_facts(array $facts, array $names): array
 {
-    unset($facts['accounts'], $facts['flows']);
+    unset($facts['accounts'], $facts['flows'], $facts['checks'], $facts['gist'], $facts['left_lamports'], $facts['rent_min_lamports'], $facts['signatures_required']);
     return $facts + ['names' => $names];
 }
 
@@ -184,7 +184,7 @@ function api_sentence(string $kind, string $id, array $facts, string $ip, ?calla
     ];
 }
 
-function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explain = null, ?callable $prices = null, ?callable $sw = null, ?callable $history = null): array
+function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explain = null, ?callable $prices = null, ?callable $sw = null, ?callable $history = null, ?callable $short = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -231,6 +231,15 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     if (array_filter($facts['token_moves'], fn($m) => !$m['token']['known']) !== []) {
         $facts['warnings'][] = ['title' => 'Unverified token', 'detail' => 'A token here is not on Jupiter’s verified list. Anyone can create a token with any name.'];
     }
+    // cached for a day, so this costs one call in production and none in tests that fake the rpc
+    $rent = rpc_call('getMinimumBalanceForRentExemption', [0], 86400);
+    $facts['rent_min_lamports'] = ($rent['error'] ?? null) === null ? (int) $rent['result'] : null;
+    $facts['checks'] = tx_checks($facts, $names, $priceMap, $mints);
+    unset($facts['prices']);
+    // the short line is optional: a failed or missing writer falls back to what the flows say
+    $shortLine = $sentence['text'] === '' ? '' : llm_gist('tx', $id, tx_prompt_facts($facts, $names), $short);
+    $facts['gist'] = $shortLine !== '' ? $shortLine : gist_fallback($facts, $facts['checks']);
+    $facts['checks'] = array_slice($facts['checks'], 0, 8);
     $facts['prices'] = (object) array_filter($priceMap, fn($p) => $p !== null);
     $facts['fee_usd'] = $solPrice === null ? null : round((float) $facts['fee'] * $solPrice, 4);
 

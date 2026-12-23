@@ -24,11 +24,12 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 ## TL:DR?
 
 **Transactions**
-- A plain-English explanation, plus an "Explain like I'm new" version
+- A one-line summary, then a tick list of what the data confirms and flags, each with its own "Explain this" note
+- The full plain-English explanation, plus an "Explain like I'm new" version
 - An animated money flow showing who sent what to whom
 - Value at the time and value today
 - Why a transaction failed, and what to try
-- Warnings for dust, links in memos, look-alike addresses and unverified tokens
+- Warnings in the list for dust, links in memos, look-alike addresses and unverified tokens
 
 **Wallets**
 - Portfolio total and token holdings

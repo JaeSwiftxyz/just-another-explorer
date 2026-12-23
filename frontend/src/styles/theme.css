@@ -837,3 +837,35 @@ body { overflow-x: clip; }
 .daily .small:last-child { flex-basis: 100%; }
 .article { max-width: 720px; line-height: 1.7; }
 .article h2 { margin: 24px 0 6px; font-size: 1.1rem; }
+
+/* the sentence card: short line, tick list, full text folded away */
+.sentence { padding: 34px 36px; }
+.sentence.short { display: flex; flex-direction: column; gap: 18px; }
+.sentence .gist { font-size: 2.05rem; line-height: 1.22; font-weight: 800; letter-spacing: -.025em; margin: 0; }
+.sentence.short .usd-note { margin: -10px 0 0; }
+.sentence .checklist { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.sentence .check-item { display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; margin: 0; padding: 11px 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.sentence .check-item .check-mark { margin-top: 1px; width: 26px; height: 26px; }
+.sentence .check-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sentence .check-copy strong { font-size: 1.02rem; font-weight: 700; }
+.sentence .check-detail { font-size: 0.94rem; color: var(--muted); overflow-wrap: anywhere; }
+.sentence .check-item.ok strong { color: var(--ink); }
+.sentence .check-item.warn strong { color: #fbbf24; }
+.sentence .check-item.bad strong { color: var(--down); }
+[data-mode="light"] .sentence .check-item.warn strong { color: #b45309; }
+.sentence .full-text { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 1rem; line-height: 1.65; }
+.sentence .full-text summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+.sentence .full-text summary:hover { color: var(--ink); }
+.sentence .full-body { margin-top: 12px; padding: 4px 0 2px 14px; border-left: 2px solid var(--line); }
+.sentence .sentence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.sentence.short .button { margin-top: 0; width: auto; align-self: flex-start; }
+
+/* "Explain this" appears on hover or keyboard focus; touch screens show it always */
+.sentence .check-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.explain-this { border: 0; border-radius: 999px; padding: 3px 11px; font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; letter-spacing: 0; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); cursor: pointer; opacity: 0; transform: translateX(-4px); transition: opacity .16s ease, transform .16s ease, background .16s ease; }
+.check-item:hover .explain-this, .check-item:focus-within .explain-this, .check-item.open .explain-this { opacity: 1; transform: none; }
+.explain-this:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.explain-this[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+@media (hover: none) { .explain-this { opacity: 1; transform: none; } }
+.sentence .check-help { display: block; margin-top: 8px; padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--accent) 9%, transparent); border-left: 3px solid var(--accent); overflow: hidden; }
+.sentence .check-help .hl { padding: 0 3px; }

@@ -79,6 +79,41 @@ function explain_prompt(string $kind, array $facts, bool $simple = false): strin
         . "If the data is too thin to say anything, say that plainly instead.\n\nDATA:\n" . $json;
 }
 
+/** One short sentence for the top of the card, cached on its own so a miss never costs the long one. */
+function llm_gist(string $kind, string $id, array $facts, ?callable $sender = null, ?array $override = null): string
+{
+    $file = rpc_cache_dir() . '/explain-' . $kind . '-short-' . sha1($id) . '.json';
+    if (is_file($file)) {
+        $saved = json_decode((string) file_get_contents($file), true);
+        if (is_array($saved) && ($saved['text'] ?? '') !== '') {
+            return (string) $saved['text'];
+        }
+    }
+    $config = llm_config($override);
+    if ($config['api_key'] === '') {
+        return '';
+    }
+    $slim = $facts;
+    unset($slim['instructions'], $slim['accounts'], $slim['log_tail']);
+    $prompt = "Here is one Solana {$kind}'s decoded data.\n"
+        . "Write ONE sentence, under 14 words, saying what it is or did, for someone who does not read JSON. "
+        . "For a swap say what was traded (for example 'A wallet swapped 2 SOL for 340 USDC.'). "
+        . "No addresses, no fee amounts, no prices, no advice. If it failed, say it failed. Use only these facts.\n\nDATA:\n"
+        . substr((string) json_encode($slim, JSON_UNESCAPED_SLASHES), 0, 4000);
+    $out = ($sender ?? fn(string $p, array $c) => llm_send($p, $c))($prompt, $config);
+    $text = trim((string) ($out['text'] ?? ''));
+    // one line only, and not something the card would have to truncate
+    $text = (string) preg_replace('/\s+/', ' ', $text);
+    if ($text === '' || strlen($text) > 140) {
+        return '';
+    }
+    if (!is_dir(rpc_cache_dir())) {
+        mkdir(rpc_cache_dir(), 0775, true);
+    }
+    file_put_contents($file, json_encode(['text' => $text]));
+    return $text;
+}
+
 function explain(string $kind, string $id, array $facts, ?callable $sender = null, ?array $override = null, bool $simple = false): array
 {
     $file = rpc_cache_dir() . '/explain-' . $kind . ($simple ? '-new' : '') . '-' . sha1($id) . '.json';

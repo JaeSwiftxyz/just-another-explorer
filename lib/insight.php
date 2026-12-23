@@ -57,6 +57,74 @@ function why_failed(mixed $err, array $logs): ?array
     return $why('The program refused', $name . ' rejected it with ' . $reason . ' and did not say why in words.', 'Retry from the app you used.');
 }
 
+/** The tick list under the short line: what the data confirms, what it flags, and what it cannot say. */
+function tx_checks(array $facts, array $names, array $prices, array $mints): array
+{
+    $out = [];
+    $solPrice = $prices[SOL_MINT] ?? null;
+    $feeUsd = $solPrice === null ? '' : ((float) $facts['fee'] * $solPrice < 0.01 ? ' (<$0.01)' : ' (≈ ' . number_format((float) $facts['fee'] * $solPrice, 2) . ' USD)');
+    if (!$facts['success']) {
+        $why = $facts['why'] ?? null;
+        $out[] = ['level' => 'bad', 'title' => "It didn't go through", 'detail' => ($why ? $why['title'] . '. ' . $why['detail'] . ' ' : '') . 'Nothing changed except the fee. What to try: ' . ($why['tip'] ?? 'retry from the app you used.')];
+        $out[] = ['level' => 'info', 'title' => 'Fee paid', 'detail' => 'You signed, so ' . $facts['fee'] . ' SOL' . $feeUsd . ' was charged for trying.'];
+    } else {
+        $out[] = ['level' => 'ok', 'title' => 'Transaction succeeded', 'detail' => 'The network accepted it and its changes took effect.'];
+        $out[] = ['level' => 'ok', 'title' => 'Fee paid', 'detail' => $facts['fee'] . ' SOL' . $feeUsd];
+    }
+
+    $moved = count($facts['sol_moves']) + count($facts['token_moves']);
+    if ($facts['success']) {
+        if ($moved > 0) {
+            $out[] = ['level' => 'ok', 'title' => 'Money moved', 'detail' => 'Every balance change was worked out from before-and-after balances on chain.'];
+        }
+        $verified = array_filter($facts['token_moves'], fn($m) => $m['token']['known'] !== true);
+        if ($verified === []) {
+            $out[] = ['level' => 'ok', 'title' => 'Tokens accounted for', 'detail' => 'Every token here is on the verified list.'];
+        } else {
+            $out[] = ['level' => 'warn', 'title' => 'Unverified token', 'detail' => 'A token here is not on the verified list. Anyone can create a token with any name.'];
+        }
+        $signers = $facts['signers'];
+        $required = max(1, (int) ($facts['signatures_required'] ?? 0));
+        $out[] = ['level' => 'ok', 'title' => $required > 1 ? 'Signed by its wallets' : 'Signed by its wallet', 'detail' => $required > 1 ? $required . ' wallets had to sign it, and the signatures are valid.' : 'The transaction carries a valid signature from it.'];
+        $left = $facts['left_lamports'] ?? null;
+        if ($left !== null && $signers !== []) {
+            $signer = $signers[0];
+            if ($left < SOL_DUST_LAMPORTS && $left < (int) ($facts['rent_min_lamports'] ?? 0)) {
+                $out[] = ['level' => 'warn', 'title' => 'SOL left for fees', 'detail' => 'Only ' . sol_sol($left) . ' SOL is left in the payer. Add a little SOL before the next transaction.'];
+            } else {
+                $out[] = ['level' => 'ok', 'title' => 'SOL left for fees', 'detail' => 'The payer still holds ' . sol_sol($left) . ' SOL.'];
+            }
+        }
+        $unnamed = array_filter($facts['instructions'], fn($i) => !in_array($i['program'], ['Compute Budget', 'System Program', 'Associated Token', 'SPL Token', 'Token-2022'], true) && strlen($i['program']) <= 12);
+        if ($unnamed !== []) {
+            $out[] = ['level' => 'info', 'title' => 'Unnamed program', 'detail' => 'It ran code from a program the explorer cannot name, so it cannot say which app or service handled it.'];
+        }
+    }
+    foreach ($facts['warnings'] ?? [] as $w) {
+        if ($w['title'] !== 'Unverified token') {
+            $out[] = ['level' => 'warn', 'title' => $w['title'], 'detail' => $w['detail']];
+        }
+    }
+    return $out;
+}
+
+/** A short line when no writer is available: only what the flows say. */
+function gist_fallback(array $facts, array $checks): string
+{
+    if (!($facts['success'] ?? false)) {
+        return 'This transaction failed. Here is why.';
+    }
+    $flows = $facts['flows'] ?? [];
+    $sym = fn($f) => $f['mint'] === SOL_MINT ? 'SOL' : ((($f['token']['symbol'] ?? '') ?: 'tokens'));
+    if (count($flows) === 2 && $flows[0]['from'] === $flows[1]['to']) {
+        return 'A wallet swapped ' . $sym($flows[0]) . ' for ' . $sym($flows[1]) . '.';
+    }
+    if ($flows !== []) {
+        return count($flows) === 1 ? 'A wallet sent ' . $sym($flows[0]) . ' to another account.' : 'A wallet moved ' . $sym($flows[0]) . ' and other tokens.';
+    }
+    return 'A Solana transaction with no money movement.';
+}
+
 /** Signs worth a second look. $viewer limits them to things aimed at that wallet. */
 function scam_flags(array $raws, ?string $viewer = null): array
 {

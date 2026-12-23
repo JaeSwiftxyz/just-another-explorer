@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiRequestError, explain, type Sentence } from '../lib/api';
+import { ApiRequestError, explain, type Check, type Sentence } from '../lib/api';
 import { formatUsd } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { revealCounts, useTypewriter } from '../lib/reveal';
 import { richSentence, type SentenceContext } from '../lib/sentence';
+import ChecksList from './ChecksList';
 
 function failure(error: string | null): string {
   switch (error) {
@@ -24,17 +25,45 @@ export default function SentenceCard({
   id,
   kind,
   context = NONE,
+  gist = '',
+  checks = [],
 }: {
   sentence: Sentence;
   id: string;
   kind: 'tx' | 'block';
   context?: SentenceContext;
+  gist?: string;
+  checks?: Check[];
 }) {
   const [current, setCurrent] = useState(sentence);
   const [pending, setPending] = useState(false);
   const [beginner, setBeginner] = useState<Sentence | null>(null);
   const [simple, setSimple] = useState(false);
   const [trouble, setTrouble] = useState('');
+
+  // a transaction with a short line shows that, typed out, over the tick list; blocks keep the full sentence
+  const long = gist !== '';
+  const typedText = long ? gist : current.text;
+  const full = simple && beginner ? beginner.text : current.text;
+  const nicknames = useNicknames();
+  const segments = richSentence(typedText, { ...context, nicknames });
+  // a nickname changes the length, so typing counts what is actually on screen
+  const written = segments.map((s) => s.text).join('');
+  const [shown, skip] = useTypewriter(written);
+  const counts = revealCounts(segments.map((s) => s.text), shown);
+  const typing = shown < written.length;
+  const hasUsd = segments.some((s) => s.usd !== undefined);
+  // untyped text stays in place but invisible, so nothing jumps and screen readers get it all
+  const part = (piece: string, count: number) =>
+    count >= piece.length ? (
+      piece
+    ) : (
+      <>
+        {piece.slice(0, count)}
+        {count > 0 && <span className="caret" aria-hidden="true" />}
+        <span className="untyped">{piece.slice(count)}</span>
+      </>
+    );
 
   async function toggleSimple() {
     setTrouble('');
@@ -65,47 +94,49 @@ export default function SentenceCard({
     setPending(false);
   }
 
-  const text = simple && beginner ? beginner.text : current.text;
-  const nicknames = useNicknames();
-  const segments = richSentence(text, { ...context, nicknames });
-  // a nickname changes the length, so typing counts what is actually on screen
-  const written = segments.map((s) => s.text).join('');
-  const [shown, skip] = useTypewriter(written);
-  const counts = revealCounts(segments.map((s) => s.text), shown);
-  const typing = shown < written.length;
-  // untyped text stays in place but invisible, so nothing jumps and screen readers get it all
-  const typed = (text: string, count: number) =>
-    count >= text.length ? (
-      text
-    ) : (
-      <>
-        {text.slice(0, count)}
-        {count > 0 && <span className="caret" aria-hidden="true" />}
-        <span className="untyped">{text.slice(count)}</span>
-      </>
-    );
-
   return (
-    <div className="neu-raised card sentence" aria-live="polite" onClick={typing ? skip : undefined}>
+    <div className={long ? 'neu-raised card sentence short' : 'neu-raised card sentence'} aria-live="polite" onClick={typing ? skip : undefined}>
       {current.text ? (
         <>
-          <p>
+          <p className={long ? 'gist' : undefined}>
             {segments.map((s, i) =>
               s.href ? (
                 <span key={i}>
                   <Link to={s.href} className={counts[i] > 0 ? `hl ${s.type}` : 'untyped'}>
-                    {typed(s.text, counts[i])}
+                    {part(s.text, counts[i])}
                   </Link>
                   {s.usd !== undefined && (
                     <span className={counts[i] >= s.text.length ? 'usd' : 'usd untyped'}> {s.usd < 0.01 ? '<$0.01' : `≈ ${formatUsd(s.usd)}`}</span>
                   )}
                 </span>
               ) : (
-                <span key={i}>{typed(s.text, counts[i])}</span>
+                <span key={i}>{part(s.text, counts[i])}</span>
               ),
             )}
           </p>
-          {segments.some((s) => s.usd !== undefined) && <p className="muted small usd-note">USD at today's prices</p>}
+          {hasUsd && <p className="muted small usd-note">USD at today's prices</p>}
+          {long && <ChecksList checks={checks} />}
+          {long && (
+            <details className="full-text">
+              <summary>{simple ? 'Full explanation, in simple words' : 'Full explanation'}</summary>
+              <div className="full-body">
+                <p>
+                  {richSentence(full, { ...context, nicknames }).map((s, i) =>
+                    s.href ? (
+                      <span key={i}>
+                        <Link to={s.href} className={`hl ${s.type}`}>
+                          {s.text}
+                        </Link>
+                        {s.usd !== undefined && <span className="usd"> {s.usd < 0.01 ? '<$0.01' : `≈ ${formatUsd(s.usd)}`}</span>}
+                      </span>
+                    ) : (
+                      <span key={i}>{s.text}</span>
+                    ),
+                  )}
+                </p>
+              </div>
+            </details>
+          )}
           <button type="button" className="neu-raised neu-press button simple-toggle" aria-pressed={simple} disabled={pending} onClick={toggleSimple}>
             {pending ? 'Rewriting…' : simple ? 'Back to the short version' : 'Explain like I’m new'}
           </button>

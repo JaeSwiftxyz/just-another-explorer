@@ -96,7 +96,15 @@ export interface TickerBlock {
   time: number | null;
 }
 
+export interface Check {
+  level: 'ok' | 'info' | 'warn' | 'bad';
+  title: string;
+  detail: string;
+}
+
 export interface TxResponse {
+  gist: string;
+  checks: Check[];
   flows: Flow[];
   why: Why | null;
   warnings: Warning[];
