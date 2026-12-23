@@ -336,7 +336,7 @@ export interface RecapResponse {
 export const fetchRecap = (id: string) => request<RecapResponse>(`/api/address/${encodeURIComponent(id)}/recap`);
 
 export const fetchLatest = (id: string) => request<{ ok: true; times: number[] }>(`/api/address/${encodeURIComponent(id)}/latest`);
-export const fetchDaily = () => request<{ ok: true; date: string; signature: string; sol: string; usd: number | null }>('/api/daily');
+export const fetchDaily = () => request<{ ok: true; date: string; signature: string; amount: string | number; symbol: string; usd: number | null }>('/api/daily');
 export const fetchBlocks = () => request<{ ok: true; blocks: TickerBlock[] }>('/api/blocks');
 export const fetchBlock = (slot: string) => get<BlockResponse>('block', slot);
 export const fetchToken = (mint: string) => get<TokenResponse>('token', mint);

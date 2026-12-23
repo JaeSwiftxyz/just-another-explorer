@@ -1,20 +1,15 @@
 <?php
 declare(strict_types=1);
 
-test('long chart ranges come from coingecko as price points', function (): void {
-    $seen = '';
-    $http = function (string $url, int $ttl) use (&$seen) {
-        $seen = $url;
-        return ['prices' => [[1798016400000, 2.5], [1798012800000, 2.0]]];
-    };
-    $out = api_token_chart(API_USDC, '1y', $http);
-    assert_same(200, $out['status']);
-    assert_contains('/coins/solana/contract/' . API_USDC . '/market_chart?vs_currency=usd&days=365', $seen);
-    assert_same([1798012800, 1798016400], array_column($out['body']['points'], 't'));
-    assert_same(2.5, $out['body']['points'][1]['c']);
-    api_token_chart(API_USDC, '30d', $http);
-    assert_contains('days=30', $seen);
-    assert_same(502, api_token_chart(API_USDC, '30d', fn($u, $t) => null)['status']);
+test('the chart asks for the same minute twice so its cache is hit', function (): void {
+    $urls = [];
+    $http = function (string $url, int $ttl) use (&$urls) { $urls[] = $url; return ['candles' => []]; };
+    api_token_chart(API_USDC, '1y', $http);
+    api_token_chart(API_USDC, '1y', $http);
+    preg_match('/to=(\d+)/', $urls[0], $a); preg_match('/to=(\d+)/', $urls[1], $b);
+    assert_same(0, ((int) $a[1]) % 60000, 'to is a whole minute in ms');
+    assert_same(true, abs((int) $a[1] - (int) $b[1]) <= 60000);
+    assert_contains('interval=1_DAY', $urls[0]);
 });
 
 test('a keyed rpc is tried first and the public ones stay as backup', function (): void {

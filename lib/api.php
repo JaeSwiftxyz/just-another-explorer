@@ -17,7 +17,6 @@ const TTL_PRICE = 60;
 const TTL_POOL = 3600;
 const TTL_CHART = 300;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
-const GECKO_API = 'https://api.geckoterminal.com/api/v2';
 
 function token_view(string $mint): array
 {
@@ -607,64 +606,27 @@ function api_search(string $q, ?callable $index = null): array
     return api_ok_body(['tokens' => $hits]);
 }
 
-/** Pool candles only go back as far as the pool, so long ranges use CoinGecko's price history. */
-function api_long_chart(string $mint, string $range, callable $http): array
-{
-    $days = $range === '30d' ? 30 : 365;
-    $data = $http('https://api.coingecko.com/api/v3/coins/solana/contract/' . rawurlencode($mint) . '/market_chart?vs_currency=usd&days=' . $days, 3600);
-    if (!is_array($data)) {
-        return api_error(502, 'offline');
-    }
-    $points = [];
-    foreach (($data['prices'] ?? []) as [$ms, $price]) {
-        $price = (float) $price;
-        $points[] = ['t' => intdiv((int) $ms, 1000), 'o' => $price, 'h' => $price, 'l' => $price, 'c' => $price];
-    }
-    usort($points, fn($a, $b) => $a['t'] <=> $b['t']);
-    return api_ok_body(['mint' => $mint, 'range' => $range, 'points' => $points]);
-}
-
+/**
+ * Candles from Jupiter's public chart API: 1-minute bars for a day, hourly for a week, daily beyond.
+ * `to` is rounded to the minute so repeated visitors share one cached answer.
+ */
 function api_token_chart(string $mint, string $range = '24h', ?callable $http = null): array
 {
-    if (!in_array($range, ['24h', '7d', '30d', '1y'], true)) {
+    $spec = ['24h' => ['1_MINUTE', 1440], '7d' => ['1_HOUR', 168], '30d' => ['1_DAY', 30], '1y' => ['1_DAY', 365]];
+    if (!isset($spec[$range]) || sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
         return api_error(400, 'unknown');
     }
-    if (sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
-        return api_error(400, 'unknown');
-    }
-    $http = $http ?? fn(string $url, int $ttl) => api_jup_get($url, $ttl);
-    if ($range === '30d' || $range === '1y') {
-        return api_long_chart($mint, $range, $http);
-    }
-    $pools = $http(GECKO_API . '/networks/solana/tokens/' . rawurlencode($mint) . '/pools', TTL_POOL);
-    if (!is_array($pools)) {
-        return api_error(502, 'offline');
-    }
-    $best = null;
-    $bestLiquidity = -1.0;
-    foreach (($pools['data'] ?? []) as $pool) {
-        $liquidity = (float) ($pool['attributes']['reserve_in_usd'] ?? 0);
-        $address = (string) ($pool['attributes']['address'] ?? '');
-        if ($address === '' && isset($pool['id'])) {
-            $address = preg_replace('/^solana_/', '', (string) $pool['id']);
-        }
-        if ($address !== '' && $liquidity > $bestLiquidity) {
-            $bestLiquidity = $liquidity;
-            $best = $address;
-        }
-    }
-    if ($best === null) {
-        return api_error(404, 'not-found');
-    }
-    $path = $range === '24h' ? '/ohlcv/hour?aggregate=1&limit=24' : '/ohlcv/day?aggregate=1&limit=7';
-    $ohlcv = $http(GECKO_API . '/networks/solana/pools/' . rawurlencode($best) . $path, TTL_CHART);
-    if (!is_array($ohlcv)) {
+    $http ??= fn(string $url, int $ttl) => api_jup_get($url, $ttl);
+    [$interval, $candles] = $spec[$range];
+    $url = 'https://datapi.jup.ag/v2/charts/' . rawurlencode($mint) . '?interval=' . $interval . '&to=' . (intdiv(time(), 60) * 60000) . '&candles=' . $candles;
+    $data = $http($url, 60);
+    if (!is_array($data) || !is_array($data['candles'] ?? null)) {
         return api_error(502, 'offline');
     }
     $points = [];
-    foreach (($ohlcv['data']['attributes']['ohlcv_list'] ?? []) as $row) {
-        if (is_array($row) && count($row) >= 5) {
-            $points[] = ['t' => (int) $row[0], 'o' => (float) $row[1], 'h' => (float) $row[2], 'l' => (float) $row[3], 'c' => (float) $row[4]];
+    foreach ($data['candles'] as $row) {
+        if (isset($row['time'], $row['open'], $row['high'], $row['low'], $row['close'])) {
+            $points[] = ['t' => (int) $row['time'], 'o' => (float) $row['open'], 'h' => (float) $row['high'], 'l' => (float) $row['low'], 'c' => (float) $row['close']];
         }
     }
     usort($points, fn($a, $b) => $a['t'] <=> $b['t']);

@@ -20,24 +20,41 @@ test('latest signatures for the since-last-visit counts', function (): void {
     assert_same([9], api_latest(ADDR, '10.9.8.1', $rpc)['body']['times']);
 });
 
-test('transaction of the day is the largest sol move, ignoring votes and failures', function (): void {
-    api_seed_tokens();
-    $tx = fn(string $sig, int $sol, array $keys = [], mixed $err = null) => ['transaction' => ['signatures' => [$sig], 'accountKeys' => array_map(fn($k) => ['pubkey' => $k], $keys)],
+function d_tx(string $sig, int $sol, array $keys = [], mixed $err = null): array
+{
+    return ['transaction' => ['signatures' => [$sig], 'accountKeys' => array_map(fn($k) => ['pubkey' => $k], $keys)],
         'meta' => ['err' => $err, 'preBalances' => [$sol * 1000000000, 0], 'postBalances' => [0, $sol * 1000000000]]];
-    $calls = 0;
-    $rpc = function (string $method) use ($tx, &$calls): array {
-        if ($method === 'getSlot') {
-            return ['result' => 500, 'error' => null];
-        }
-        $calls++;
-        return ['result' => ['transactions' => [$tx('small', 5), $tx('vote', 900, ['Vote111111111111111111111111111111111111111']), $tx('failed', 800, [], ['x']), $tx('big', 70)]], 'error' => null];
+}
+
+test('transaction of the day is the biggest large transfer found today', function (): void {
+    $pages = ['', '&before=42'];
+    $urls = [];
+    $get = function (string $url) use (&$urls) {
+        $urls[] = $url;
+        if (!str_contains($url, 'farbeamlabs.com/api/v1/transfers?chain=solana')) return null;
+        if (!str_contains($url, 'before=')) return ['data' => [['tx' => 'a', 'usd' => 200000, 'amount' => 200000, 'token' => 'USDC', 'ts' => '2026-01-01T10:00:00.000Z'], ['tx' => 'b', 'usd' => 950000.5, 'amount' => 950000.5, 'token' => 'USDC', 'ts' => '2026-01-01T11:00:00.000Z']], 'meta' => ['next_cursor' => 42]];
+        return ['data' => [['tx' => 'old', 'usd' => 9000000, 'amount' => 9000000, 'token' => 'USDC', 'ts' => '2025-12-31T23:00:00.000Z']], 'meta' => ['next_cursor' => 41]];
     };
-    $body = api_daily($rpc, fn() => [SOL_MINT => ['usdPrice' => 50.0]], '2026-01-01')['body'];
-    assert_same(['big', '70', 3500.0], [$body['signature'], $body['sol'], $body['usd']]);
-    $before = $calls;
-    api_daily($rpc, null, '2026-01-01');
-    assert_same($before, $calls, 'one pick a day');
-    assert_same(502, api_daily(api_rpc_fake(['getSlot' => api_fail('offline')]), null, '2026-01-02')['status']);
+    $calls = 0;
+    $rpc = function () use (&$calls): array { $calls++; return ['result' => [], 'error' => null]; };
+    $body = api_daily($rpc, null, '2026-01-01', $get)['body'];
+    assert_same(['b', 950000.5, 'USDC'], [$body['signature'], $body['usd'], $body['symbol']]);
+    assert_contains('min_usd=100000', $urls[0]);
+    assert_contains('before=42', $urls[1] ?? '');
+    assert_same(0, $calls, 'the node is not touched when the feed answers');
+    api_daily($rpc, null, '2026-01-01', $get);
+    assert_same(0, $calls, 'one pick a day');
+});
+
+test('transaction of the day falls back to a block sample when the feed is down', function (): void {
+    api_seed_tokens();
+    $rpc = function (string $method) {
+        if ($method === 'getSlot') return ['result' => 500, 'error' => null];
+        return ['result' => ['transactions' => [d_tx('small', 5), d_tx('vote', 900, ['Vote111111111111111111111111111111111111111']), d_tx('failed', 800, [], ['x']), d_tx('big', 70)]], 'error' => null];
+    };
+    $body = api_daily($rpc, fn() => [SOL_MINT => ['usdPrice' => 50.0]], '2026-01-02', fn() => null)['body'];
+    assert_same(['big', '70', 'SOL', 3500.0], [$body['signature'], $body['amount'], $body['symbol'], $body['usd']]);
+    assert_same(502, api_daily(api_rpc_fake(['getSlot' => api_fail('offline')]), null, '2026-01-03', fn() => null)['status']);
 });
 
 test('learn articles get their own title for search engines', function (): void {

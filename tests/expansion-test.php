@@ -96,30 +96,28 @@ test('search api matches mints, symbols and names from the verified index', func
     assert_same('USDC', api_search(API_USDC, $index)['body']['tokens'][0]['symbol']);
 });
 
-test('token chart api picks the deepest pool and returns sorted candles', function (): void {
-    $pools = ['data' => [
-        ['id' => 'solana_small', 'attributes' => ['address' => 'smallpool', 'reserve_in_usd' => '1000']],
-        ['id' => 'solana_big', 'attributes' => ['address' => 'bigpool', 'reserve_in_usd' => '900000']],
-    ]];
-    $candles = ['data' => ['attributes' => ['ohlcv_list' => [
-        [1798016400, 1.1, 1.2, 1.0, 1.15],
-        [1798012800, 1.0, 1.1, 0.9, 1.05],
-    ]]]];
+test('token chart api reads jupiter candles for every range', function (): void {
     $seen = [];
-    $http = function (string $url, int $ttl) use (&$seen, $pools, $candles) {
+    $http = function (string $url, int $ttl) use (&$seen) {
         $seen[] = [$url, $ttl];
-        return str_contains($url, '/pools/bigpool/ohlcv/hour') ? $candles : (str_contains($url, '/pools') ? $pools : null);
+        return ['candles' => [
+            ['time' => 1798016400, 'open' => 1.1, 'high' => 1.2, 'low' => 1.0, 'close' => 1.15, 'volume' => 5],
+            ['time' => 1798012800, 'open' => 1.0, 'high' => 1.1, 'low' => 0.9, 'close' => 1.05, 'volume' => 4],
+        ]];
     };
     $out = api_token_chart(API_USDC, '24h', $http);
     assert_same(200, $out['status']);
     assert_same([1798012800, 1798016400], array_column($out['body']['points'], 't'));
     assert_same(1.15, $out['body']['points'][1]['c']);
-    assert_contains('/pools/bigpool/ohlcv/hour', $seen[1][0]);
-    assert_same(TTL_CHART, $seen[1][1]);
+    assert_contains('datapi.jup.ag/v2/charts/' . API_USDC . '?interval=1_MINUTE', $seen[0][0]); assert_contains('candles=1440', $seen[0][0]);
+    assert_same(60, $seen[0][1]);
+    api_token_chart(API_USDC, '7d', $http); assert_contains('interval=1_HOUR', end($seen)[0]);
+    api_token_chart(API_USDC, '30d', $http); assert_contains('interval=1_DAY', end($seen)[0]); assert_contains('candles=30', end($seen)[0]);
+    api_token_chart(API_USDC, '1y', $http); assert_contains('candles=365', end($seen)[0]);
     assert_same(400, api_token_chart(API_USDC, '2y', $http)['status']);
     assert_same(400, api_token_chart('nope', '24h', $http)['status']);
-    assert_same(404, api_token_chart(API_USDC, '24h', fn($u, $t) => ['data' => []])['status']);
     assert_same(502, api_token_chart(API_USDC, '24h', fn($u, $t) => null)['status']);
+    assert_same([], api_token_chart(API_USDC, '24h', fn($u, $t) => ['candles' => []])['body']['points']);
 });
 
 test('tx and address apis add USD values from batch prices', function (): void {
