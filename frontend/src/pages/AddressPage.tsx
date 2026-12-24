@@ -51,10 +51,10 @@ function Facts({ address }: { address: AddressResponse }) {
         />
       </div>
 
+      {!address.executable && <WalletStory address={address.id} />}
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
       {!address.executable && <MoneyTrail address={address.id} />}
-      {!address.executable && <WalletStory address={address.id} />}
       {!address.executable && <RecapCard address={address.id} />}
 
       <h2 className="label">Account</h2>
