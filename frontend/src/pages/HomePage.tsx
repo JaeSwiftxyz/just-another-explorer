@@ -49,7 +49,7 @@ export default function HomePage() {
         <h1>
           Explore <em>Solana.</em>
         </h1>
-        <p className="muted">Transactions, wallets, tokens and blocks — with plain-English explanations when you want them.</p>
+        <p className="muted hero-sub">Transactions, wallets, tokens and blocks — with plain-English explanations when you want them.</p>
         <SearchBox />
         <Examples />
         <RecentSearches />

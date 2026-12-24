@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
-import { fetchPositions } from '../lib/api';
+import type { PerpPosition } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
-import { useFetch } from '../lib/useFetch';
 
 const usd = (v: number | null) => (v === null ? '—' : v >= 0.01 ? formatUsd(v) : `$${v.toPrecision(2)}`);
 
 /** Open leveraged positions (1000x and Jupiter Perps), shown only when the wallet has some. */
-export default function WalletPositions({ address }: { address: string }) {
-  const { data } = useFetch(() => fetchPositions(address), [address]);
-  const positions = data?.positions ?? [];
+export default function WalletPositions({ positions }: { positions: PerpPosition[] }) {
   if (positions.length === 0) return null;
   return (
     <section className="neu-raised card wallet-positions" aria-labelledby="positions-heading">

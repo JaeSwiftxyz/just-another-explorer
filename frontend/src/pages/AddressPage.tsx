@@ -17,7 +17,7 @@ import WalletNfts from '../components/WalletNfts';
 import WalletPositions from '../components/WalletPositions';
 import WalletStory from '../components/WalletStory';
 import WatchButton from '../components/WatchButton';
-import { fetchAddress, fetchHistory, type AddressResponse } from '../lib/api';
+import { fetchAddress, fetchHistory, fetchPositions, type AddressResponse, type PerpPosition } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
@@ -26,6 +26,13 @@ import { usePageMeta } from '../lib/usePageMeta';
 function Facts({ address }: { address: AddressResponse }) {
   // loaded after the page, so a slow node never holds up the balances
   const history = useFetch(() => fetchHistory(address.id), [address.id]);
+  const positions = useFetch(
+    () => (address.executable ? Promise.resolve({ ok: true as const, positions: [] as PerpPosition[], errors: {} as Record<string, boolean> }) : fetchPositions(address.id)),
+    [address.id, address.executable],
+  );
+  const perpList = positions.data?.positions ?? [];
+  const perpMargin = perpList.reduce((n, p) => n + (p.collateral_usd ?? 0), 0);
+  const portfolio = address.total_usd === null && perpMargin === 0 ? null : (address.total_usd ?? 0) + perpMargin;
   const summaries = history.data?.summaries ?? {};
   const marks = history.data?.marks ?? {};
   const pnls = history.data?.pnl ?? {};
@@ -44,11 +51,11 @@ function Facts({ address }: { address: AddressResponse }) {
       </h1>
       {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats">
-        {address.total_usd !== null && (
+        {portfolio !== null && (
           <StatCard
             label="Portfolio"
-            value={formatUsd(address.total_usd)}
-            sub={address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
+            value={formatUsd(portfolio)}
+            sub={perpMargin > 0 ? `Includes ${formatUsd(perpMargin)} locked as perps margin` : address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
           />
         )}
         <StatCard
@@ -59,7 +66,7 @@ function Facts({ address }: { address: AddressResponse }) {
       </div>
 
       {!address.executable && <WalletStory address={address.id} />}
-      {!address.executable && <WalletPositions address={address.id} />}
+      <WalletPositions positions={perpList} />
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
       {!address.executable && <MoneyTrail address={address.id} />}

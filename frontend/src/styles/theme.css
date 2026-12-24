@@ -1055,3 +1055,7 @@ body { overflow-x: clip; }
 .spam-box { margin-top: 14px; }
 .spam-box summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
 .spam-box .rows { margin-top: 8px; opacity: .7; }
+
+/* hero subtitle stays on one line on wide screens */
+.hero .hero-sub { max-width: none; white-space: nowrap; font-size: clamp(0.78rem, 1.45vw, 1.06rem); }
+@media (max-width: 760px) { .hero .hero-sub { white-space: normal; font-size: 15px; } }
