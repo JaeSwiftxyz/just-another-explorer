@@ -13,6 +13,8 @@ import Warnings from '../components/Warnings';
 import Skeleton from '../components/Skeleton';
 import StatCard from '../components/StatCard';
 import TokenBadge from '../components/TokenBadge';
+import WalletNfts from '../components/WalletNfts';
+import WalletPositions from '../components/WalletPositions';
 import WalletStory from '../components/WalletStory';
 import WatchButton from '../components/WatchButton';
 import { fetchAddress, fetchHistory, type AddressResponse } from '../lib/api';
@@ -52,6 +54,7 @@ function Facts({ address }: { address: AddressResponse }) {
       </div>
 
       {!address.executable && <WalletStory address={address.id} />}
+      {!address.executable && <WalletPositions address={address.id} />}
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
       {!address.executable && <MoneyTrail address={address.id} />}
@@ -83,6 +86,7 @@ function Facts({ address }: { address: AddressResponse }) {
         </motion.ul>
       )}
       {address.holding_count > 50 && <p className="muted small">Showing 50 of {address.holding_count} holdings.</p>}
+      {!address.executable && <WalletNfts address={address.id} />}
 
       <h2 className="label">Recent transactions</h2>
       {address.recent.length === 0 ? (

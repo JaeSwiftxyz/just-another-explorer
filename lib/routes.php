@@ -39,6 +39,15 @@ function route_for(string $uri): array
     if (preg_match('#^/api/token/([^/]+)/holders$#', $path, $match)) {
         return ['type' => 'api_holders', 'id' => $match[1]];
     }
+    if (preg_match('#^/api/address/([^/]+)/positions$#', $path, $match)) {
+        return ['type' => 'api_positions', 'id' => $match[1]];
+    }
+    if ($path === '/api/swap/fee') {
+        return ['type' => 'api_swap_fee', 'id' => ''];
+    }
+    if (preg_match('#^/api/address/([^/]+)/nfts$#', $path, $match)) {
+        return ['type' => 'api_nfts', 'id' => $match[1]];
+    }
     if ($path === '/api/swap/quote') {
         return ['type' => 'api_swap_quote', 'id' => ''];
     }

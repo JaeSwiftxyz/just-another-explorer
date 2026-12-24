@@ -109,7 +109,7 @@ function history_summary(array $raw, string $address, array $names, callable $sy
     return 'No balance change';
 }
 
-function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $sw = null): array
+function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $sw = null, ?callable $enhanced = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -123,32 +123,63 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
         return api_rpc_error($recent['error']);
     }
 
-    $raws = [];
-    foreach (($recent['result'] ?? []) as $entry) {
-        $signature = (string) ($entry['signature'] ?? '');
-        $raw = $rpc('getTransaction', [$signature, ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
-        if (($raw['error'] ?? null) !== null) {
-            break; // the free node is pushing back: show what we have
+    // with a keyed node that parses history, one request describes most transactions; anything it cannot
+    // describe falls back to the raw transaction, so the list never gets worse
+    $enhanced ??= helius_key() !== '' ? fn(string $addr) => helius_get('https://api.helius.xyz/v0/addresses/' . rawurlencode($addr) . '/transactions?api-key=' . rawurlencode(helius_key()) . '&limit=25') : null;
+    $summaries = [];
+    if ($enhanced !== null) {
+        $parsed = $enhanced($id);
+        if (is_array($parsed)) {
+            $kinds = ['SWAP' => 'Swap', 'TRANSFER' => 'Transfer', 'STAKE' => 'Stake', 'UNSTAKE' => 'Unstake', 'TOKEN_MINT' => 'Token mint', 'NFT_SALE' => 'NFT sale', 'ADD_LIQUIDITY' => 'Added liquidity', 'REMOVE_LIQUIDITY' => 'Removed liquidity'];
+            foreach ($parsed as $t) {
+                $sig = (string) ($t['signature'] ?? '');
+                if ($sig === '') {
+                    continue;
+                }
+                $desc = trim((string) ($t['description'] ?? ''));
+                $desc = (string) preg_replace_callback('/[1-9A-HJ-NP-Za-km-z]{32,44}/', fn($m) => sol_short($m[0]), $desc);
+                $kind = $kinds[strtoupper((string) ($t['type'] ?? ''))] ?? '';
+                if ($desc !== '' || $kind !== '') {
+                    $summaries[$sig] = $desc !== '' ? $desc : $kind;
+                }
+            }
         }
-        $raws[$signature] = $raw;
     }
 
-    $owners = [];
-    foreach ($raws as $raw) {
-        foreach (($raw['result']['transaction']['message']['accountKeys'] ?? []) as $key) {
-            $owners[] = is_array($key) ? (string) ($key['pubkey'] ?? '') : (string) $key;
-        }
-        foreach (($raw['result']['meta']['postTokenBalances'] ?? []) as $b) {
-            $owners[] = (string) ($b['owner'] ?? '');
+    $need = [];
+    foreach (($recent['result'] ?? []) as $entry) {
+        $sig = (string) ($entry['signature'] ?? '');
+        if ($sig !== '' && !isset($summaries[$sig])) {
+            $need[] = $sig;
         }
     }
-    $names = api_labels($owners, $sw);
-    $symbol = fn(string $mint) => token_meta($mint)['symbol'] ?? 'tokens';
-    $summaries = [];
-    foreach ($raws as $signature => $raw) {
-        $summaries[$signature] = history_summary($raw, $id, $names, $symbol);
+    $raws = [];
+    $warnings = [];
+    if ($need !== []) {
+        foreach ($need as $signature) {
+            $raw = $rpc('getTransaction', [$signature, ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
+            if (($raw['error'] ?? null) !== null) {
+                break; // the node is pushing back: show what we have
+            }
+            $raws[$signature] = $raw;
+        }
+        $owners = [];
+        foreach ($raws as $raw) {
+            foreach (($raw['result']['transaction']['message']['accountKeys'] ?? []) as $key) {
+                $owners[] = is_array($key) ? (string) ($key['pubkey'] ?? '') : (string) $key;
+            }
+            foreach (($raw['result']['meta']['postTokenBalances'] ?? []) as $b) {
+                $owners[] = (string) ($b['owner'] ?? '');
+            }
+        }
+        $names = api_labels($owners, $sw);
+        $symbol = fn(string $mint) => token_meta($mint)['symbol'] ?? 'tokens';
+        foreach ($raws as $signature => $raw) {
+            $summaries[$signature] = history_summary($raw, $id, $names, $symbol);
+        }
+        $warnings = scam_flags(array_values($raws), $id);
     }
-    return api_ok_body(['summaries' => (object) $summaries, 'warnings' => scam_flags(array_values($raws), $id)]);
+    return api_ok_body(['summaries' => (object) $summaries, 'warnings' => $warnings]);
 }
 
 /** $info is the parsed mint account. Null in, null out: no data must never read as safe. */

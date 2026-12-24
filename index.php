@@ -23,6 +23,8 @@ require_once __DIR__ . '/lib/home.php';
 require_once __DIR__ . '/lib/insight.php';
 require_once __DIR__ . '/lib/care.php';
 require_once __DIR__ . '/lib/swap.php';
+require_once __DIR__ . '/lib/nfts.php';
+require_once __DIR__ . '/lib/perps.php';
 
 function client_ip(): string
 {
@@ -108,6 +110,21 @@ switch ($route['type']) {
 
     case 'api_history':
         $res = api_history($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_positions':
+        $res = api_positions($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_nfts':
+        $res = api_nfts($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_swap_fee':
+        $res = api_swap_fee(client_ip(), $_GET);
         json_out($res['body'], $res['status']);
         break;
 

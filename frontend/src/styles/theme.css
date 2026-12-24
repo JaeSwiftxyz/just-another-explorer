@@ -1013,3 +1013,21 @@ body { overflow-x: clip; }
 .swap-max:disabled { opacity: .45; cursor: default; }
 
 .swap-fee-note { margin: 14px 0 0; font-weight: 600; color: var(--accent); }
+
+/* NFTs and open perps positions on wallet pages */
+.wallet-nfts .label, .wallet-positions .label { margin-top: 0; }
+.nft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 10px; padding: 0; list-style: none; }
+.nft-tile { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px; border-radius: 14px; min-width: 0; }
+.nft-image { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--stat-bg); }
+.nft-tile strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+.perp-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.perp-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--stat-bg); }
+.perp-side { padding: 3px 9px; border-radius: 999px; font: 800 0.72rem var(--font-ui); letter-spacing: .04em; }
+.perp-side.long { color: var(--up); background: color-mix(in srgb, var(--up) 16%, transparent); }
+.perp-side.short { color: var(--down); background: color-mix(in srgb, var(--down) 16%, transparent); }
+.perp-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.perp-main .small { overflow-wrap: anywhere; }
+.perp-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.perp-up { color: var(--up); font-family: var(--font-mono); }
+.perp-down { color: var(--down); font-family: var(--font-mono); }
+@media (max-width: 560px) { .perp-row { grid-template-columns: auto 1fr; } .perp-right { grid-column: 1 / -1; align-items: flex-start; text-align: left; } }

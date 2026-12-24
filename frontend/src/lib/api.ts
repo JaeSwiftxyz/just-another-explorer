@@ -142,6 +142,39 @@ export interface StoryResponse {
   biggest_out: StoryMove | null;
 }
 
+export interface NftItem {
+  id: string;
+  name: string;
+  image: string;
+  collection: string;
+  compressed: boolean;
+}
+export const fetchNfts = (id: string) => request<{ ok: true; nfts: NftItem[]; total: number }>(`/api/address/${encodeURIComponent(id)}/nfts`);
+
+export interface SwapFee {
+  ok: true;
+  cu: number;
+  lamports: { low: number; medium: number; high: number };
+  usd: { low: number | null; medium: number | null; high: number | null };
+}
+export const fetchSwapFee = (inputMint: string, outputMint: string) =>
+  request<SwapFee>(`/api/swap/fee?${new URLSearchParams({ inputMint, outputMint })}`);
+
+export interface PerpPosition {
+  venue: string;
+  market: string;
+  side: string;
+  leverage: number | null;
+  notional_usd: number | null;
+  collateral_usd: number | null;
+  entry_price: number | null;
+  pnl_usd: number | null;
+  time: number;
+  key: string;
+}
+export const fetchPositions = (id: string) =>
+  request<{ ok: true; positions: PerpPosition[]; errors: Record<string, boolean> }>(`/api/address/${encodeURIComponent(id)}/positions`);
+
 export interface SwapQuote {
   ok: true;
   quoteId: string;

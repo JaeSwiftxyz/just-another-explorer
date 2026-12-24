@@ -22,7 +22,7 @@ describe('ChecksList', () => {
     expect(html).toContain('What the data confirms');
   });
   it('has a plain-English note for every row the server can send', () => {
-    const shipped = ['Transaction succeeded', "It didn't go through", 'Fee paid', 'Money moved', 'Tokens accounted for', 'Unverified token', 'Signed by its wallet', 'Signed by its wallets', 'SOL left for fees', 'Unnamed program', 'Tiny transfer (dust)', 'Look-alike addresses', 'Link in a memo'];
+    const shipped = ['Transaction succeeded', "It didn't go through", 'Fee paid', 'Money moved', 'Tokens accounted for', 'Unverified token', 'Signed by its wallet', 'Signed by its wallets', 'SOL left for fees', 'Unnamed program', 'Tiny transfer (dust)', 'Look-alike addresses', 'Link in a memo', 'Opened a perps trade', 'Closed a perps trade', 'Liquidated a perps position', 'Perps trigger order'];
     expect(Object.keys(CHECK_HELP).sort()).toEqual(shipped.sort());
   });
 });

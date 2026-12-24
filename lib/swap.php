@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 const SWAP_API = 'https://lite-api.jup.ag/swap/v1/';
 const SWAP_QUOTE_TTL = 150;
+// a typical routed swap uses a few hundred thousand compute units; used only for the estimate
+const SWAP_CU_ESTIMATE = 300000;
 
 function jup_post(string $url, array $payload): ?array
 {
@@ -120,4 +122,30 @@ function api_swap(array $p, string $ip, ?callable $post = null): array
         'outAmount' => (string) ($saved['quote']['outAmount'] ?? ''),
         'minOut' => (string) ($saved['quote']['otherAmountThreshold'] ?? $saved['quote']['outAmount'] ?? ''),
     ]);
+}
+
+/** What the network fee would roughly be right now: base fee plus the current medium-priority fee for a typical swap. */
+function api_swap_fee(string $ip, array $q = [], ?callable $rpc = null, ?callable $prices = null): array
+{
+    if (!limits_take('swap', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $keys = [SOL_MINT];
+    foreach (['inputMint', 'outputMint'] as $f) {
+        if (swap_address($q[$f] ?? '')) {
+            $keys[] = (string) $q[$f];
+        }
+    }
+    $out = api_rpc($rpc)('getPriorityFeeEstimate', [['accountKeys' => array_values(array_unique($keys)), 'options' => ['priorityLevel' => 'Medium', 'includeAllPriorityFeeLevels' => true]]], 15);
+    $levels = $out['result']['priorityFeeLevels'] ?? null;
+    if (($out['error'] ?? null) !== null || !is_array($levels)) {
+        return api_error(502, 'offline');
+    }
+    $lamports = [];
+    foreach (['low', 'medium', 'high'] as $tier) {
+        $lamports[$tier] = 5000 + (int) ceil(max(0.0, (float) ($levels[$tier] ?? 0)) * SWAP_CU_ESTIMATE / 1e6);
+    }
+    $sol = api_prices([SOL_MINT], $prices)[SOL_MINT] ?? null;
+    $usd = array_map(fn($l) => api_usd($l / 1e9, $sol), $lamports);
+    return api_ok_body(['cu' => SWAP_CU_ESTIMATE, 'lamports' => $lamports, 'usd' => $usd]);
 }

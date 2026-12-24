@@ -6,8 +6,8 @@ import Monogram from '../components/Monogram';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import WalletButton from '../components/WalletButton';
-import { ApiRequestError, buildSwap, fetchAddress, fetchSwapQuote, fetchToken, searchTokens, type SwapQuote } from '../lib/api';
-import { shortId } from '../lib/format';
+import { ApiRequestError, buildSwap, fetchAddress, fetchSwapFee, fetchSwapQuote, fetchToken, searchTokens, type SwapFee, type SwapQuote } from '../lib/api';
+import { formatUsd, shortId } from '../lib/format';
 import { base58, base64ToBytes, fromRawAmount, maxSwapAmount, toRawAmount } from '../lib/swap';
 import { usePageMeta } from '../lib/usePageMeta';
 import { solanaWallets } from '../lib/wallets';
@@ -124,6 +124,20 @@ export default function SwapPage() {
   const [signature, setSignature] = useState('');
   const [balance, setBalance] = useState<{ sol: string; holdings: Record<string, string> } | null>(null);
   const [balTick, setBalTick] = useState(0);
+  const [fee, setFee] = useState<SwapFee | null>(null);
+
+  // estimated network fee for this pair, refreshed when either token changes
+  useEffect(() => {
+    let live = true;
+    setFee(null);
+    fetchSwapFee(pay.mint, get.mint).then(
+      (f) => live && setFee(f),
+      () => live && setFee(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [pay.mint, get.mint]);
 
   // the connected wallet's balance of the token being paid, refreshed after a swap
   useEffect(() => {
@@ -345,6 +359,15 @@ export default function SwapPage() {
               <div>
                 <dt>Route</dt>
                 <dd>{shown.routes.map((r) => `${r.label} ${r.percent}%`).join(' · ')}</dd>
+              </div>
+            )}
+            {fee && (
+              <div>
+                <dt>Network fee (est.)</dt>
+                <dd>
+                  {(fee.lamports.medium / 1e9).toFixed(6).replace(/0+$/, '').replace(/\.$/, '')} SOL
+                  {fee.usd.medium !== null && ` ≈ ${fee.usd.medium < 0.01 ? '<$0.01' : formatUsd(fee.usd.medium)}`}
+                </dd>
               </div>
             )}
           </motion.dl>

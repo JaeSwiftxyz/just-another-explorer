@@ -16,6 +16,18 @@ export const CHECK_HELP: Record<string, CheckHelp> = {
     what: 'Every Solana transaction pays a small fee to the network validators who process it. It is charged whether the transaction succeeds or fails, and it is not refunded.',
     link: { to: '/learn/fees-and-rent', label: 'More about fees' },
   },
+  'Opened a perps trade': {
+    what: 'A perps trade is a bet on a price using borrowed money, so gains and losses are magnified. This one was opened on a high-leverage market. It is not a spot swap and not a purchase of the token.',
+  },
+  'Closed a perps trade': {
+    what: 'This closed a leveraged perps position and settled it, returning whatever was left of the margin plus any profit to the trader. A loss cannot exceed the margin put up.',
+  },
+  'Liquidated a perps position': {
+    what: 'The price moved far enough against the position that the margin was used up, so the position was closed automatically. Liquidations are closed by the platform, not by the trader.',
+  },
+  'Perps trigger order': {
+    what: 'A trigger order (or close timer) asks the platform to close the position later, when a price is reached or a time runs out. This transaction only set that order up.',
+  },
   'Money moved': {
     what: 'We worked this out by comparing every account balance before and after the transaction. The amounts are facts from the chain, not estimates.',
   },

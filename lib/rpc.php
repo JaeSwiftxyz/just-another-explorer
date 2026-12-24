@@ -30,6 +30,30 @@ function rpc_endpoints(): array
     return str_starts_with($url, 'https://') ? [$url, ...RPC_ENDPOINTS] : RPC_ENDPOINTS;
 }
 
+/** The API key of the keyed RPC, when it is a Helius endpoint; empty otherwise. */
+function helius_key(): string
+{
+    $url = rpc_endpoints()[0] ?? '';
+    if (stripos($url, 'helius') === false) {
+        return '';
+    }
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+    return (string) ($query['api-key'] ?? '');
+}
+
+/** GET a JSON document (never cached here; callers decide). */
+function helius_get(string $url): ?array
+{
+    $handle = curl_init($url);
+    curl_setopt_array($handle, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_USERAGENT => USER_AGENT]);
+    $raw = curl_exec($handle);
+    if (curl_errno($handle) !== 0 || (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE) !== 200) {
+        return null;
+    }
+    $decoded = json_decode((string) $raw, true);
+    return is_array($decoded) ? $decoded : null;
+}
+
 function rpc_http(string $endpoint, array $body): array
 {
     $handle = curl_init($endpoint);
