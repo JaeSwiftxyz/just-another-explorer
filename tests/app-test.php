@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-test('the chart asks for the same minute twice so its cache is hit', function (): void {
+test('the chart rounds its time to 8 seconds so polls share a cache entry', function (): void {
     $urls = [];
     $http = function (string $url, int $ttl) use (&$urls) { $urls[] = $url; return ['candles' => []]; };
     api_token_chart(API_USDC, '1y', $http);
     api_token_chart(API_USDC, '1y', $http);
     preg_match('/to=(\d+)/', $urls[0], $a); preg_match('/to=(\d+)/', $urls[1], $b);
-    assert_same(0, ((int) $a[1]) % 60000, 'to is a whole minute in ms');
-    assert_same(true, abs((int) $a[1] - (int) $b[1]) <= 60000);
+    assert_same(0, ((int) $a[1]) % 8000, 'to is a whole 8 seconds in ms');
+    assert_same(true, abs((int) $a[1] - (int) $b[1]) <= 8000);
     assert_contains('interval=1_DAY', $urls[0]);
 });
 

@@ -719,7 +719,7 @@
      ],
      [
       "Chart",
-      "The chart draws the price from 24 hours up to a year, using Jupiter’s public price data: one-minute candles for a day, hourly for a week and daily beyond that. Very new tokens may have no history yet."
+      "The chart draws the price from 24 hours up to a year, using Jupiter’s public price data: 15-minute candles for a day or a week, hourly candles for a month and daily candles for a year. While the page is open it updates every 8 seconds, so the newest candle keeps moving."
      ],
      [
       "Top holders",

@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { fetchTokenChart, type ChartRange } from '../lib/api';
-import { chartPath, nearestIndex } from '../lib/chart';
+import { CANDLE_LABEL, chartPath, nearestIndex } from '../lib/chart';
 import { formatPrice, utcTime } from '../lib/format';
 import { useFetch } from '../lib/useFetch';
 
@@ -8,11 +8,22 @@ const W = 600;
 const H = 170;
 const PAD = 8;
 const RANGES: ChartRange[] = ['24h', '7d', '30d', '1y'];
+// the server caches candles for 8 seconds, so polling faster would only get the same answer
+const POLL_MS = 8000;
 
 export default function PriceChart({ mint }: { mint: string }) {
   const [range, setRange] = useState<ChartRange>('24h');
   const [at, setAt] = useState<number | null>(null);
-  const { data, error, loading } = useFetch(() => fetchTokenChart(mint, range), [mint, range]);
+  const { data, error, loading, reload } = useFetch(() => fetchTokenChart(mint, range), [mint, range]);
+
+  // keep the newest candle live; a hidden tab asks for nothing
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) reload();
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [reload]);
+
   const points = data?.points ?? [];
   const closes = points.map((point) => point.c);
   const low = Math.min(...closes);
@@ -57,7 +68,7 @@ export default function PriceChart({ mint }: { mint: string }) {
       </div>
       {loading && !data ? (
         <p className="muted small">Loading chart…</p>
-      ) : error ? (
+      ) : error && !data ? (
         <p className="muted small">{error.status === 404 ? 'No price history for this token.' : 'Chart unavailable right now.'}</p>
       ) : closes.length === 0 ? (
         <p className="muted small">No price history for this token.</p>
@@ -66,6 +77,9 @@ export default function PriceChart({ mint }: { mint: string }) {
           <p className="chart-readout" aria-live="polite">
             <strong>{formatPrice(hovered ? hovered.c : closes[closes.length - 1])}</strong>{' '}
             <span className="muted small">{hovered ? date(hovered.t) : 'latest'}</span>
+            <span className="muted small chart-live">
+              <span className="pulse" aria-hidden="true" /> {CANDLE_LABEL[range]} · updates every {POLL_MS / 1000}s
+            </span>
           </p>
           <svg
             className="chart-svg"

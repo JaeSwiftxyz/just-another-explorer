@@ -607,19 +607,19 @@ function api_search(string $q, ?callable $index = null): array
 }
 
 /**
- * Candles from Jupiter's public chart API: 1-minute bars for a day, hourly for a week, daily beyond.
- * `to` is rounded to the minute so repeated visitors share one cached answer.
+ * Candles from Jupiter's public chart API: 15-minute bars for a day and a week, hourly for a month,
+ * daily for a year. `to` is rounded to 8 seconds and cached that long, so the live candle can refresh.
  */
 function api_token_chart(string $mint, string $range = '24h', ?callable $http = null): array
 {
-    $spec = ['24h' => ['1_MINUTE', 1440], '7d' => ['1_HOUR', 168], '30d' => ['1_DAY', 30], '1y' => ['1_DAY', 365]];
+    $spec = ['24h' => ['15_MINUTE', 96], '7d' => ['15_MINUTE', 672], '30d' => ['1_HOUR', 720], '1y' => ['1_DAY', 365]];
     if (!isset($spec[$range]) || sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
         return api_error(400, 'unknown');
     }
     $http ??= fn(string $url, int $ttl) => api_jup_get($url, $ttl);
     [$interval, $candles] = $spec[$range];
-    $url = 'https://datapi.jup.ag/v2/charts/' . rawurlencode($mint) . '?interval=' . $interval . '&to=' . (intdiv(time(), 60) * 60000) . '&candles=' . $candles;
-    $data = $http($url, 60);
+    $url = 'https://datapi.jup.ag/v2/charts/' . rawurlencode($mint) . '?interval=' . $interval . '&to=' . (intdiv(time(), 8) * 8000) . '&candles=' . $candles;
+    $data = $http($url, 8);
     if (!is_array($data) || !is_array($data['candles'] ?? null)) {
         return api_error(502, 'offline');
     }

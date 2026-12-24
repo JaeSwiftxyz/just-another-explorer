@@ -109,10 +109,10 @@ test('token chart api reads jupiter candles for every range', function (): void 
     assert_same(200, $out['status']);
     assert_same([1798012800, 1798016400], array_column($out['body']['points'], 't'));
     assert_same(1.15, $out['body']['points'][1]['c']);
-    assert_contains('datapi.jup.ag/v2/charts/' . API_USDC . '?interval=1_MINUTE', $seen[0][0]); assert_contains('candles=1440', $seen[0][0]);
-    assert_same(60, $seen[0][1]);
-    api_token_chart(API_USDC, '7d', $http); assert_contains('interval=1_HOUR', end($seen)[0]);
-    api_token_chart(API_USDC, '30d', $http); assert_contains('interval=1_DAY', end($seen)[0]); assert_contains('candles=30', end($seen)[0]);
+    assert_contains('datapi.jup.ag/v2/charts/' . API_USDC . '?interval=15_MINUTE', $seen[0][0]); assert_contains('candles=96', $seen[0][0]);
+    assert_same(8, $seen[0][1]);
+    api_token_chart(API_USDC, '7d', $http); assert_contains('interval=15_MINUTE', end($seen)[0]); assert_contains('candles=672', end($seen)[0]);
+    api_token_chart(API_USDC, '30d', $http); assert_contains('interval=1_HOUR', end($seen)[0]); assert_contains('candles=720', end($seen)[0]);
     api_token_chart(API_USDC, '1y', $http); assert_contains('candles=365', end($seen)[0]);
     assert_same(400, api_token_chart(API_USDC, '2y', $http)['status']);
     assert_same(400, api_token_chart('nope', '24h', $http)['status']);

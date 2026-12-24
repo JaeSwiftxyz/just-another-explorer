@@ -19,3 +19,11 @@ export function nearestIndex(x: number, width: number, pad: number, count: numbe
   const step = (width - pad * 2) / Math.max(1, count - 1);
   return Math.max(0, Math.min(count - 1, Math.round((x - pad) / step)));
 }
+
+/** How each range is drawn, for the caption under the chart. */
+export const CANDLE_LABEL: Record<'24h' | '7d' | '30d' | '1y', string> = {
+  '24h': '15-minute candles',
+  '7d': '15-minute candles',
+  '30d': '1-hour candles',
+  '1y': 'daily candles',
+};

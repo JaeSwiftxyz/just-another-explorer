@@ -889,3 +889,7 @@ body { overflow-x: clip; }
 .article .article-more .label { margin: 0 0 12px; color: var(--muted); }
 .article .learn-links { padding: 0; }
 @media (max-width: 520px) { .learn-cat-head { grid-template-columns: 1fr auto; } .learn-cat-meta { display: none; } }
+
+.chart-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.chart-live { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-family: var(--font-ui); font-size: 0.78rem; }
+.chart-live .pulse { width: 7px; height: 7px; }
