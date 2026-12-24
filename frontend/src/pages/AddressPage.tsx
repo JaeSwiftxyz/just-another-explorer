@@ -33,7 +33,9 @@ function Facts({ address }: { address: AddressResponse }) {
   );
   const perpList = positions.data?.positions ?? [];
   const perpValue = positions.data?.perps_value_usd ?? 0;
-  const portfolio = address.total_usd === null && perpValue === 0 ? null : (address.total_usd ?? 0) + perpValue;
+  // wait for positions before showing a total, so the number never appears without the perps part
+  const ready = address.executable || positions.data !== null || positions.error !== null;
+  const portfolio = !ready ? null : address.total_usd === null && perpValue === 0 ? null : (address.total_usd ?? 0) + perpValue;
   // perps PnL moves with the market, so keep the positions (and the portfolio) fresh while the page is open
   useEffect(() => {
     if (address.executable) return;

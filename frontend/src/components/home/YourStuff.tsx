@@ -1,7 +1,7 @@
 import { useWallets } from '@wallet-standard/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchAddress } from '../../lib/api';
+import { fetchAddress, fetchPositions } from '../../lib/api';
 import { formatUsd, shortId } from '../../lib/format';
 import { useNicknames } from '../../lib/nicknames';
 import { localStore } from '../../lib/recent';
@@ -10,12 +10,17 @@ import { solanaWallets } from '../../lib/wallets';
 import { readWatchlist } from '../../lib/watchlist';
 
 function WalletTotal({ address }: { address: string }) {
-  const { data, error } = useFetch(() => fetchAddress(address), [address]);
+  // same figure as the wallet page: SOL and tokens plus the value of any perps accounts
+  const { data, error } = useFetch(async () => {
+    const [wallet, positions] = await Promise.all([fetchAddress(address), fetchPositions(address).catch(() => null)]);
+    const perps = positions?.perps_value_usd ?? 0;
+    return wallet.total_usd === null && perps === 0 ? null : (wallet.total_usd ?? 0) + perps;
+  }, [address]);
   return (
     <Link to={`/address/${address}`} className="row">
       <strong>My wallet</strong>
       <span className="mono">{shortId(address)}</span>
-      <span className="amount">{data ? formatUsd(data.total_usd) : error ? 'unavailable' : '…'}</span>
+      <span className="amount">{data !== null ? formatUsd(data) : error ? 'unavailable' : '…'}</span>
     </Link>
   );
 }
