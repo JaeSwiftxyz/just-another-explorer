@@ -6,9 +6,9 @@ import Monogram from '../components/Monogram';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import WalletButton from '../components/WalletButton';
-import { ApiRequestError, buildSwap, fetchSwapQuote, fetchToken, searchTokens, type SwapQuote } from '../lib/api';
+import { ApiRequestError, buildSwap, fetchAddress, fetchSwapQuote, fetchToken, searchTokens, type SwapQuote } from '../lib/api';
 import { shortId } from '../lib/format';
-import { base58, base64ToBytes, fromRawAmount, toRawAmount } from '../lib/swap';
+import { base58, base64ToBytes, fromRawAmount, maxSwapAmount, toRawAmount } from '../lib/swap';
 import { usePageMeta } from '../lib/usePageMeta';
 import { solanaWallets } from '../lib/wallets';
 
@@ -122,6 +122,25 @@ export default function SwapPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [signature, setSignature] = useState('');
+  const [balance, setBalance] = useState<{ sol: string; holdings: Record<string, string> } | null>(null);
+  const [balTick, setBalTick] = useState(0);
+
+  // the connected wallet's balance of the token being paid, refreshed after a swap
+  useEffect(() => {
+    if (!account) {
+      setBalance(null);
+      return;
+    }
+    let live = true;
+    setBalance(null);
+    fetchAddress(account.address).then(
+      (a) => live && setBalance({ sol: a.sol, holdings: Object.fromEntries(a.holdings.map((h) => [h.mint, h.display])) }),
+      () => live && setBalance(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [account?.address, balTick]);
 
   const raw = toRawAmount(amount, pay.decimals);
   const key = raw ? `${pay.mint}|${get.mint}|${raw}|${slipBps}` : '';
@@ -175,6 +194,7 @@ export default function SwapPage() {
       const feature = getWalletAccountFeature(account, 'solana:signAndSendTransaction') as unknown as SignAndSend;
       const out = await feature.signAndSendTransaction({ account, chain: 'solana:mainnet', transaction: base64ToBytes(built.transaction) });
       setSignature(base58(out[0].signature));
+      setBalTick((n) => n + 1);
     } catch (e) {
       if (e instanceof ApiRequestError) {
         if (e.code === 'quote-expired') {
@@ -190,6 +210,8 @@ export default function SwapPage() {
     setPending(false);
   }
 
+  const payBalance = balance ? (pay.mint === WSOL ? balance.sol : balance.holdings[pay.mint] ?? '0') : null;
+  const maxAmount = payBalance === null ? null : maxSwapAmount(payBalance, pay.decimals, pay.mint === WSOL);
   const impact = shown ? shown.priceImpactPct * 100 : 0;
   const rate = shown && raw ? `1 ${pay.symbol} ≈ ${fromRawAmount(((BigInt(shown.outAmount) * 10n ** BigInt(pay.decimals)) / BigInt(raw)).toString(), get.decimals)} ${get.symbol}` : '';
 
@@ -199,9 +221,28 @@ export default function SwapPage() {
       <h1>Swap</h1>
       <p className="muted swap-intro">Trade one Solana token for another. Your wallet signs the transaction; we never hold your funds or keys.</p>
       <div className="neu-raised card swap-card">
+        {account && (
+          <p className="muted small swap-who">
+            Wallet <Link to={`/address/${account.address}`} className="mono hl address">{shortId(account.address)}</Link>
+          </p>
+        )}
         <div className="swap-side">
           <div className="swap-side-head">
             <span className="muted small">You pay</span>
+            {account && (
+              <span className="muted small swap-balance">
+                {payBalance === null ? (
+                  'Checking balance…'
+                ) : (
+                  <>
+                    Balance: {Number(payBalance).toLocaleString('en-US', { maximumFractionDigits: 6 })} {pay.symbol}{' '}
+                    <button type="button" className="swap-max" disabled={maxAmount === null} onClick={() => change(() => setAmount(maxAmount ?? ''))}>
+                      Max
+                    </button>
+                  </>
+                )}
+              </span>
+            )}
           </div>
           <div className="swap-row">
             <input

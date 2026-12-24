@@ -1007,3 +1007,7 @@ body { overflow-x: clip; }
 .wallet-story .label { margin-top: 14px; }
 .story-facts + .label { margin-top: 20px; }
 .story-links { margin: -4px 0 6px; }
+.swap-who { margin: -6px 0 0; }
+.swap-balance { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
+.swap-max { border: 0; border-radius: 999px; padding: 2px 10px; font-family: var(--font-ui); font-size: 0.76rem; font-weight: 700; letter-spacing: 0; color: var(--accent-ink); background: var(--accent); cursor: pointer; }
+.swap-max:disabled { opacity: .45; cursor: default; }

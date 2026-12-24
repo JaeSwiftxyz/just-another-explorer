@@ -41,3 +41,12 @@ export function base64ToBytes(b64: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
+
+/** The most you can swap from a balance: full token balance, or for SOL a little left back for fees. */
+export function maxSwapAmount(balance: string, decimals: number, isSol: boolean, reserveSol = 0.01): string | null {
+  const raw = toRawAmount(balance, decimals);
+  if (!raw) return null;
+  const reserve = isSol ? BigInt(Math.round(reserveSol * 10 ** decimals)) : 0n;
+  const left = BigInt(raw) - reserve;
+  return left > 0n ? fromRawAmount(left.toString(), decimals).replace(/,/g, '') : null;
+}

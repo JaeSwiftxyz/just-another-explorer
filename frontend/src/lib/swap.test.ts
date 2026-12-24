@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { base58, base64ToBytes, fromRawAmount, toRawAmount } from './swap';
+import { base58, base64ToBytes, fromRawAmount, maxSwapAmount, toRawAmount } from './swap';
 
 describe('swap amounts', () => {
   it('turns typed amounts into raw units without floats', () => {
@@ -21,5 +21,12 @@ describe('swap amounts', () => {
     expect(base58(new Uint8Array([0, 1]))).toBe('12');
     expect(base58(new Uint8Array([255]))).toBe('5Q');
     expect(Array.from(base64ToBytes(btoa('abc')))).toEqual([97, 98, 99]);
+  });
+  it('leaves a little SOL back for fees when taking the maximum', () => {
+    expect(maxSwapAmount('1.5', 9, true)).toBe('1.49');
+    expect(maxSwapAmount('0.005', 9, true)).toBeNull();
+    expect(maxSwapAmount('100.000001', 6, false)).toBe('100.000001');
+    expect(maxSwapAmount('1732.541999634', 9, true)).toBe('1732.531999634');
+    expect(maxSwapAmount('', 9, true)).toBeNull();
   });
 });
