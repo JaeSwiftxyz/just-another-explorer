@@ -8,6 +8,7 @@ const PERPS_JUP = 'PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQju';
 const PERPS_VENUES = [PERPS_1000X => '1000x (formerly YOLO)', PERPS_JUP => 'Jupiter Perps'];
 const PERPS_GUM = 'gumhFpP3saWX8arwLx4peMZ6kBBXXbL7RWVuMtCjedY';
 const JUPUSD_MINT = 'JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD';
+const PERPS_CACHE_S = 10; // short: perps PnL moves with the market, but venues rate limit us
 
 /** The perps trade a transaction opened, closed or liquidated, read from the program's own instruction logs. */
 function tx_perps(array $logs): ?array
@@ -62,7 +63,7 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
         return api_error(400, 'unknown');
     }
     $file = rpc_cache_dir() . '/positions-' . sha1($id) . '.json';
-    if ($now === null && is_file($file) && time() - (int) filemtime($file) < 60) {
+    if ($now === null && is_file($file) && time() - (int) filemtime($file) < PERPS_CACHE_S) {
         $saved = json_decode((string) file_get_contents($file), true);
         if (is_array($saved)) {
             return api_ok_body($saved);
@@ -73,6 +74,7 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
     }
     $rpc = api_rpc($rpc);
     $positions = [];
+    $perpsValue = 0.0;
 
     // 1000x: position accounts owned by this wallet that are still open
     $accounts = $rpc('getProgramAccounts', [PERPS_1000X, ['encoding' => 'base64', 'filters' => [['memcmp' => ['offset' => 8, 'bytes' => $id]], ['memcmp' => ['offset' => 114, 'bytes' => '2']]]]], 60);
@@ -96,13 +98,14 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
             $mint = perps_b58(substr($raw, 8, 32));
             $p = $open[$market];
             $symbol = (token_meta($mint)['symbol'] ?? '') ?: substr($mint, 0, 6);
+            $perpsValue += $p['margin'] / 1e6;
             $positions[] = ['venue' => '1000x', 'market' => $symbol, 'side' => $p['side'], 'leverage' => $p['leverage'], 'notional_usd' => round($p['notional'] / 1e6, 2), 'collateral_usd' => round($p['margin'] / 1e6, 2), 'entry_price' => round($p['entry'] / 1e12, 6), 'pnl_usd' => null, 'time' => (int) $p['time'], 'key' => $p['key']];
         }
     }
 
     // Jupiter Perps: its public positions API (open positions only)
-    $perpsApi ??= fn(string $url) => api_jup_get($url, 30);
-    $jup = $perpsApi('https://perps-api.jup.ag/v1/positions?walletAddress=' . rawurlencode($id));
+    $perpsApi ??= fn(string $url) => api_jup_get($url, PERPS_CACHE_S);
+    $jup = perps_venue('jup', $id, fn() => $perpsApi('https://perps-api.jup.ag/v1/positions?walletAddress=' . rawurlencode($id)), fn($d) => is_array($d['dataList'] ?? null), $now);
     foreach (($jup['dataList'] ?? []) as $row) {
         if (!is_array($row)) {
             continue;
@@ -111,13 +114,17 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
         $mint = (string) ($row['marketMint'] ?? '');
         $symbol = $mint === SOL_MINT ? 'SOL' : ($mint !== '' ? ((token_meta($mint)['symbol'] ?? '') ?: substr($mint, 0, 6)) : (string) ($row['asset'] ?? '?'));
         $micro = fn($v) => is_numeric($v) ? round((float) $v / 1e6, 2) : null;
+        $value = is_numeric($row['value'] ?? null) ? (float) $row['value'] : (($micro($row['collateralUsd'] ?? null) ?? 0) + (is_numeric($row['pnlAfterFeesUsd'] ?? null) ? (float) $row['pnlAfterFeesUsd'] : 0));
+        $perpsValue += $value;
         $positions[] = ['venue' => 'Jupiter Perps', 'market' => $symbol, 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['leverage'] ?? null) ? round((float) $row['leverage'], 1) : null, 'notional_usd' => $micro($row['sizeUsdDelta'] ?? null), 'collateral_usd' => $micro($row['collateralUsd'] ?? null), 'entry_price' => is_numeric($row['entryPrice'] ?? null) ? (float) $row['entryPrice'] : null, 'pnl_usd' => is_numeric($row['pnlAfterFeesUsd'] ?? null) ? round((float) $row['pnlAfterFeesUsd'], 2) : null, 'time' => (int) ($row['updatedTime'] ?? $row['createdTime'] ?? 0), 'key' => (string) ($row['positionPubkey'] ?? '')];
     }
 
     // GUM: the orderbook engine behind Jupiter Perps Beta markets (JUP, HYPE, ZEC, stocks and more)
-    $gumApi ??= fn(string $url) => api_jup_get($url, 30);
-    $gum = $gumApi('https://api.gum.ag/app/v1/perps/accounts/' . rawurlencode($id));
+    $gumApi ??= fn(string $url) => api_jup_get($url, PERPS_CACHE_S);
+    $gum = perps_venue('gum', $id, fn() => $gumApi('https://api.gum.ag/app/v1/perps/accounts/' . rawurlencode($id)), fn($d) => is_array($d['subaccounts'] ?? null), $now);
     foreach (($gum['subaccounts'] ?? []) as $sub) {
+        // account value is the whole isolated account: free balance, margin and open PnL
+        $perpsValue += (float) ($sub['accountValueUsd'] ?? 0);
         foreach (($sub['positions'] ?? []) as $row) {
             $size = (float) ($row['size'] ?? 0);
             $mark = (float) ($row['markPrice'] ?? 0);
@@ -125,8 +132,10 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
             $positions[] = ['venue' => 'GUM (Jupiter Beta)', 'market' => (string) ($row['symbol'] ?? '?'), 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['selectedLeverage'] ?? null) ? (float) $row['selectedLeverage'] : ($margin > 0 ? round($size * $mark / $margin, 1) : null), 'notional_usd' => round($size * $mark, 2), 'collateral_usd' => round($margin, 2), 'entry_price' => is_numeric($row['avgEntryPrice'] ?? null) ? (float) $row['avgEntryPrice'] : null, 'pnl_usd' => is_numeric($row['unrealizedPnl'] ?? null) ? round((float) $row['unrealizedPnl'], 2) : null, 'time' => 0, 'key' => (string) ($sub['pubkey'] ?? '')];
         }
     }
-    $body = ['positions' => $positions, 'errors' => ['1000x' => ($accounts['error'] ?? null) !== null, 'perps' => !is_array($jup), 'gum' => !is_array($gum)]];
-    if ($now === null) {
+    $errors = ['1000x' => ($accounts['error'] ?? null) !== null, 'perps' => !is_array($jup), 'gum' => !is_array($gum)];
+    $body = ['positions' => $positions, 'perps_value_usd' => round($perpsValue, 2), 'errors' => $errors];
+    // never cache a failure: the next visit should retry the venue straight away
+    if ($now === null && !in_array(true, $errors, true)) {
         file_put_contents($file, json_encode($body));
     }
     return api_ok_body($body);
@@ -280,4 +289,25 @@ function perps_1000x_pnl(array $result, callable $rpc, ?callable $prices = null)
         return null;
     }
     return ['usd' => round($payout - $paid, 2), 'pct' => round(($payout - $paid) / $paid * 100, 1)];
+}
+
+/**
+ * A perps venue API answer, cached briefly and falling back to the last good answer when the
+ * venue is down or rate limiting (GUM allows 120 requests a minute per IP, shared across users).
+ */
+function perps_venue(string $name, string $key, callable $fetch, callable $ok, ?int $now = null): ?array
+{
+    $file = rpc_cache_dir() . '/perps-' . $name . '-' . sha1($key) . '.json';
+    $saved = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+    $saved = is_array($saved) && is_array($saved['data'] ?? null) ? $saved : null;
+    $clock = $now ?? time();
+    if ($saved !== null && $clock - (int) ($saved['time'] ?? 0) < PERPS_CACHE_S) {
+        return $saved['data'];
+    }
+    $data = $fetch();
+    if (is_array($data) && $ok($data)) {
+        file_put_contents($file, json_encode(['time' => $clock, 'data' => $data]));
+        return $data;
+    }
+    return $saved['data'] ?? null;
 }

@@ -32,8 +32,8 @@ test('open positions: 1000x from chain and Jupiter Perps from its API', function
         if ($method === 'getMultipleAccounts') return ['result' => ['value' => [['data' => [base64_encode($marketRaw)]]]], 'error' => null];
         return ['result' => null, 'error' => 'x'];
     };
-    $api = fn(string $url) => ['dataList' => [['marketMint' => SOL_MINT, 'side' => 'short', 'leverage' => '19.4', 'sizeUsdDelta' => '4086332909', 'collateralUsd' => '210587946', 'entryPrice' => '61.07', 'pnlAfterFeesUsd' => '-8.99', 'updatedTime' => 1798153990, 'positionPubkey' => 'jup1']]];
-    $gumApi = fn(string $url) => ['subaccounts' => [['pubkey' => 'gumsub', 'positions' => [['symbol' => 'JUP', 'side' => 'long', 'size' => '21331.3', 'avgEntryPrice' => '0.1943827', 'markPrice' => '0.19793', 'margin' => '325.111813', 'unrealizedPnl' => '75.668179', 'selectedLeverage' => 13]]]]];
+    $api = fn(string $url) => ['dataList' => [['marketMint' => SOL_MINT, 'side' => 'short', 'leverage' => '19.4', 'sizeUsdDelta' => '4086332909', 'collateralUsd' => '210587946', 'entryPrice' => '61.07', 'pnlAfterFeesUsd' => '-8.99', 'value' => '201.59', 'updatedTime' => 1798153990, 'positionPubkey' => 'jup1']]];
+    $gumApi = fn(string $url) => ['subaccounts' => [['pubkey' => 'gumsub', 'accountValueUsd' => '583.06', 'positions' => [['symbol' => 'JUP', 'side' => 'long', 'size' => '21331.3', 'avgEntryPrice' => '0.1943827', 'markPrice' => '0.19793', 'margin' => '325.111813', 'unrealizedPnl' => '75.668179', 'selectedLeverage' => 13]]]]];
     $out = api_positions(I_OTHER, '10.9.9.30', $rpc, $api, $gumApi, 1798000000);
     assert_same(200, $out['status']);
     $pos = $out['body']['positions'];
@@ -41,6 +41,7 @@ test('open positions: 1000x from chain and Jupiter Perps from its API', function
     assert_same(['GUM (Jupiter Beta)', 'JUP', 'long', 4222.1, 325.11, 75.67, 13.0], [$pos[2]['venue'], $pos[2]['market'], $pos[2]['side'], $pos[2]['notional_usd'], $pos[2]['collateral_usd'], $pos[2]['pnl_usd'], $pos[2]['leverage']]);
     assert_same(['1000x', 'USDC', 'long', 500.0, 2500.0, 5.0, 61.36496, 1798151442], [$pos[0]['venue'], $pos[0]['market'], $pos[0]['side'], $pos[0]['leverage'], $pos[0]['notional_usd'], $pos[0]['collateral_usd'], $pos[0]['entry_price'], $pos[0]['time']]);
     assert_same(['Jupiter Perps', 'SOL', 'short', 19.4, 4086.33, 210.59, 61.07, -8.99], [$pos[1]['venue'], $pos[1]['market'], $pos[1]['side'], $pos[1]['leverage'], $pos[1]['notional_usd'], $pos[1]['collateral_usd'], $pos[1]['entry_price'], $pos[1]['pnl_usd']]);
+    assert_same(789.65, $out['body']['perps_value_usd'], 'portfolio value in perps = 1000x margin + Jupiter position value + GUM account value');
     assert_same(['type' => 'api_positions', 'id' => I_OTHER], route_for('/explorer/api/address/' . I_OTHER . '/positions'));
     assert_same(400, api_positions('nope', '10.9.9.31')['status']);
 });
@@ -66,3 +67,16 @@ test('a closed 1000x trade gets its profit from the close payout and the opening
     assert_same([-40.0, -66.7], [$pnl['usd'], $pnl['pct']]);
 });
 
+test('a perps venue keeps its last good answer when the API fails or rate limits', function (): void {
+    $key = 'fallback-test-' . bin2hex(random_bytes(4));
+    $good = ['subaccounts' => [['positions' => [['symbol' => 'JUP']]]]];
+    $ok = fn($d) => is_array($d['subaccounts'] ?? null);
+    $bad = ['error' => ['code' => 'rate_limited']];
+    assert_same($good, perps_venue('gum', $key, fn() => $good, $ok, 1000));
+    $calls = 0;
+    assert_same($good, perps_venue('gum', $key, function () use (&$calls) { $calls++; return null; }, $ok, 1005), 'within the cache window the API is not called');
+    assert_same(0, $calls);
+    assert_same($good, perps_venue('gum', $key, function () use (&$calls, $bad) { $calls++; return $bad; }, $ok, 1020), 'a rate-limited venue falls back to the last good answer');
+    assert_same(1, $calls);
+    assert_same(null, perps_venue('gum', $key . '-new', fn() => $bad, $ok, 1020), 'with no saved answer it reports nothing');
+});

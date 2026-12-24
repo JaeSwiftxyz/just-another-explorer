@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 const LIMITS = [
     'lookup' => ['rate' => 30.0, 'burst' => 30, 'window' => 60],
-    'positions' => ['rate' => 30.0, 'burst' => 30, 'window' => 3600],
+    'positions' => ['rate' => 360.0, 'burst' => 30, 'window' => 3600],
     'nfts' => ['rate' => 20.0, 'burst' => 20, 'window' => 3600],
     'swap' => ['rate' => 60.0, 'burst' => 60, 'window' => 60],
     'story' => ['rate' => 10.0, 'burst' => 10, 'window' => 3600],

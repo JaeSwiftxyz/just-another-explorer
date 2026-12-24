@@ -37,7 +37,7 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 **Wallets**
 - NFTs held by the wallet
 - Open perps trades: 1000x positions read from the chain, Jupiter Perps positions from its public API, and GUM (Jupiter Perps Beta markets) via api.gum.ag
-- Portfolio total (SOL, verified tokens and margin locked in open perps trades) and token holdings, with unverified spam tokens hidden
+- Portfolio total (SOL, verified tokens and perps account value: margin plus open P&L), refreshed while the page is open and token holdings, with unverified spam tokens hidden
 - Checks for token delegates and SOL locked in empty accounts
 - A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
 - Follow the money: tap any connected wallet to open it and keep following, with a trail of where you have been

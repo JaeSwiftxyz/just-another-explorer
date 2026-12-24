@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
@@ -27,12 +28,19 @@ function Facts({ address }: { address: AddressResponse }) {
   // loaded after the page, so a slow node never holds up the balances
   const history = useFetch(() => fetchHistory(address.id), [address.id]);
   const positions = useFetch(
-    () => (address.executable ? Promise.resolve({ ok: true as const, positions: [] as PerpPosition[], errors: {} as Record<string, boolean> }) : fetchPositions(address.id)),
+    () => (address.executable ? Promise.resolve({ ok: true as const, positions: [] as PerpPosition[], perps_value_usd: 0, errors: {} as Record<string, boolean> }) : fetchPositions(address.id)),
     [address.id, address.executable],
   );
   const perpList = positions.data?.positions ?? [];
-  const perpMargin = perpList.reduce((n, p) => n + (p.collateral_usd ?? 0), 0);
-  const portfolio = address.total_usd === null && perpMargin === 0 ? null : (address.total_usd ?? 0) + perpMargin;
+  const perpValue = positions.data?.perps_value_usd ?? 0;
+  const portfolio = address.total_usd === null && perpValue === 0 ? null : (address.total_usd ?? 0) + perpValue;
+  // perps PnL moves with the market, so keep the positions (and the portfolio) fresh while the page is open
+  useEffect(() => {
+    if (address.executable) return;
+    const timer = window.setInterval(() => positions.reload(), 12000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address.id, address.executable]);
   const summaries = history.data?.summaries ?? {};
   const marks = history.data?.marks ?? {};
   const pnls = history.data?.pnl ?? {};
@@ -55,7 +63,7 @@ function Facts({ address }: { address: AddressResponse }) {
           <StatCard
             label="Portfolio"
             value={formatUsd(portfolio)}
-            sub={perpMargin > 0 ? `Includes ${formatUsd(perpMargin)} locked as perps margin` : address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
+            sub={perpValue > 0 ? `Includes ${formatUsd(perpValue)} in perps accounts` : address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
           />
         )}
         <StatCard

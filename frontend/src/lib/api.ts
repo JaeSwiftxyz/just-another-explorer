@@ -173,7 +173,7 @@ export interface PerpPosition {
   key: string;
 }
 export const fetchPositions = (id: string) =>
-  request<{ ok: true; positions: PerpPosition[]; errors: Record<string, boolean> }>(`/api/address/${encodeURIComponent(id)}/positions`);
+  request<{ ok: true; positions: PerpPosition[]; perps_value_usd?: number; errors: Record<string, boolean> }>(`/api/address/${encodeURIComponent(id)}/positions`);
 
 export interface SwapQuote {
   ok: true;
