@@ -11,6 +11,9 @@ const RECAP_SAMPLE = 40;
 const RECAP_SECONDS = 20;
 const TRAIL_SAMPLE = 10;
 const TRAIL_SECONDS = 12;
+const STORY_PAGES = 10;
+const STORY_SECONDS = 14;
+const STORY_SAMPLE = 8;
 
 /** @return array{title:string,detail:string,tip:string}|null */
 function why_failed(mixed $err, array $logs): ?array
@@ -243,6 +246,184 @@ function tx_flows(array $raw): array
         fn($f) => ['from' => $f['from'], 'to' => $f['to'], 'mint' => $f['mint'], 'amount' => sol_decimal($f['value'], 9)],
         array_slice($flows, 0, 6)
     );
+}
+
+/** The steps of a successful transaction that touch the signer: each parsed SOL or token transfer, in order. */
+function tx_story(array $raw): array
+{
+    $result = $raw['result'] ?? null;
+    $meta = $result['meta'] ?? [];
+    if (!is_array($result) || ($meta['err'] ?? null) !== null) {
+        return [];
+    }
+    $message = $result['transaction']['message'] ?? [];
+    $keys = [];
+    foreach ($message['accountKeys'] ?? [] as $k) {
+        $keys[] = is_array($k) ? (string) ($k['pubkey'] ?? '') : (string) $k;
+    }
+    $signer = $keys[0] ?? '';
+    if ($signer === '') {
+        return [];
+    }
+    // which token each account holds and who owns it, from the transaction's own balance records
+    $accounts = [];
+    foreach (['preTokenBalances', 'postTokenBalances'] as $field) {
+        foreach ($meta[$field] ?? [] as $b) {
+            if (isset($b['accountIndex'], $b['mint'], $keys[$b['accountIndex']])) {
+                $accounts[$keys[$b['accountIndex']]] = ['mint' => (string) $b['mint'], 'owner' => (string) ($b['owner'] ?? ''), 'decimals' => (int) ($b['uiTokenAmount']['decimals'] ?? 0)];
+            }
+        }
+    }
+    $owner = fn(string $address) => $address === $signer ? $signer : ($accounts[$address]['owner'] ?? $address);
+    $mintOf = function (array $info) use ($accounts): string {
+        if (($info['mint'] ?? '') !== '') {
+            return (string) $info['mint'];
+        }
+        return (string) ($accounts[(string) ($info['source'] ?? $info['destination'] ?? '')]['mint'] ?? '');
+    };
+    $steps = [];
+    $add = function (array $ix, string $program) use (&$steps, $signer, $owner, $mintOf, $accounts): void {
+        $parsed = $ix['parsed'] ?? null;
+        $type = is_array($parsed) ? (string) ($parsed['type'] ?? '') : '';
+        $info = is_array($parsed) ? ($parsed['info'] ?? []) : [];
+        if ($type === 'transfer' && ($ix['programId'] ?? '') === SYSTEM_PROGRAM) {
+            $amount = sol_sol((int) ($info['lamports'] ?? 0));
+            $mint = SOL_MINT;
+            $from = (string) ($info['source'] ?? '');
+            $to = (string) ($info['destination'] ?? '');
+        } elseif (in_array($type, ['transfer', 'transferChecked'], true) && in_array($ix['programId'] ?? '', ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'], true)) {
+            $amounts = $info['tokenAmount'] ?? $info;
+            $tokenAccount = (string) ($info['destination'] ?? $info['source'] ?? '');
+            $decimals = (int) ($amounts['decimals'] ?? $accounts[$tokenAccount]['decimals'] ?? 0);
+            $amount = sol_shift((string) ($amounts['amount'] ?? '0'), $decimals);
+            $mint = $mintOf($info);
+            $from = (string) ($info['authority'] ?? '');
+            $to = $owner((string) ($info['destination'] ?? ''));
+        } else {
+            return;
+        }
+        $fromOwner = $from === $signer ? $signer : ($accounts[$from]['owner'] ?? $from);
+        if ($to !== $signer && isset($accounts[$to])) {
+            $to = $accounts[$to]['owner'];
+        }
+        $direction = $fromOwner === $signer && $to !== $signer ? 'out' : ($to === $signer && $fromOwner !== $signer ? 'in' : null);
+        if ($direction === null || $mint === '' || (float) $amount <= 0) {
+            return;
+        }
+        $steps[] = ['mint' => $mint, 'amount' => $amount, 'direction' => $direction, 'counterparty' => $direction === 'out' ? $to : $fromOwner, 'program' => $program];
+    };
+    $inner = [];
+    foreach ($meta['innerInstructions'] ?? [] as $group) {
+        $inner[(int) ($group['index'] ?? -1)] = $group['instructions'] ?? [];
+    }
+    foreach ($message['instructions'] ?? [] as $i => $ix) {
+        $program = sol_program_name((string) ($ix['programId'] ?? ''));
+        foreach ($inner[$i] ?? [] as $sub) {
+            $add($sub, $program);
+        }
+        $add($ix, $program);
+    }
+    // fee-sized SOL moves are noise next to real transfers
+    $real = array_values(array_filter($steps, fn($s) => $s['mint'] !== SOL_MINT || (float) $s['amount'] >= SOL_DUST_LAMPORTS / 1e9));
+    $steps = array_slice($real === [] ? $steps : $real, 0, 8);
+    foreach ($steps as &$s) {
+        $s['symbol'] = $s['mint'] === SOL_MINT ? 'SOL' : (token_meta($s['mint'])['symbol'] ?? 'tokens');
+    }
+    return $steps;
+}
+
+/** A wallet's story: how old it is, how much it has done, and its biggest recent receipt. */
+function api_story(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $sw = null, ?int $now = null): array
+{
+    if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
+        return api_error(400, 'unknown');
+    }
+    $file = rpc_cache_dir() . '/story-' . sha1($id) . '.json';
+    if ($now === null && is_file($file) && time() - (int) filemtime($file) < 21600) {
+        $saved = json_decode((string) file_get_contents($file), true);
+        if (is_array($saved)) {
+            return api_ok_body($saved);
+        }
+    }
+    if (!limits_take('story', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $rpc = api_rpc($rpc);
+    $deadline = microtime(true) + STORY_SECONDS;
+    $scanned = 0;
+    $failed = 0;
+    $oldest = null;
+    $complete = false;
+    $pages = 0;
+    $before = null;
+    $first = [];
+    while ($pages < STORY_PAGES && microtime(true) < $deadline) {
+        $params = ['limit' => 1000];
+        if ($before !== null) {
+            $params['before'] = $before;
+        }
+        $res = $rpc('getSignaturesForAddress', [$id, $params], 3600);
+        if (($res['error'] ?? null) !== null) {
+            if ($scanned === 0) {
+                return api_rpc_error($res['error']);
+            }
+            break;
+        }
+        $entries = $res['result'] ?? [];
+        $pages++;
+        if ($pages === 1) {
+            $first = $entries;
+        }
+        foreach ($entries as $e) {
+            $scanned++;
+            if (($e['err'] ?? null) !== null) {
+                $failed++;
+            }
+            if (!empty($e['blockTime'])) {
+                $oldest = $oldest === null ? (int) $e['blockTime'] : min($oldest, (int) $e['blockTime']);
+            }
+        }
+        if (count($entries) < 1000) {
+            $complete = true;
+            break;
+        }
+        $before = (string) (end($entries)['signature'] ?? '');
+        if ($before === '') {
+            break;
+        }
+    }
+
+    // the biggest receipt comes from the newest few transactions only
+    $raws = wallet_raws($first, STORY_SAMPLE, max(2, (int) ceil($deadline - microtime(true))), $rpc);
+    $moves = [];
+    foreach ($raws as $signature => $raw) {
+        if (($raw['result']['meta']['err'] ?? null) !== null) {
+            continue;
+        }
+        [$mine] = wallet_deltas($raw, $id);
+        foreach ($mine as $mint => $delta) {
+            if ($delta > 1e-9 && ((string) $mint === WSOL || token_meta((string) $mint) !== null)) {
+                $moves[] = ['mint' => (string) $mint, 'amount' => (float) $delta, 'signature' => (string) $signature, 'time' => $raw['result']['blockTime'] ?? null];
+            }
+        }
+    }
+    $priceMap = $moves === [] ? [] : api_prices(array_column($moves, 'mint'), $prices);
+    $biggest = null;
+    foreach ($moves as $move) {
+        $usd = api_usd($move['amount'], $priceMap[$move['mint']] ?? null);
+        $candidate = ['amount' => rtrim(rtrim(number_format($move['amount'], 9, '.', ''), '0'), '.'), 'symbol' => $move['mint'] === WSOL ? 'SOL' : (token_meta($move['mint'])['symbol'] ?? 'tokens'), 'usd' => $usd, 'signature' => $move['signature'], 'time' => $move['time']];
+        if ($usd !== null && ($biggest === null || ($biggest['usd'] ?? -1) < $usd)) {
+            $biggest = $candidate;
+        } elseif ($biggest === null) {
+            $biggest = $candidate;
+        }
+    }
+    $body = ['since' => $oldest, 'tx_count' => $scanned, 'complete' => $complete, 'failed' => $failed, 'sampled' => count($raws), 'biggest' => $biggest];
+    // a scan cut short by a busy node is shown but not kept
+    if ($now === null && ($complete || $pages === STORY_PAGES)) {
+        file_put_contents($file, json_encode($body));
+    }
+    return api_ok_body($body);
 }
 
 /** @return array<string,float> mint => USD price at that moment */

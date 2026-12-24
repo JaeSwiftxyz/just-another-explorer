@@ -87,11 +87,13 @@ switch ($route['type']) {
         break;
 
     case 'api_holders':
+    case 'api_story':
     case 'api_trail':
     case 'api_recap':
         $res = match ($route['type']) {
             'api_holders' => api_holders($route['id'], client_ip()),
             'api_trail' => api_trail($route['id'], client_ip()),
+            'api_story' => api_story($route['id'], client_ip()),
             default => api_recap($route['id'], client_ip()),
         };
         json_out($res['body'], $res['status']);

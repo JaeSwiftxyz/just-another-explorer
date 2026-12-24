@@ -39,6 +39,9 @@ function route_for(string $uri): array
     if (preg_match('#^/api/token/([^/]+)/holders$#', $path, $match)) {
         return ['type' => 'api_holders', 'id' => $match[1]];
     }
+    if (preg_match('#^/api/address/([^/]+)/story$#', $path, $match)) {
+        return ['type' => 'api_story', 'id' => $match[1]];
+    }
     if (preg_match('#^/api/address/([^/]+)/trail$#', $path, $match)) {
         return ['type' => 'api_trail', 'id' => $match[1]];
     }

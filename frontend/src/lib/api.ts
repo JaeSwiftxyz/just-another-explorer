@@ -102,7 +102,30 @@ export interface Check {
   detail: string;
 }
 
+export interface StoryStep {
+  mint: string;
+  symbol: string;
+  amount: string;
+  direction: 'in' | 'out';
+  counterparty: string;
+  program: string;
+  token: TokenView;
+}
+
+export interface StoryResponse {
+  ok: true;
+  since: number | null;
+  tx_count: number;
+  complete: boolean;
+  failed: number;
+  sampled: number;
+  biggest: { amount: string; symbol: string; usd: number | null; signature: string; time: number | null } | null;
+}
+
+export const fetchStory = (id: string) => request<StoryResponse>(`/api/address/${encodeURIComponent(id)}/story`);
+
 export interface TxResponse {
+  story: StoryStep[];
   gist: string;
   checks: Check[];
   flows: Flow[];

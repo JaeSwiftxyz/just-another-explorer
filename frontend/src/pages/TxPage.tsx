@@ -9,6 +9,7 @@ import ShareButton from '../components/ShareButton';
 import SentenceCard from '../components/SentenceCard';
 import Skeleton from '../components/Skeleton';
 import TokenBadge from '../components/TokenBadge';
+import TxStory from '../components/TxStory';
 import ValuePanels from '../components/ValuePanels';
 import { fetchTx, type TxResponse } from '../lib/api';
 import { formatUsd, shortId, utcTime } from '../lib/format';
@@ -38,7 +39,7 @@ function sentenceContext(tx: TxResponse) {
 
 function Facts({ raw }: { raw: TxResponse }) {
   // replies saved before the tick list existed have neither field
-  const tx = { ...raw, gist: raw.gist ?? '', checks: raw.checks ?? [] };
+  const tx = { ...raw, gist: raw.gist ?? '', checks: raw.checks ?? [], story: raw.story ?? [] };
   const names = { ...tx.names, ...useNicknames() };
   const named = (address: string) => names[address] ?? shortId(address);
   return (
@@ -50,6 +51,7 @@ function Facts({ raw }: { raw: TxResponse }) {
       </h1>
       <SentenceCard sentence={tx.sentence} id={tx.id} kind="tx" context={sentenceContext(tx)} gist={tx.gist} checks={tx.checks} />
       <ValuePanels values={tx.values} time={tx.time} />
+      <TxStory steps={tx.story} names={names} fee={tx.fee} />
       <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} />
 
       <h2 className="label">Details</h2>

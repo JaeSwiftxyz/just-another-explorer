@@ -9,7 +9,7 @@ Transactions are the heart of it. Swift Explorer writes a short explanation of w
 
 When a transaction fails, most explorers leave you with an error code. Swift Explorer looks at the error and tells you the likely reason, such as the price moving too far or not having enough SOL, then suggests what to try next. It also points out common warning signs, including tiny "dust" transfers, links hidden in memos, unverified tokens and look-alike addresses designed to trick you into sending money to the wrong place.
 
-Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with.
+Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. A wallet story shows how old it is, how many transactions it has made and its biggest recent receipt. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with.
 
 Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price.
 
@@ -24,6 +24,7 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 ## TL:DR?
 
 **Transactions**
+- Step through a transaction one real transfer at a time, with the wallet's balance changing as it goes
 - A one-line summary, then a tick list of what the data confirms and flags, each with its own "Explain this" note
 - The full plain-English explanation, plus an "Explain like I'm new" version
 - An animated money flow showing who sent what to whom

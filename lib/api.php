@@ -125,7 +125,7 @@ function tx_names(array $facts, ?callable $sw = null): array
 /** The writer gets names for addresses instead of the full account list. */
 function tx_prompt_facts(array $facts, array $names): array
 {
-    unset($facts['accounts'], $facts['flows'], $facts['checks'], $facts['gist'], $facts['left_lamports'], $facts['rent_min_lamports'], $facts['signatures_required']);
+    unset($facts['accounts'], $facts['flows'], $facts['checks'], $facts['gist'], $facts['left_lamports'], $facts['rent_min_lamports'], $facts['signatures_required'], $facts['story']);
     return $facts + ['names' => $names];
 }
 
@@ -226,6 +226,10 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
         $flow['token'] = token_view($flow['mint']);
     }
     unset($flow);
+    foreach ($facts['story'] as &$step) {
+        $step['token'] = token_view($step['mint']);
+    }
+    unset($step);
     $facts['values'] = tx_values($facts, $priceMap, $history);
     if (array_filter($facts['token_moves'], fn($m) => !$m['token']['known']) !== []) {
         $facts['warnings'][] = ['title' => 'Unverified token', 'detail' => 'A token here is not on Jupiter’s verified list. Anyone can create a token with any name.'];

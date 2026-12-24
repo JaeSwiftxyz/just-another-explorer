@@ -157,6 +157,7 @@ function tx_facts(array $raw): array
         'why' => why_failed($err, $meta['logMessages'] ?? []),
         'warnings' => scam_flags([$raw]),
         'flows' => tx_flows($raw),
+        'story' => tx_story($raw),
         'sol_moves' => $solMoves,
         'token_moves' => $tokenMoves,
         'log_tail' => array_slice($meta['logMessages'] ?? [], -4),

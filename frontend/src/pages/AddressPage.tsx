@@ -13,6 +13,7 @@ import Warnings from '../components/Warnings';
 import Skeleton from '../components/Skeleton';
 import StatCard from '../components/StatCard';
 import TokenBadge from '../components/TokenBadge';
+import WalletStory from '../components/WalletStory';
 import WatchButton from '../components/WatchButton';
 import { fetchAddress, fetchHistory, type AddressResponse } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
@@ -53,6 +54,7 @@ function Facts({ address }: { address: AddressResponse }) {
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
       {!address.executable && <MoneyTrail address={address.id} />}
+      {!address.executable && <WalletStory address={address.id} />}
       {!address.executable && <RecapCard address={address.id} />}
 
       <h2 className="label">Account</h2>
