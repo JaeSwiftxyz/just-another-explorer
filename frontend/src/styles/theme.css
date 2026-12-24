@@ -1070,3 +1070,29 @@ body { overflow-x: clip; }
 .typed-word { display: block; line-height: 1.3em; }
 .typed-caret { display: inline-block; align-self: center; width: 1.5px; height: 1.05em; margin-left: 2px; background: var(--ink); animation: typed-blink 1s steps(2, start) infinite; }
 @keyframes typed-blink { 50% { opacity: 0; } }
+
+/* panels lighten, lift and glow at the edge on hover */
+.stat,
+.story-facts li,
+.neu-raised.card {
+  --panel-bg: var(--card-bg);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.stat,
+.story-facts li { --panel-bg: var(--stat-bg); }
+.stat:hover,
+.story-facts li:hover,
+.neu-raised.card:hover {
+  background-color: color-mix(in srgb, var(--panel-bg) 88%, #fff);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 0 22px -4px color-mix(in srgb, var(--accent) 60%, transparent),
+    0 12px 24px -14px rgba(0, 0, 0, .45);
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat:hover,
+  .story-facts li:hover,
+  .neu-raised.card:hover { transform: none; }
+}
