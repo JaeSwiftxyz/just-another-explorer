@@ -35,8 +35,14 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 **Wallets**
 - Portfolio total and token holdings
 - Checks for token delegates and SOL locked in empty accounts
+- A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
+- Follow the money: tap any connected wallet to open it and keep following, with a trail of where you have been
 - A 30-day recap you can download as an image, and a map of wallet connections
 - Private nicknames and a watchlist, saved only in your browser
+
+**Swaps**
+- Swap one token for another on the Swap page: live quotes, minimum received, price impact, slippage choice, warnings for unverified tokens
+- Your wallet signs and sends; the server only prepares the transaction and never holds keys
 
 **Tokens and network**
 - Price charts from 24 hours to a year, safety checks and top holders

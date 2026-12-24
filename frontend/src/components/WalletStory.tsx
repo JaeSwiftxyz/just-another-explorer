@@ -1,25 +1,43 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchStory, type StoryResponse } from '../lib/api';
-import { formatUsd } from '../lib/format';
+import { fetchStory, type StoryMove, type StoryResponse } from '../lib/api';
+import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { useFetch } from '../lib/useFetch';
 import ErrorPanel from './ErrorPanel';
 import Skeleton from './Skeleton';
 
+function Move({ label, move }: { label: string; move: StoryMove | null }) {
+  if (!move) return null;
+  return (
+    <li>
+      <span className="muted small">{label}</span>
+      <strong>
+        {Number(move.amount).toLocaleString('en-US', { maximumFractionDigits: 6 })} {move.symbol}
+      </strong>
+      <span className="muted small">
+        {move.usd !== null && `≈ ${formatUsd(move.usd)} · `}
+        <Link to={`/tx/${move.signature}`}>see that transaction</Link>
+      </span>
+    </li>
+  );
+}
+
 function Story({ data }: { data: StoryResponse }) {
-  const days = data.since === null ? null : Math.max(0, Math.floor(Date.now() / 1000 - data.since) / 86400);
-  const date = data.since === null ? null : new Date(data.since * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   if (data.tx_count === 0) {
     return <p className="muted">This wallet has made no transactions yet, so its story is just beginning.</p>;
   }
+  const date = (t: number) => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const days = data.since === null ? null : Math.max(1, Math.floor((Date.now() / 1000 - data.since) / 86400));
+  const perDay = days ? data.tx_count / days : null;
   return (
     <>
+      <h3 className="label">All time</h3>
       <ul className="story-facts">
-        {date && (
+        {data.since !== null && (
           <li>
             <span className="muted small">Active since</span>
-            <strong>{data.complete ? date : `at least ${date}`}</strong>
-            <span className="muted small">{data.complete ? `${Math.round(days!)} days` : `${Math.round(days!)} days and counting`}</span>
+            <strong>{data.complete ? date(data.since) : `at least ${date(data.since)}`}</strong>
+            <span className="muted small">{days!.toLocaleString('en-US')} days</span>
           </li>
         )}
         <li>
@@ -29,24 +47,74 @@ function Story({ data }: { data: StoryResponse }) {
             {data.complete ? '' : '+'}
           </strong>
           <span className="muted small">
-            {data.complete ? `${data.failed.toLocaleString('en-US')} failed` : `first ${data.tx_count.toLocaleString('en-US')} read, ${data.failed} failed`}
+            {data.failed > 0 ? `${data.failed.toLocaleString('en-US')} failed (${data.failed_pct}%)` : 'none failed'}
           </span>
         </li>
-        {data.biggest && (
+        {perDay !== null && (
           <li>
-            <span className="muted small">Biggest recent receipt</span>
-            <strong>
-              {Number(data.biggest.amount).toLocaleString('en-US', { maximumFractionDigits: 6 })} {data.biggest.symbol}
-            </strong>
-            <span className="muted small">
-              {data.biggest.usd !== null && `≈ ${formatUsd(data.biggest.usd)} · `}
-              <Link to={`/tx/${data.biggest.signature}`}>see that transaction</Link>
-            </span>
+            <span className="muted small">Average</span>
+            <strong>{perDay.toLocaleString('en-US', { maximumFractionDigits: 1 })} a day</strong>
+            <span className="muted small">over its whole life</span>
+          </li>
+        )}
+        <li>
+          <span className="muted small">Active days</span>
+          <strong>{data.active_days.toLocaleString('en-US')}</strong>
+          {data.busiest && <span className="muted small">busiest: {date(Date.parse(`${data.busiest.date}T00:00:00Z`) / 1000)}, {data.busiest.count.toLocaleString('en-US')} transactions</span>}
+        </li>
+        {data.last !== null && (
+          <li>
+            <span className="muted small">Last active</span>
+            <strong>{timeAgo(data.last)}</strong>
+            <span className="muted small">{date(data.last)}</span>
           </li>
         )}
       </ul>
+      {(data.first_signature || data.last_signature) && (
+        <p className="muted small story-links">
+          {data.first_signature && (
+            <>
+              First transaction <Link to={`/tx/${data.first_signature}`}>{shortId(data.first_signature)}</Link>
+            </>
+          )}
+          {data.first_signature && data.last_signature && ' · '}
+          {data.last_signature && (
+            <>
+              Latest <Link to={`/tx/${data.last_signature}`}>{shortId(data.last_signature)}</Link>
+            </>
+          )}
+        </p>
+      )}
+
+      <h3 className="label">In its newest {data.sampled} transactions</h3>
+      <ul className="story-facts">
+        <li>
+          <span className="muted small">Fees paid</span>
+          <strong>{data.fees_sol} SOL</strong>
+          <span className="muted small">{data.fees_sol === '0' ? 'it paid no fees in these' : data.fees_usd !== null ? `≈ ${formatUsd(data.fees_usd)} at today’s price` : 'when it paid the fee'}</span>
+        </li>
+        <li>
+          <span className="muted small">Swaps</span>
+          <strong>{data.swaps}</strong>
+          <span className="muted small">traded in and out</span>
+        </li>
+        <li>
+          <span className="muted small">Tokens traded</span>
+          <strong>{data.tokens_traded}</strong>
+          <span className="muted small">different verified tokens moved</span>
+        </li>
+        {data.top_program && (
+          <li>
+            <span className="muted small">Most used app</span>
+            <strong>{data.top_program}</strong>
+            <span className="muted small">most called program</span>
+          </li>
+        )}
+        <Move label="Biggest received" move={data.biggest} />
+        <Move label="Biggest sent" move={data.biggest_out} />
+      </ul>
       <p className="muted small">
-        Age and transaction count come from its full transaction list{data.biggest ? `; the biggest receipt is from its newest ${data.sampled} transactions` : ''}.
+        “All time” comes from its full transaction list{data.complete ? '' : ' (up to the first 10,000)'}. The second row is only from its newest {data.sampled} transactions.
       </p>
     </>
   );
@@ -62,7 +130,7 @@ function Loaded({ address }: { address: string }) {
       <p className="muted small" role="status">
         Reading its full history. This can take a few seconds.
       </p>
-      <Skeleton lines={3} />
+      <Skeleton lines={4} />
     </>
   );
 }
@@ -78,7 +146,7 @@ export default function WalletStory({ address }: { address: string }) {
         <Loaded address={address} />
       ) : (
         <>
-          <p className="muted small">How old this wallet is, how much it has done, and its biggest recent receipt.</p>
+          <p className="muted small">How old this wallet is, how much it has done, its busiest day, fees, swaps and biggest moves.</p>
           <button type="button" className="neu-raised neu-press button" onClick={() => setOpen(address)}>
             Tell me its story
           </button>

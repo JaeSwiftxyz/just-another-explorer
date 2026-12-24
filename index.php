@@ -22,6 +22,7 @@ require_once __DIR__ . '/lib/extras.php';
 require_once __DIR__ . '/lib/home.php';
 require_once __DIR__ . '/lib/insight.php';
 require_once __DIR__ . '/lib/care.php';
+require_once __DIR__ . '/lib/swap.php';
 
 function client_ip(): string
 {
@@ -107,6 +108,17 @@ switch ($route['type']) {
 
     case 'api_history':
         $res = api_history($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_swap_quote':
+        $res = api_swap_quote($_GET, client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_swap':
+        $payload = json_decode((string) file_get_contents('php://input'), true);
+        $res = api_swap(is_array($payload) ? $payload : [], client_ip());
         json_out($res['body'], $res['status']);
         break;
 

@@ -112,15 +112,58 @@ export interface StoryStep {
   token: TokenView;
 }
 
+export interface StoryMove {
+  amount: string;
+  symbol: string;
+  usd: number | null;
+  signature: string;
+  time: number | null;
+}
+
 export interface StoryResponse {
   ok: true;
   since: number | null;
+  last: number | null;
   tx_count: number;
   complete: boolean;
   failed: number;
+  failed_pct: number;
+  active_days: number;
+  busiest: { date: string; count: number } | null;
+  first_signature: string | null;
+  last_signature: string | null;
   sampled: number;
-  biggest: { amount: string; symbol: string; usd: number | null; signature: string; time: number | null } | null;
+  fees_sol: string;
+  fees_usd: number | null;
+  swaps: number;
+  top_program: string | null;
+  tokens_traded: number;
+  biggest: StoryMove | null;
+  biggest_out: StoryMove | null;
 }
+
+export interface SwapQuote {
+  ok: true;
+  quoteId: string;
+  inputMint: string;
+  outputMint: string;
+  inAmount: string;
+  outAmount: string;
+  minOut: string;
+  slippageBps: number;
+  priceImpactPct: number;
+  routes: { label: string; percent: number }[];
+}
+
+export const fetchSwapQuote = (p: { inputMint: string; outputMint: string; amount: string; slippageBps: number }) =>
+  request<SwapQuote>(`/api/swap/quote?${new URLSearchParams({ inputMint: p.inputMint, outputMint: p.outputMint, amount: p.amount, slippageBps: String(p.slippageBps) })}`);
+
+export const buildSwap = (quoteId: string, userPublicKey: string) =>
+  request<{ ok: true; transaction: string; lastValidBlockHeight: number; outAmount: string; minOut: string }>('/api/swap', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ quoteId, userPublicKey }),
+  });
 
 export const fetchStory = (id: string) => request<StoryResponse>(`/api/address/${encodeURIComponent(id)}/story`);
 

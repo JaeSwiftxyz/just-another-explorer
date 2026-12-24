@@ -30,6 +30,7 @@ export default function Navbar() {
         <NavLink to="/" end>
           Home
         </NavLink>
+        <NavLink to="/swap">Swap</NavLink>
         <NavLink to="/network">Network</NavLink>
         <NavLink to="/watchlist">Watchlist</NavLink>
         <NavLink to="/learn">Learn</NavLink>

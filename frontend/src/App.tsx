@@ -8,6 +8,7 @@ import HomePage from './pages/HomePage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
 import SearchPage from './pages/SearchPage';
+import SwapPage from './pages/SwapPage';
 import ValidatorPage from './pages/ValidatorPage';
 import WatchlistPage from './pages/WatchlistPage';
 import TokenPage from './pages/TokenPage';
@@ -36,6 +37,7 @@ function AppRoutes() {
         <Route path="/tx/:id" element={<TxPage />} />
         <Route path="/address/:id" element={<AddressPage />} />
         <Route path="/block/:slot" element={<BlockPage />} />
+        <Route path="/swap" element={<SwapPage />} />
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/token/:mint" element={<TokenPage />} />
         <Route path="/validator/:vote" element={<ValidatorPage />} />

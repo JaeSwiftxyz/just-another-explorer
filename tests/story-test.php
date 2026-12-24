@@ -52,6 +52,8 @@ test('wallet story: age, count and biggest recent receipt', function (): void {
     $b = $out['body'];
     assert_same([true, 2, 1, 1797000000], [$b['complete'], $b['tx_count'], $b['failed'], $b['since']]);
     assert_same(['2', 'SOL', 100.0, 'a'], [$b['biggest']['amount'], $b['biggest']['symbol'], $b['biggest']['usd'], $b['biggest']['signature']]);
+    assert_same([1797999000, 2, 1, 50.0], [$b['last'], $b['active_days'], $b['busiest']['count'], $b['failed_pct']]);
+    assert_same(['b', 'a', '0', 0, null], [$b['first_signature'], $b['last_signature'], $b['fees_sol'], $b['swaps'], $b['biggest_out']]);
     assert_same(['type' => 'api_story', 'id' => I_ME], route_for('/explorer/api/address/' . I_ME . '/story'));
     assert_same(400, api_story('nope', '10.9.9.9')['status']);
 });
