@@ -289,35 +289,31 @@ test('token api returns price and supply with degradation', function (): void {
     assert_same(400, api_token('nope', api_test_ip(), api_rpc_fake([]), $jup)['status']);
 });
 
-test('network api computes slot, epoch progress, tps, supply and price', function (): void {
+test('network api computes slot, epoch progress, tps, supply and price with only two node calls', function (): void {
     $map = [
         'getEpochInfo' => api_ok(['absoluteSlot' => 100, 'epoch' => 5, 'slotIndex' => 40, 'slotsInEpoch' => 100]),
         'getRecentPerformanceSamples' => api_ok([['numTransactions' => 600, 'samplePeriodSecs' => 60]]),
-        'getSupply' => api_ok(['value' => ['total' => 1000000000, 'decimals' => 9, 'uiAmountString' => '1']]),
     ];
-    $price = fn() => ['usdPrice' => 59.0, 'priceChange24h' => 3.6];
-    $out = api_network(api_rpc_fake($map), $price);
+    $calls = [];
+    $sol = fn() => ['usdPrice' => 59.0, 'stats24h' => ['priceChange' => 3.6], 'totalSupply' => 639857818.27];
+    $out = api_network(api_rpc_fake($map, $calls), $sol);
     assert_same(200, $out['status']);
     assert_same(100, $out['body']['slot']);
     assert_same(5, $out['body']['epoch']);
     assert_same(40.0, $out['body']['epoch_progress']);
     assert_same(10, $out['body']['tps']);
-    assert_same('1', $out['body']['supply']);
+    assert_same('639857818.27', $out['body']['supply']);
     assert_same(59.0, $out['body']['sol_price']);
     assert_same(3.6, $out['body']['sol_change_24h']);
+    assert_same(['getEpochInfo', 'getRecentPerformanceSamples'], array_column($calls, 0), 'getSupply is never asked of the node');
 
-    // the public RPC sends lamports only
-    $map['getSupply'] = api_ok(['value' => ['total' => 2500000000]]);
     $map['getRecentPerformanceSamples'] = api_ok([]);
     $bare = api_network(api_rpc_fake($map), fn() => null);
     assert_same(200, $bare['status']);
-    assert_same('2.5', $bare['body']['supply']);
-    assert_same(null, $bare['body']['tps']);
-    assert_same(null, $bare['body']['sol_price']);
-    assert_same(null, $bare['body']['sol_change_24h']);
+    assert_same([null, null, null, null], [$bare['body']['tps'], $bare['body']['supply'], $bare['body']['sol_price'], $bare['body']['sol_change_24h']]);
 
-    $map['getSupply'] = api_fail('offline');
-    assert_same(502, api_network(api_rpc_fake($map), $price)['status']);
+    $map['getRecentPerformanceSamples'] = api_fail('offline');
+    assert_same(502, api_network(api_rpc_fake($map), $sol)['status']);
 });
 
 test('validators api sorts by stake and marks delinquent', function (): void {

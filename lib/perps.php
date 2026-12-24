@@ -6,6 +6,8 @@ declare(strict_types=1);
 const PERPS_1000X = 'yoLovHV5eT4DNPMG2Bu1NLmq8nVygEAPrNT1Rx6vWFA';
 const PERPS_JUP = 'PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQju';
 const PERPS_VENUES = [PERPS_1000X => '1000x (formerly YOLO)', PERPS_JUP => 'Jupiter Perps'];
+const PERPS_GUM = 'gumhFpP3saWX8arwLx4peMZ6kBBXXbL7RWVuMtCjedY';
+const JUPUSD_MINT = 'JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD';
 
 /** The perps trade a transaction opened, closed or liquidated, read from the program's own instruction logs. */
 function tx_perps(array $logs): ?array
@@ -54,7 +56,7 @@ function perps_1000x_position(string $raw, string $key): ?array
     ];
 }
 
-function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable $perpsApi = null, ?int $now = null): array
+function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable $perpsApi = null, ?callable $gumApi = null, ?int $now = null): array
 {
     if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
         return api_error(400, 'unknown');
@@ -105,10 +107,25 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
         if (!is_array($row)) {
             continue;
         }
-        $usd = fn($v) => is_numeric($v) ? round((float) $v / 1e6, 2) : null;
-        $positions[] = ['venue' => 'Jupiter Perps', 'market' => (string) ($row['asset'] ?? '?'), 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['leverage'] ?? null) ? round((float) $row['leverage'], 1) : null, 'notional_usd' => $usd($row['sizeUsd'] ?? null), 'collateral_usd' => $usd($row['collateralUsd'] ?? null), 'entry_price' => is_numeric($row['entryPriceUsd'] ?? null) ? round((float) $row['entryPriceUsd'] / 1e6, 6) : null, 'pnl_usd' => $usd($row['pnlAfterFeesUsd'] ?? null), 'time' => (int) ($row['updatedTime'] ?? $row['createdTime'] ?? 0), 'key' => (string) ($row['positionPubkey'] ?? '')];
+        // real field names: marketMint, sizeUsdDelta (micro USD), collateralUsd (micro USD), entryPrice, pnlAfterFeesUsd
+        $mint = (string) ($row['marketMint'] ?? '');
+        $symbol = $mint === SOL_MINT ? 'SOL' : ($mint !== '' ? ((token_meta($mint)['symbol'] ?? '') ?: substr($mint, 0, 6)) : (string) ($row['asset'] ?? '?'));
+        $micro = fn($v) => is_numeric($v) ? round((float) $v / 1e6, 2) : null;
+        $positions[] = ['venue' => 'Jupiter Perps', 'market' => $symbol, 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['leverage'] ?? null) ? round((float) $row['leverage'], 1) : null, 'notional_usd' => $micro($row['sizeUsdDelta'] ?? null), 'collateral_usd' => $micro($row['collateralUsd'] ?? null), 'entry_price' => is_numeric($row['entryPrice'] ?? null) ? (float) $row['entryPrice'] : null, 'pnl_usd' => is_numeric($row['pnlAfterFeesUsd'] ?? null) ? round((float) $row['pnlAfterFeesUsd'], 2) : null, 'time' => (int) ($row['updatedTime'] ?? $row['createdTime'] ?? 0), 'key' => (string) ($row['positionPubkey'] ?? '')];
     }
-    $body = ['positions' => $positions, 'errors' => ['1000x' => ($accounts['error'] ?? null) !== null, 'perps' => !is_array($jup)]];
+
+    // GUM: the orderbook engine behind Jupiter Perps Beta markets (JUP, HYPE, ZEC, stocks and more)
+    $gumApi ??= fn(string $url) => api_jup_get($url, 30);
+    $gum = $gumApi('https://api.gum.ag/app/v1/perps/accounts/' . rawurlencode($id));
+    foreach (($gum['subaccounts'] ?? []) as $sub) {
+        foreach (($sub['positions'] ?? []) as $row) {
+            $size = (float) ($row['size'] ?? 0);
+            $mark = (float) ($row['markPrice'] ?? 0);
+            $margin = (float) ($row['margin'] ?? 0);
+            $positions[] = ['venue' => 'GUM (Jupiter Beta)', 'market' => (string) ($row['symbol'] ?? '?'), 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['selectedLeverage'] ?? null) ? (float) $row['selectedLeverage'] : ($margin > 0 ? round($size * $mark / $margin, 1) : null), 'notional_usd' => round($size * $mark, 2), 'collateral_usd' => round($margin, 2), 'entry_price' => is_numeric($row['avgEntryPrice'] ?? null) ? (float) $row['avgEntryPrice'] : null, 'pnl_usd' => is_numeric($row['unrealizedPnl'] ?? null) ? round((float) $row['unrealizedPnl'], 2) : null, 'time' => 0, 'key' => (string) ($sub['pubkey'] ?? '')];
+        }
+    }
+    $body = ['positions' => $positions, 'errors' => ['1000x' => ($accounts['error'] ?? null) !== null, 'perps' => !is_array($jup), 'gum' => !is_array($gum)]];
     if ($now === null) {
         file_put_contents($file, json_encode($body));
     }
@@ -140,4 +157,127 @@ function perps_b58(string $bytes): string
         $out = '1' . $out;
     }
     return $out;
+}
+
+/**
+ * Profit or loss of a 1000x trade that this transaction closed: the JupUSD paid out here minus what the
+ * same position cost to open in its previous transaction (valued at that time's prices). Null if unclear.
+ */
+function perps_1000x_pnl(array $result, callable $rpc, ?callable $prices = null): ?array
+{
+    $meta = $result['meta'] ?? [];
+    if (($meta['err'] ?? null) !== null) {
+        return null;
+    }
+    // the wallet that got JupUSD out of this close
+    $wallet = '';
+    $payout = 0.0;
+    foreach ($meta['postTokenBalances'] ?? [] as $b) {
+        if (($b['mint'] ?? '') === JUPUSD_MINT && ($b['owner'] ?? '') !== '') {
+            $idx = $b['accountIndex'] ?? -1;
+            $pre = 0.0;
+            foreach ($meta['preTokenBalances'] ?? [] as $pb) {
+                if (($pb['accountIndex'] ?? -2) === $idx && ($pb['mint'] ?? '') === JUPUSD_MINT) {
+                    $pre = (float) ($pb['uiTokenAmount']['uiAmountString'] ?? 0);
+                }
+            }
+            $gain = (float) ($b['uiTokenAmount']['uiAmountString'] ?? 0) - $pre;
+            if ($gain > 0) {
+                $wallet = (string) $b['owner'];
+                $payout += $gain;
+            }
+        }
+    }
+    if ($wallet === '' || $payout <= 0) {
+        return null;
+    }
+    $keys = [];
+    foreach ($result['transaction']['message']['accountKeys'] ?? [] as $k) {
+        $keys[] = is_array($k) ? (string) ($k['pubkey'] ?? '') : (string) $k;
+    }
+    $found = $rpc('getMultipleAccounts', [$keys, ['encoding' => 'base64']], 300);
+    $positionKey = null;
+    foreach (($found['result']['value'] ?? []) as $i => $v) {
+        if (is_array($v) && ($v['owner'] ?? '') === PERPS_1000X) {
+            $data = base64_decode((string) ($v['data'][0] ?? ''), true);
+            if (is_string($data) && strlen($data) === 120 && str_starts_with($data, "\xaa\xbc\x8f\xe4")) {
+                $positionKey = $keys[$i] ?? null;
+                break;
+            }
+        }
+    }
+    if ($positionKey === null) {
+        return null;
+    }
+    $current = (string) ($result['transaction']['signatures'][0] ?? '');
+    $sigs = $rpc('getSignaturesForAddress', [$positionKey, ['limit' => 5]], 300);
+    $openSig = null;
+    foreach (($sigs['result'] ?? []) as $s) {
+        $sig = (string) ($s['signature'] ?? '');
+        if ($sig !== '' && $sig !== $current) {
+            $openSig = $sig;
+            break;
+        }
+    }
+    if ($openSig === null) {
+        return null;
+    }
+    $open = $rpc('getTransaction', [$openSig, ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX * 30);
+    $openResult = $open['result'] ?? null;
+    if (!is_array($openResult)) {
+        return null;
+    }
+    $oMeta = $openResult['meta'] ?? [];
+    $oMsg = $openResult['transaction']['message'] ?? [];
+    $oKeys = [];
+    foreach ($oMsg['accountKeys'] ?? [] as $k) {
+        $oKeys[] = is_array($k) ? (string) ($k['pubkey'] ?? '') : (string) $k;
+    }
+    $pre = $post = [];
+    foreach (['preTokenBalances' => 'pre', 'postTokenBalances' => 'post'] as $field => $which) {
+        foreach ($oMeta[$field] ?? [] as $b) {
+            if (($b['owner'] ?? '') === $wallet) {
+                ${$which}[$b['accountIndex']] = ['mint' => (string) $b['mint'], 'amt' => (float) ($b['uiTokenAmount']['uiAmountString'] ?? 0)];
+            }
+        }
+    }
+    $outs = [];
+    foreach (array_unique(array_merge(array_keys($pre), array_keys($post))) as $idx) {
+        $mint = (string) ($post[$idx]['mint'] ?? $pre[$idx]['mint'] ?? '');
+        $delta = ($post[$idx]['amt'] ?? 0.0) - ($pre[$idx]['amt'] ?? 0.0);
+        if ($mint !== '' && $delta < 0) {
+            $outs[$mint] = ($outs[$mint] ?? 0.0) + abs($delta);
+        }
+    }
+    $solPaid = 0.0;
+    if (($oKeys[0] ?? '') === $wallet) {
+        $spent = ((int) ($oMeta['preBalances'][0] ?? 0) - (int) ($oMeta['postBalances'][0] ?? 0) - (int) ($oMeta['fee'] ?? 0)) / 1e9;
+        if ($spent > 0) {
+            $solPaid = $spent;
+        }
+    }
+    $mints = array_values(array_unique(array_merge(array_keys($outs), $solPaid > 0 ? [SOL_MINT] : [])));
+    if ($mints === []) {
+        return null;
+    }
+    $then = api_prices_at(isset($openResult['blockTime']) ? (int) $openResult['blockTime'] : null, $mints, $prices);
+    $paid = 0.0;
+    foreach ($outs as $mint => $amount) {
+        $price = $then[$mint] ?? ((string) $mint === JUPUSD_MINT ? 1.0 : null);
+        if ($price === null) {
+            return null;
+        }
+        $paid += $amount * $price;
+    }
+    if ($solPaid > 0) {
+        $price = $then[SOL_MINT] ?? null;
+        if ($price === null) {
+            return null;
+        }
+        $paid += $solPaid * $price;
+    }
+    if ($paid <= 0) {
+        return null;
+    }
+    return ['usd' => round($payout - $paid, 2), 'pct' => round(($payout - $paid) / $paid * 100, 1)];
 }

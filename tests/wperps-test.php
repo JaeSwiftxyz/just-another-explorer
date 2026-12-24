@@ -32,13 +32,37 @@ test('open positions: 1000x from chain and Jupiter Perps from its API', function
         if ($method === 'getMultipleAccounts') return ['result' => ['value' => [['data' => [base64_encode($marketRaw)]]]], 'error' => null];
         return ['result' => null, 'error' => 'x'];
     };
-    $api = fn(string $url) => ['dataList' => [['asset' => 'SOL', 'side' => 'Long', 'leverage' => '10.0', 'sizeUsd' => '1000000000', 'collateralUsd' => '100000000', 'entryPriceUsd' => '150000000', 'pnlAfterFeesUsd' => '2500000', 'updatedTime' => 1798150000, 'positionPubkey' => 'jup1']]];
-    $out = api_positions(I_OTHER, '10.9.9.30', $rpc, $api, 1798000000);
+    $api = fn(string $url) => ['dataList' => [['marketMint' => SOL_MINT, 'side' => 'short', 'leverage' => '19.4', 'sizeUsdDelta' => '4086332909', 'collateralUsd' => '210587946', 'entryPrice' => '61.07', 'pnlAfterFeesUsd' => '-8.99', 'updatedTime' => 1798153990, 'positionPubkey' => 'jup1']]];
+    $gumApi = fn(string $url) => ['subaccounts' => [['pubkey' => 'gumsub', 'positions' => [['symbol' => 'JUP', 'side' => 'long', 'size' => '21331.3', 'avgEntryPrice' => '0.1943827', 'markPrice' => '0.19793', 'margin' => '325.111813', 'unrealizedPnl' => '75.668179', 'selectedLeverage' => 13]]]]];
+    $out = api_positions(I_OTHER, '10.9.9.30', $rpc, $api, $gumApi, 1798000000);
     assert_same(200, $out['status']);
     $pos = $out['body']['positions'];
-    assert_same(2, count($pos));
+    assert_same(3, count($pos));
+    assert_same(['GUM (Jupiter Beta)', 'JUP', 'long', 4222.1, 325.11, 75.67, 13.0], [$pos[2]['venue'], $pos[2]['market'], $pos[2]['side'], $pos[2]['notional_usd'], $pos[2]['collateral_usd'], $pos[2]['pnl_usd'], $pos[2]['leverage']]);
     assert_same(['1000x', 'USDC', 'long', 500.0, 2500.0, 5.0, 61.36496, 1798151442], [$pos[0]['venue'], $pos[0]['market'], $pos[0]['side'], $pos[0]['leverage'], $pos[0]['notional_usd'], $pos[0]['collateral_usd'], $pos[0]['entry_price'], $pos[0]['time']]);
-    assert_same(['Jupiter Perps', 'SOL', 'long', 10.0, 1000.0, 100.0, 2.5], [$pos[1]['venue'], $pos[1]['market'], $pos[1]['side'], $pos[1]['leverage'], $pos[1]['notional_usd'], $pos[1]['collateral_usd'], $pos[1]['pnl_usd']]);
+    assert_same(['Jupiter Perps', 'SOL', 'short', 19.4, 4086.33, 210.59, 61.07, -8.99], [$pos[1]['venue'], $pos[1]['market'], $pos[1]['side'], $pos[1]['leverage'], $pos[1]['notional_usd'], $pos[1]['collateral_usd'], $pos[1]['entry_price'], $pos[1]['pnl_usd']]);
     assert_same(['type' => 'api_positions', 'id' => I_OTHER], route_for('/explorer/api/address/' . I_OTHER . '/positions'));
     assert_same(400, api_positions('nope', '10.9.9.31')['status']);
 });
+
+test('a closed 1000x trade gets its profit from the close payout and the opening cost', function (): void {
+    $posRaw = str_repeat("\0", 120);
+    $posRaw = substr_replace($posRaw, hex2bin('aabc8fe47a40f7d0'), 0, 8);
+    $close = ['transaction' => ['signatures' => ['close1'], 'message' => ['accountKeys' => [I_ME, 'posAcct']]], 'meta' => ['err' => null, 'fee' => 10000,
+        'preTokenBalances' => [['accountIndex' => 2, 'mint' => JUPUSD_MINT, 'owner' => I_ME, 'uiTokenAmount' => ['uiAmountString' => '0']]],
+        'postTokenBalances' => [['accountIndex' => 2, 'mint' => JUPUSD_MINT, 'owner' => I_ME, 'uiTokenAmount' => ['uiAmountString' => '178.123564']]]]];
+    $opened = ['blockTime' => 1798150263, 'transaction' => ['message' => ['accountKeys' => [I_ME]]], 'meta' => ['err' => null, 'fee' => 5000, 'preBalances' => [2000000000], 'postBalances' => [999995000]]];
+    $rpc = function (string $method, array $params) use ($posRaw, $opened): array {
+        if ($method === 'getMultipleAccounts') return ['result' => ['value' => [null, ['owner' => PERPS_1000X, 'data' => [base64_encode($posRaw)]]]], 'error' => null];
+        if ($method === 'getSignaturesForAddress') return ['result' => [['signature' => 'close1'], ['signature' => 'open1']], 'error' => null];
+        if ($method === 'getTransaction') return ['result' => $opened, 'error' => null];
+        return ['result' => null, 'error' => 'x'];
+    };
+    $pnl = perps_1000x_pnl($close, $rpc, fn(string $url) => ['coins' => ['solana:' . SOL_MINT => ['price' => 60.0]]]);
+    assert_same([118.12, 196.9], [$pnl['usd'], $pnl['pct']]);
+    // the loss case: payout smaller than the cost
+    $close['meta']['postTokenBalances'][0]['uiTokenAmount']['uiAmountString'] = '20';
+    $pnl = perps_1000x_pnl($close, $rpc, fn(string $url) => ['coins' => ['solana:' . SOL_MINT => ['price' => 60.0]]]);
+    assert_same([-40.0, -66.7], [$pnl['usd'], $pnl['pct']]);
+});
+

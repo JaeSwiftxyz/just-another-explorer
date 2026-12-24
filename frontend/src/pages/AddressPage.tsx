@@ -27,6 +27,11 @@ function Facts({ address }: { address: AddressResponse }) {
   // loaded after the page, so a slow node never holds up the balances
   const history = useFetch(() => fetchHistory(address.id), [address.id]);
   const summaries = history.data?.summaries ?? {};
+  const marks = history.data?.marks ?? {};
+  const pnls = history.data?.pnl ?? {};
+  // unverified tokens are mostly airdropped spam; keep them behind a toggle
+  const verified = address.holdings.filter((h) => h.token.known);
+  const unverified = address.holdings.filter((h) => !h.token.known);
   const nicknames = useNicknames();
   const label = nicknames[address.id] ?? (address.name || shortId(address.id));
   return (
@@ -85,7 +90,7 @@ function Facts({ address }: { address: AddressResponse }) {
               {address.sol_usd !== null && <span className="usd"> ≈ {formatUsd(address.sol_usd)}</span>}
             </span>
           </motion.li>
-          {address.holdings.map((holding, i) => (
+          {verified.map((holding, i) => (
             <motion.li key={i} className="row" variants={item}>
               <TokenBadge token={holding.token} />
               <span className="amount">
@@ -95,6 +100,20 @@ function Facts({ address }: { address: AddressResponse }) {
             </motion.li>
           ))}
         </motion.ul>
+      )}
+      {verified.length === 0 && <p className="muted small">No verified tokens in the top 50 holdings.</p>}
+      {unverified.length > 0 && (
+        <details className="neu-inset card spam-box">
+          <summary>{unverified.length} unverified token{unverified.length === 1 ? '' : 's'} hidden (usually airdropped spam)</summary>
+          <ul className="rows">
+            {unverified.map((holding, i) => (
+              <li key={i} className="row">
+                <TokenBadge token={holding.token} />
+                <span className="amount muted">{holding.display}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {address.holding_count > 50 && <p className="muted small">Showing 50 of {address.holding_count} holdings.</p>}
       {!address.executable && <WalletNfts address={address.id} />}
@@ -113,6 +132,13 @@ function Facts({ address }: { address: AddressResponse }) {
                 <span className="mono">{shortId(tx.signature)}</span>
                 <span className="muted small">{timeAgo(tx.time)}</span>
                 {tx.memo && <span className="muted small">{tx.memo}</span>}
+                {marks[tx.signature] && <span className="tx-mark">{marks[tx.signature]}</span>}
+                {pnls[tx.signature] && (
+                  <span className={pnls[tx.signature].usd >= 0 ? 'perp-up pnl' : 'perp-down pnl'}>
+                    {pnls[tx.signature].usd >= 0 ? '+' : '−'}${Math.abs(pnls[tx.signature].usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {pnls[tx.signature].pct !== null && ` (${pnls[tx.signature].usd >= 0 ? '+' : '−'}${Math.abs(pnls[tx.signature].pct!)}%)`}
+                  </span>
+                )}
               </Link>
             </motion.li>
           ))}

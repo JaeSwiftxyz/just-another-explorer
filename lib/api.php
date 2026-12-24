@@ -158,7 +158,7 @@ function api_facts(string $kind, string $id, callable $rpc): array
     if (($facts['ok'] ?? false) === false) {
         return $kind === 'tx' ? ['error' => api_error(404, 'not-found')] : ['skipped' => true];
     }
-    return ['facts' => $facts];
+    return ['facts' => $facts, 'result' => $raw['result']];
 }
 
 function api_sentence(string $kind, string $id, array $facts, string $ip, ?callable $explain, int $timeout, bool $simple = false): array
@@ -237,6 +237,12 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     // cached for a day, so this costs one call in production and none in tests that fake the rpc
     $rent = rpc_call('getMinimumBalanceForRentExemption', [0], 86400);
     $facts['rent_min_lamports'] = ($rent['error'] ?? null) === null ? (int) $rent['result'] : null;
+    if (($facts['perps']['action'] ?? '') === 'closed' || ($facts['perps']['action'] ?? '') === 'liquidated') {
+        $pnl = isset($found['result']) ? perps_1000x_pnl($found['result'], api_rpc($rpc), $history) : null;
+        if ($pnl !== null) {
+            $facts['perps']['pnl'] = $pnl;
+        }
+    }
     $facts['checks'] = tx_checks($facts, $names, $priceMap, $mints);
     unset($facts['prices']);
     // the short line is optional: a failed or missing writer falls back to what the flows say
@@ -387,11 +393,11 @@ function api_token(string $mint, string $ip, ?callable $rpc = null, ?callable $j
 }
 
 /** $price() returns ['usdPrice' => float, 'priceChange24h' => float] or null. */
-function api_network(?callable $rpc = null, ?callable $price = null): array
+function api_network(?callable $rpc = null, ?callable $solToken = null): array
 {
     $rpc = api_rpc($rpc);
     $results = [];
-    foreach (['getEpochInfo' => [], 'getRecentPerformanceSamples' => [60], 'getSupply' => []] as $method => $params) {
+    foreach (['getEpochInfo' => [], 'getRecentPerformanceSamples' => [60]] as $method => $params) {
         $out = $rpc($method, $params, TTL_NETWORK);
         if (($out['error'] ?? null) !== null) {
             return api_rpc_error($out['error']);
@@ -399,7 +405,6 @@ function api_network(?callable $rpc = null, ?callable $price = null): array
         $results[$method] = $out['result'];
     }
     $epoch = $results['getEpochInfo'];
-    $supply = $results['getSupply']['value'] ?? [];
 
     $rates = [];
     $seconds = 0;
@@ -413,11 +418,10 @@ function api_network(?callable $rpc = null, ?callable $price = null): array
     }
     $left = max(0, ($epoch['slotsInEpoch'] ?? 0) - ($epoch['slotIndex'] ?? 0));
 
-    $price ??= function (): ?array {
-        $mint = 'So11111111111111111111111111111111111111112';
-        return api_jup_get('https://lite-api.jup.ag/price/v3?ids=' . $mint, 60)[$mint] ?? null;
-    };
-    $sol = $price();
+    // supply and price in one quick token-data call: the node's getSupply takes far too long on a keyed endpoint
+    $solToken ??= fn() => api_jup_get('https://lite-api.jup.ag/tokens/v2/search?query=' . SOL_MINT, TTL_NETWORK)[0] ?? null;
+    $sol = $solToken();
+    $supply = is_array($sol) && is_numeric($sol['totalSupply'] ?? null) ? (string) $sol['totalSupply'] : null;
 
     return api_ok_body([
         'slot' => (int) ($epoch['absoluteSlot'] ?? 0),
@@ -427,10 +431,9 @@ function api_network(?callable $rpc = null, ?callable $price = null): array
         // oldest first, one point per sample
         'tps_history' => array_map(fn($r) => (int) round($r), array_reverse($rates)),
         'epoch_ends_in' => $slots > 0 ? (int) round($left * $seconds / $slots) : null,
-        // getSupply reports lamports without a decimals field
-        'supply' => $supply['uiAmountString'] ?? sol_shift((string) ($supply['total'] ?? 0), (int) ($supply['decimals'] ?? 9)),
-        'sol_price' => $sol['usdPrice'] ?? null,
-        'sol_change_24h' => $sol['priceChange24h'] ?? null,
+        'supply' => $supply,
+        'sol_price' => is_array($sol) ? ($sol['usdPrice'] ?? null) : null,
+        'sol_change_24h' => is_array($sol) ? ($sol['stats24h']['priceChange'] ?? null) : null,
     ]);
 }
 

@@ -307,7 +307,7 @@ export interface NetworkResponse {
   epoch: number;
   epoch_progress: number;
   tps: number | null;
-  supply: string;
+  supply: string | null;
   tps_history: number[];
   epoch_ends_in: number | null;
   sol_price: number | null;
@@ -393,8 +393,14 @@ const get = <T>(kind: string, id: string) => request<T>(`/api/${kind}/${encodeUR
 
 export const fetchTx = (id: string) => get<TxResponse>('tx', id);
 export const fetchAddress = (id: string) => get<AddressResponse>('address', id);
+export interface HistoryPnl {
+  usd: number;
+  pct: number | null;
+}
 export const fetchHistory = (id: string) =>
-  request<{ ok: true; summaries: Record<string, string>; warnings: Warning[] }>(`/api/address/${encodeURIComponent(id)}/history`);
+  request<{ ok: true; summaries: Record<string, string>; warnings: Warning[]; marks?: Record<string, string>; pnl?: Record<string, HistoryPnl> }>(
+    `/api/address/${encodeURIComponent(id)}/history`,
+  );
 export interface HomeResponse {
   ok: true;
   trending: {

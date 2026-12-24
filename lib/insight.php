@@ -82,6 +82,12 @@ function tx_checks(array $facts, array $names, array $prices, array $mints): arr
         $titles = ['opened' => ['Opened a perps trade', 'opened a leveraged position'], 'closed' => ['Closed a perps trade', 'closed a leveraged position'], 'liquidated' => ['Liquidated a perps position', 'liquidated a leveraged position'], 'trigger' => ['Perps trigger order', 'set a trigger order on a position']];
         [$title, $verb] = $titles[$p['action']] ?? ['Perps trade', 'traded a leveraged position'];
         $out[] = ['level' => 'info', 'title' => $title, 'detail' => "This transaction {$verb} on {$p['venue']}, a leveraged bet rather than a spot swap."];
+        if (isset($p['pnl']['usd'])) {
+            $gain = (float) $p['pnl']['usd'];
+            $sign = $gain >= 0 ? '+' : '−';
+            $pct = $p['pnl']['pct'] ?? null;
+            $out[] = ['level' => $gain >= 0 ? 'ok' : 'warn', 'title' => $gain >= 0 ? 'Profit on this trade' : 'Loss on this trade', 'detail' => $sign . '$' . number_format(abs($gain), 2) . ($pct !== null ? ' (' . $sign . abs((float) $pct) . '%)' : '') . ' from opening to closing the position.'];
+        }
     }
 
     $moved = count($facts['sol_moves']) + count($facts['token_moves']);

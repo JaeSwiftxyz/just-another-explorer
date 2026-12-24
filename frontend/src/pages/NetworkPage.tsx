@@ -21,7 +21,7 @@ function Stats({ network }: { network: NetworkResponse }) {
     { label: 'Slot', value: network.slot.toLocaleString('en-US') },
     { label: 'Epoch', value: String(network.epoch), sub: network.epoch_ends_in === null ? `${network.epoch_progress}%` : `${network.epoch_progress}% · ends in ${duration(network.epoch_ends_in)}`, progress: network.epoch_progress },
     { label: 'TPS', value: network.tps?.toLocaleString('en-US') ?? '—' },
-    { label: 'Supply', value: `${formatCompact(Number(network.supply))} SOL` },
+    { label: 'Supply', value: network.supply === null ? '—' : `${formatCompact(Number(network.supply))} SOL` },
     {
       label: 'SOL price',
       value: formatUsd(network.sol_price),

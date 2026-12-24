@@ -1047,3 +1047,11 @@ body { overflow-x: clip; }
   .links { display: none; order: 1; width: 100%; flex-direction: column; gap: 12px; }
   .links.open { display: flex; }
 }
+
+/* wallet history: perps badges and profit/loss; spam tokens tucked away */
+.tx-mark { padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font: 800 0.7rem var(--font-ui); letter-spacing: .04em; white-space: nowrap; }
+.tx-mark::before { content: '⚡ '; }
+.pnl { font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
+.spam-box { margin-top: 14px; }
+.spam-box summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.spam-box .rows { margin-top: 8px; opacity: .7; }

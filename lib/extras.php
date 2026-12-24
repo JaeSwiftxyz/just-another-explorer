@@ -109,7 +109,7 @@ function history_summary(array $raw, string $address, array $names, callable $sy
     return 'No balance change';
 }
 
-function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $sw = null, ?callable $enhanced = null): array
+function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $sw = null, ?callable $enhanced = null, ?callable $prices = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -127,6 +127,7 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
     // describe falls back to the raw transaction, so the list never gets worse
     $enhanced ??= helius_key() !== '' ? fn(string $addr) => helius_get('https://api.helius.xyz/v0/addresses/' . rawurlencode($addr) . '/transactions?api-key=' . rawurlencode(helius_key()) . '&limit=25') : null;
     $summaries = [];
+    $enhBySig = [];
     if ($enhanced !== null) {
         $parsed = $enhanced($id);
         if (is_array($parsed)) {
@@ -139,6 +140,7 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
                 $desc = trim((string) ($t['description'] ?? ''));
                 $desc = (string) preg_replace_callback('/[1-9A-HJ-NP-Za-km-z]{32,44}/', fn($m) => sol_short($m[0]), $desc);
                 $kind = $kinds[strtoupper((string) ($t['type'] ?? ''))] ?? '';
+                $enhBySig[$sig] = $t;
                 if ($desc !== '' || $kind !== '') {
                     $summaries[$sig] = $desc !== '' ? $desc : $kind;
                 }
@@ -179,7 +181,35 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
         }
         $warnings = scam_flags(array_values($raws), $id);
     }
-    return api_ok_body(['summaries' => (object) $summaries, 'warnings' => $warnings]);
+    // perps trades get a badge, and closed 1000x trades their profit or loss from open to close
+    $marks = [];
+    $pnls = [];
+    foreach (($recent['result'] ?? []) as $entry) {
+        $sig = (string) ($entry['signature'] ?? '');
+        if (!isset($summaries[$sig])) {
+            continue;
+        }
+        $progs = array_map(fn($ix) => (string) ($ix['programId'] ?? ''), $enhBySig[$sig]['instructions'] ?? []);
+        $isYolo = in_array(PERPS_1000X, $progs, true);
+        if (!$isYolo && !in_array(PERPS_JUP, $progs, true)) {
+            continue;
+        }
+        $raw = $raws[$sig] ?? $rpc('getTransaction', [$sig, ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
+        $result = $raw['result'] ?? null;
+        if (($raw['error'] ?? null) !== null || !is_array($result)) {
+            continue;
+        }
+        $p = tx_perps($result['meta']['logMessages'] ?? []);
+        $yolo = $isYolo || (($p['key'] ?? '') === '1000x');
+        $marks[$sig] = $yolo ? '1000x' : 'Perps';
+        if ($yolo && in_array($p['action'] ?? '', ['closed', 'liquidated'], true)) {
+            $pnl = perps_1000x_pnl($result, $rpc, $prices);
+            if ($pnl !== null) {
+                $pnls[$sig] = $pnl;
+            }
+        }
+    }
+    return api_ok_body(['summaries' => (object) $summaries, 'warnings' => $warnings, 'marks' => (object) $marks, 'pnl' => (object) $pnls]);
 }
 
 /** $info is the parsed mint account. Null in, null out: no data must never read as safe. */

@@ -37,7 +37,7 @@ export default function WalletPositions({ address }: { address: string }) {
         ))}
       </ul>
       <p className="muted small">
-        Open leveraged positions found for this wallet. 1000x positions are read from the chain; Jupiter Perps positions from its public API.{' '}
+        Open leveraged positions found for this wallet, from 1000x, Jupiter Perps and GUM (the orderbook behind Jupiter Perps Beta markets).{' '}
         <Link to="/learn/what-is-a-token">Leverage magnifies both gains and losses.</Link>
       </p>
     </section>

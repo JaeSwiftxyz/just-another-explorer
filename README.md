@@ -24,7 +24,8 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 ## TL:DR?
 
 **Transactions**
-- A tick-list note when a transaction opened, closed or liquidated a 1000x or Jupiter Perps trade
+- A tick-list note when a transaction opened, closed or liquidated a 1000x or Jupiter Perps trade, with the closed trade's profit or loss
+- A 1000x badge and profit/loss on 1000x trades in wallet history
 - Step through a transaction one real transfer at a time, with the wallet's balance changing as it goes
 - A one-line summary, then a tick list of what the data confirms and flags, each with its own "Explain this" note
 - The full plain-English explanation, plus an "Explain like I'm new" version
@@ -35,7 +36,7 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 
 **Wallets**
 - NFTs held by the wallet
-- Open perps trades: 1000x positions read from the chain and Jupiter Perps positions from its public API
+- Open perps trades: 1000x positions read from the chain, Jupiter Perps positions from its public API, and GUM (Jupiter Perps Beta markets) via api.gum.ag
 - Portfolio total and token holdings
 - Checks for token delegates and SOL locked in empty accounts
 - A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
