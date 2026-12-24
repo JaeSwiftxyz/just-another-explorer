@@ -4,6 +4,7 @@ import { searchTokens, type SearchResponse } from '../lib/api';
 import { detectId } from '../lib/detect';
 import { shortId } from '../lib/format';
 import { addRecent, localStore } from '../lib/recent';
+import TypedPlaceholder from './TypedPlaceholder';
 
 type Suggestion = SearchResponse['tokens'][number];
 
@@ -14,6 +15,7 @@ export default function SearchBox({ compact = false, autoFocus = false }: { comp
   const [value, setValue] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
 
   // "/" focuses the search box unless the user is already typing somewhere
@@ -95,21 +97,27 @@ export default function SearchBox({ compact = false, autoFocus = false }: { comp
       <label htmlFor={inputId} className="sr-only">
         Signature, address, token mint or slot
       </label>
-      <input
-        ref={inputRef}
-        autoFocus={autoFocus}
-        id={inputId}
-        name="q"
-        type="text"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={onKeyDown}
-        onFocus={() => suggestions.length > 0 && setOpen(true)}
-        placeholder="Signature, address, mint or slot"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-      />
+      <span className="search-field">
+        <input
+          ref={inputRef}
+          autoFocus={autoFocus}
+          id={inputId}
+          name="q"
+          type="text"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={onKeyDown}
+          onFocus={() => {
+            setFocused(true);
+            if (suggestions.length > 0) setOpen(true);
+          }}
+          onBlur={() => setFocused(false)}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        {value === '' && !focused && <TypedPlaceholder />}
+      </span>
       <button type="submit" className="neu-press button primary">
         Explain
       </button>
