@@ -7,7 +7,7 @@ import { addRecent, localStore } from '../lib/recent';
 
 type Suggestion = SearchResponse['tokens'][number];
 
-export default function SearchBox({ compact = false }: { compact?: boolean }) {
+export default function SearchBox({ compact = false, autoFocus = false }: { compact?: boolean; autoFocus?: boolean }) {
   const navigate = useNavigate();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -97,6 +97,7 @@ export default function SearchBox({ compact = false }: { compact?: boolean }) {
       </label>
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         id={inputId}
         name="q"
         type="text"

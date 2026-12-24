@@ -74,6 +74,17 @@ function Facts({ address }: { address: AddressResponse }) {
         <p className="muted">No token holdings on this address.</p>
       ) : (
         <motion.ul className="neu-raised card rows" {...stagger}>
+          <motion.li className="row" variants={item}>
+            <Link to="/token/So11111111111111111111111111111111111111112" className="token-badge">
+              <img src="/explorer/assets/logos/sol.svg" alt="" width={20} height={20} className="token-logo" />
+              <strong>SOL</strong>
+              <span className="muted">Solana</span>
+            </Link>
+            <span className="amount">
+              {address.sol}
+              {address.sol_usd !== null && <span className="usd"> ≈ {formatUsd(address.sol_usd)}</span>}
+            </span>
+          </motion.li>
           {address.holdings.map((holding, i) => (
             <motion.li key={i} className="row" variants={item}>
               <TokenBadge token={holding.token} />

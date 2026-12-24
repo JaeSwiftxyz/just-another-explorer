@@ -74,7 +74,7 @@ function explain_prompt(string $kind, array $facts, bool $simple = false): strin
     $what = $kind === 'tx' ? 'one Solana transaction' : 'one Solana block';
     return "Here is {$what}'s decoded data: instructions, balance movements, signers, fee and outcome.\n"
         . "In 2-4 plain sentences, for someone who does not read JSON, say what happened and who it helped or cost. "
-        . "If it failed, say why. Use only these facts; do not invent tokens, prices or names. "
+        . "If it failed, say why. Use only these facts; do not invent tokens, prices or names. Amounts in the data are already whole tokens or SOL as people write them (an amount of 9931920 for USDC means 9,931,920 USDC): never divide or rescale them by decimals. "
         . ($simple ? "The reader is new to crypto: use everyday words, up to 6 short sentences, and explain any term such as wallet, fee, swap or token the first time you use it. " : '')
         . "If the data is too thin to say anything, say that plainly instead.\n\nDATA:\n" . $json;
 }
@@ -98,6 +98,7 @@ function llm_gist(string $kind, string $id, array $facts, ?callable $sender = nu
     $prompt = "Here is one Solana {$kind}'s decoded data.\n"
         . "Write ONE sentence, under 14 words, saying what it is or did, for someone who does not read JSON. "
         . "For a swap say what was traded (for example 'A wallet swapped 2 SOL for 340 USDC.'). "
+        . "Amounts are already whole tokens, never divide them. "
         . "No addresses, no fee amounts, no prices, no advice. If it failed, say it failed. Use only these facts.\n\nDATA:\n"
         . substr((string) json_encode($slim, JSON_UNESCAPED_SLASHES), 0, 4000);
     $out = ($sender ?? fn(string $p, array $c) => llm_send($p, $c))($prompt, $config);

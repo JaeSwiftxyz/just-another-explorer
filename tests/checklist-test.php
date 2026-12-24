@@ -59,6 +59,8 @@ test('the short line is written by the writer and cached, with a plain fallback'
     assert_same('A wallet swapped SOL for USDC.', llm_gist('tx', 'gist-a', ['log_tail' => []], $send));
     assert_same(1, count($prompts));
     assert_contains('under 14 words', $prompts[0]);
+    assert_contains('never divide them', $prompts[0]);
+    assert_contains('never divide or rescale them by decimals', explain_prompt('tx', []));
     assert_same('A wallet swapped SOL for USDC.', gist_fallback(['flows' => [['from' => 'a', 'to' => 'b', 'mint' => SOL_MINT, 'token' => ['symbol' => '']], ['from' => 'b', 'to' => 'a', 'mint' => API_USDC, 'token' => ['symbol' => 'USDC']]], 'success' => true], []));
     assert_same('This transaction failed. Here is why.', gist_fallback(['flows' => [], 'success' => false], []));
 });

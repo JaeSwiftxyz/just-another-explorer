@@ -61,7 +61,7 @@ export default function App() {
             <AppRoutes />
           </main>
           <footer className="foot">
-            Free, no account. Public Solana RPC only. <a href="/">jaeswift.xyz</a>
+            Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="/">jaeswift.xyz</a>
           </footer>
         </BrowserRouter>
       </MotionConfig>

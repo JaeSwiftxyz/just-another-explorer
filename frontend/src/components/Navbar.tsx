@@ -7,7 +7,19 @@ import WalletButton from './WalletButton';
 export default function Navbar() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    setOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [searchOpen]);
 
   return (
     <header className="neu-raised nav">
@@ -35,9 +47,26 @@ export default function Navbar() {
         <NavLink to="/watchlist">Watchlist</NavLink>
         <NavLink to="/learn">Learn</NavLink>
       </nav>
-      {pathname !== '/' && <SearchBox compact />}
+      {pathname !== '/' && (
+        <button type="button" className="neu-raised neu-press nav-search" aria-label="Search Solana" onClick={() => setSearchOpen(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+        </button>
+      )}
       <WalletButton />
       <ThemeControls />
+      {searchOpen && (
+        <div className="search-overlay" role="presentation" onClick={() => setSearchOpen(false)}>
+          <div className="search-panel neu-raised" role="dialog" aria-modal="true" aria-label="Search Solana" onClick={(event) => event.stopPropagation()}>
+            <SearchBox compact autoFocus />
+            <button type="button" className="clear muted small search-close" onClick={() => setSearchOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

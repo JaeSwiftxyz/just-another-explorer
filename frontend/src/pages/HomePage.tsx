@@ -20,7 +20,7 @@ import { usePageMeta } from '../lib/usePageMeta';
 const POLL_MS = 15_000;
 
 export default function HomePage() {
-  usePageMeta('Swift Explorer — Read Solana in plain English.', 'Paste a Solana transaction, wallet, token or slot and read what happened in plain English.');
+  usePageMeta('Swift Explorer — Solana explorer', 'Explore Solana: transactions, wallets, tokens, blocks, validators, swaps and network stats, with plain-English explanations.');
   const { data, error, loading, reload } = useFetch(fetchNetwork, []);
 
   // the next poll is timed from the last answer, so a slow node never stacks requests
@@ -47,9 +47,9 @@ export default function HomePage() {
     <PageTransition>
       <section className="hero">
         <h1>
-          Read Solana in <em>plain English.</em>
+          Explore <em>Solana.</em>
         </h1>
-        <p className="muted">Transactions, wallets, tokens and blocks — explained.</p>
+        <p className="muted">Transactions, wallets, tokens and blocks — with plain-English explanations when you want them.</p>
         <SearchBox />
         <Examples />
         <RecentSearches />

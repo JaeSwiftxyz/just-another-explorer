@@ -30,9 +30,9 @@ function og_default_card(string $label = 'Solana explorer'): array
 {
     return [
         'label' => $label,
-        'title' => 'Read Solana in plain English.',
-        'subtitle' => 'Transactions, wallets, tokens and blocks — explained.',
-        'share' => 'Swift Explorer — Read Solana in plain English.',
+        'title' => 'Explore Solana.',
+        'subtitle' => 'Transactions, wallets, tokens, blocks and the network, with plain-English explanations.',
+        'share' => 'Swift Explorer — Solana explorer.',
     ];
 }
 

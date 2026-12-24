@@ -1031,3 +1031,19 @@ body { overflow-x: clip; }
 .perp-up { color: var(--up); font-family: var(--font-mono); }
 .perp-down { color: var(--down); font-family: var(--font-mono); }
 @media (max-width: 560px) { .perp-row { grid-template-columns: auto 1fr; } .perp-right { grid-column: 1 / -1; align-items: flex-start; text-align: left; } }
+
+/* navbar: single row on desktop; the search opens as a small overlay instead of crowding the bar */
+.nav { gap: 10px 14px; }
+.links { gap: 16px; }
+.nav-search { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 0; color: var(--ink); background: var(--stat-bg); box-shadow: var(--btn-shadow, none); cursor: pointer; }
+.nav-search svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.nav-search:hover { color: var(--accent); }
+.search-overlay { position: fixed; inset: 0; z-index: 70; display: flex; justify-content: center; align-items: flex-start; padding: 96px 20px 20px; background: rgba(0, 0, 0, .45); }
+.search-panel { width: min(640px, 100%); padding: 14px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 8px; }
+.search-panel .search, .search-panel .search.compact { width: 100%; }
+.search-close { align-self: flex-end; }
+@media (max-width: 999px) {
+  .menu { display: block; }
+  .links { display: none; order: 1; width: 100%; flex-direction: column; gap: 12px; }
+  .links.open { display: flex; }
+}

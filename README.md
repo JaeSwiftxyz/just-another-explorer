@@ -1,5 +1,5 @@
 # Swift Explorer
-**Read Solana in plain English.** Paste a transaction, wallet, token or slot and see what happened, with the evidence underneath.
+**A Solana explorer, with plain-English explanations.** Paste a transaction, wallet, token or slot and see what happened, with the evidence underneath.
 
 Every transaction on Solana is public, but that doesn't mean you can read it. Open one in a typical blockchain explorer and you get long strings of letters and numbers, program names and raw instructions. Swift Explorer was built to fix that. Paste in a transaction, wallet address, token or block number, and it tells you what happened in normal sentences. The full on-chain details are still underneath, so you can check everything for yourself.
 
@@ -57,7 +57,7 @@ Connecting a wallet is read-only. It never asks for a signature or a transaction
 
 ## How it is built
 
-A React and TypeScript single-page app over a small PHP 8 JSON API. There is no database and there are no Composer packages. Chain data comes from public Solana RPC nodes and free public price and token APIs, cached on disk.
+A React and TypeScript single-page app over a small PHP 8 JSON API. There is no database and there are no Composer packages. Chain data comes from an RPC aggregator that picks the fastest working node at the time (public nodes are the fallback), plus free public price and token APIs, cached on disk.
 
 ```
 index.php     front controller: JSON API, logos, share cards, app shell
