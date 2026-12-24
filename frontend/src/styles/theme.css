@@ -974,7 +974,7 @@ body { overflow-x: clip; }
 
 /* swap page */
 .swap-intro { max-width: 620px; margin: 8px 0 22px; line-height: 1.6; }
-.swap-card { max-width: 620px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+.swap-card { width: 100%; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
 .swap-side-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
 .swap-row { display: flex; align-items: center; gap: 12px; }
 .swap-amount { flex: 1; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--stat-bg); color: var(--ink); font-family: var(--font-mono); font-size: 1.45rem; }
@@ -1011,3 +1011,5 @@ body { overflow-x: clip; }
 .swap-balance { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
 .swap-max { border: 0; border-radius: 999px; padding: 2px 10px; font-family: var(--font-ui); font-size: 0.76rem; font-weight: 700; letter-spacing: 0; color: var(--accent-ink); background: var(--accent); cursor: pointer; }
 .swap-max:disabled { opacity: .45; cursor: default; }
+
+.swap-fee-note { margin: 14px 0 0; font-weight: 600; color: var(--accent); }

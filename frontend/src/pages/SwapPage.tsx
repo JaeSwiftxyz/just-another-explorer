@@ -387,6 +387,7 @@ export default function SwapPage() {
         <p className="muted small swap-foot">Quotes come from several exchanges at once and can change until your wallet signs. Check the minimum received and the price impact before you confirm.</p>
       </div>
       {!shown && raw && quoting && <Skeleton lines={2} />}
+      <p className="swap-fee-note">Swift Explorer charges 0% fees on swaps.</p>
     </PageTransition>
   );
 }
