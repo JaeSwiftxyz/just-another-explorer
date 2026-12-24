@@ -695,12 +695,16 @@
       "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and Swift Explorer only reads."
      ],
      [
-      "Recap and connections",
-      "The 30-day recap counts transactions and active days, finds the biggest move, and draws a map of wallets this one deals with most. The counts over the full month are exact; the other figures come from the newest sampled transactions, and the card says when it is partial."
+      "Recap and following the money",
+      "The 30-day recap counts transactions and active days, finds the biggest move and makes an image you can share. The counts over the full month are exact; the other figures come from the newest sampled transactions, and the card says when it is partial."
      ],
      [
       "Your own labels",
       "You can give any address a private nickname and add wallets to your watchlist. Both are stored only in your browser. Use the watchlist to see what is new since your last visit."
+     ],
+     [
+      "Follow the money",
+      "A separate card, “Follow the money”, loads on every wallet page and draws the wallets this one sends to and receives from most. Tap any wallet in the map to open it and keep following; a trail at the top shows the wallets you have visited this tab so you can step back."
      ]
     ]
    },

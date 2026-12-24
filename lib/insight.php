@@ -9,6 +9,8 @@ const SYSTEM_PROGRAM = '11111111111111111111111111111111';
 const DUST_LAMPORTS = 100000;
 const RECAP_SAMPLE = 40;
 const RECAP_SECONDS = 20;
+const TRAIL_SAMPLE = 10;
+const TRAIL_SECONDS = 12;
 
 /** @return array{title:string,detail:string,tip:string}|null */
 function why_failed(mixed $err, array $logs): ?array
@@ -322,6 +324,88 @@ function api_holders(string $mint, string $ip, ?callable $http = null): array
     ]);
 }
 
+/** The newest transactions for a wallet; waits out short rate limits until the deadline. */
+function wallet_raws(array $entries, int $limit, int $seconds, callable $rpc): array
+{
+    $deadline = microtime(true) + $seconds;
+    $raws = [];
+    foreach (array_slice($entries, 0, $limit) as $entry) {
+        do {
+            $raw = $rpc('getTransaction', [(string) $entry['signature'], ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
+            // the free nodes count requests per 10s, so waiting usually gets the rest
+            $wait = ($raw['error'] ?? null) === 'rate-limited' && microtime(true) + 2 < $deadline;
+            if ($wait) {
+                sleep(2);
+            }
+        } while ($wait);
+        if (($raw['error'] ?? null) !== null || microtime(true) > $deadline) {
+            break;
+        }
+        $raws[(string) $entry['signature']] = $raw;
+    }
+    return $raws;
+}
+
+/** Wallets this one sent to or received from, most active first. Unverified tokens and dust do not count. */
+function wallet_connections(array $raws, string $id, ?callable $sw = null): array
+{
+    $peers = [];
+    foreach ($raws as $raw) {
+        if (($raw['result']['meta']['err'] ?? null) !== null) {
+            continue;
+        }
+        // unverified tokens and dust are how strangers push themselves into a history
+        foreach (tx_flows($raw) as $flow) {
+            $way = $flow['from'] === $id ? 'sent' : ($flow['to'] === $id ? 'received' : null);
+            $trusted = $flow['mint'] === WSOL ? (float) $flow['amount'] >= SOL_DUST_LAMPORTS / 1e9 : token_meta($flow['mint']) !== null;
+            if ($way !== null && $trusted) {
+                $peer = $way === 'sent' ? $flow['to'] : $flow['from'];
+                $peers[$peer] ??= ['sent' => 0, 'received' => 0];
+                $peers[$peer][$way]++;
+            }
+        }
+    }
+    uasort($peers, fn($a, $b) => $b['sent'] + $b['received'] <=> $a['sent'] + $a['received']);
+    $peers = array_slice($peers, 0, 8, true);
+    $names = api_labels(array_keys($peers), $sw);
+    $connections = [];
+    foreach ($peers as $peer => $count) {
+        $connections[] = ['address' => (string) $peer, 'name' => $names[$peer] ?? ''] + $count;
+    }
+    return $connections;
+}
+
+/** The wallet's recent counterparties, for following money from one wallet to the next. Cached for an hour. */
+function api_trail(string $id, string $ip, ?callable $rpc = null, ?callable $sw = null, ?int $now = null): array
+{
+    if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
+        return api_error(400, 'unknown');
+    }
+    $file = rpc_cache_dir() . '/trail-' . sha1($id) . '.json';
+    if ($now === null && is_file($file) && time() - (int) filemtime($file) < 3600) {
+        $saved = json_decode((string) file_get_contents($file), true);
+        if (is_array($saved)) {
+            return api_ok_body($saved);
+        }
+    }
+    if (!limits_take('trail', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $rpc = api_rpc($rpc);
+    $recent = $rpc('getSignaturesForAddress', [$id, ['limit' => 25]], TTL_RECENT);
+    if (($recent['error'] ?? null) !== null) {
+        return api_rpc_error($recent['error']);
+    }
+    $entries = $recent['result'] ?? [];
+    $raws = wallet_raws($entries, TRAIL_SAMPLE, TRAIL_SECONDS, $rpc);
+    $body = ['peers' => wallet_connections($raws, $id, $sw), 'sampled' => count($raws), 'more' => count($entries) > count($raws)];
+    // a trail cut short by a busy node is shown but not kept, so the next visit tries again
+    if ($now === null && count($raws) === min(count($entries), TRAIL_SAMPLE)) {
+        file_put_contents($file, json_encode($body));
+    }
+    return api_ok_body($body);
+}
+
 function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $sw = null, ?int $now = null): array
 {
     if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
@@ -349,28 +433,12 @@ function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $pri
     // 30 rolling days, so the count can never read 31
     $days = array_unique(array_map(fn($e) => min(29, intdiv(max(0, ($now ?? time()) - (int) $e['blockTime']), 86400)), $month));
 
-    $raws = [];
-    $deadline = microtime(true) + RECAP_SECONDS;
-    foreach (array_slice($month, 0, RECAP_SAMPLE) as $entry) {
-        do {
-            $raw = $rpc('getTransaction', [(string) $entry['signature'], ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
-            // the free nodes count requests per 10s, so waiting usually gets the rest
-            $wait = ($raw['error'] ?? null) === 'rate-limited' && microtime(true) + 2 < $deadline;
-            if ($wait) {
-                sleep(2);
-            }
-        } while ($wait);
-        if (($raw['error'] ?? null) !== null || microtime(true) > $deadline) {
-            break;
-        }
-        $raws[(string) $entry['signature']] = $raw;
-    }
+    $raws = wallet_raws(array_slice($month, 0, RECAP_SAMPLE), RECAP_SAMPLE, RECAP_SECONDS, $rpc);
 
     $fees = 0;
     $swaps = 0;
     $programs = [];
     $moves = [];
-    $peers = [];
     foreach ($raws as $signature => $raw) {
         $message = $raw['result']['transaction']['message'] ?? [];
         $first = $message['accountKeys'][0] ?? null;
@@ -386,16 +454,6 @@ function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $pri
         }
         if (($raw['result']['meta']['err'] ?? null) !== null) {
             continue;
-        }
-        // unverified tokens and dust are how strangers push themselves into a history
-        foreach (tx_flows($raw) as $flow) {
-            $way = $flow['from'] === $id ? 'sent' : ($flow['to'] === $id ? 'received' : null);
-            $trusted = $flow['mint'] === WSOL ? (float) $flow['amount'] >= SOL_DUST_LAMPORTS / 1e9 : token_meta($flow['mint']) !== null;
-            if ($way !== null && $trusted) {
-                $peer = $way === 'sent' ? $flow['to'] : $flow['from'];
-                $peers[$peer] ??= ['sent' => 0, 'received' => 0];
-                $peers[$peer][$way]++;
-            }
         }
         [$mine] = wallet_deltas($raw, $id);
         if (array_filter($mine, fn($d) => $d > 0) !== [] && array_filter($mine, fn($d) => $d < 0) !== []) {
@@ -421,13 +479,6 @@ function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $pri
         $biggest['summary'] = history_summary($raws[$biggest['signature']], $id, api_labels([], $sw), $symbol);
     }
     arsort($programs);
-    uasort($peers, fn($a, $b) => $b['sent'] + $b['received'] <=> $a['sent'] + $a['received']);
-    $peers = array_slice($peers, 0, 8, true);
-    $names = api_labels(array_keys($peers), $sw);
-    $connections = [];
-    foreach ($peers as $peer => $count) {
-        $connections[] = ['address' => (string) $peer, 'name' => $names[$peer] ?? ''] + $count;
-    }
 
     $body = [
         'tx_count' => count($month),
@@ -439,7 +490,6 @@ function api_recap(string $id, string $ip, ?callable $rpc = null, ?callable $pri
         'fees_sol' => sol_sol($fees),
         'top_program' => $programs === [] ? null : (string) array_key_first($programs),
         'biggest' => $biggest,
-        'connections' => $connections,
     ];
     // a recap cut short by a busy node should be retried, not kept
     if ($now === null && count($raws) === min(count($month), RECAP_SAMPLE)) {

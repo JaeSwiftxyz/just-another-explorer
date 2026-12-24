@@ -11,7 +11,6 @@ export default function Connections({ peers }: { peers: Connection[] }) {
   if (peers.length === 0) return <p className="muted small">No transfers with other wallets in these transactions.</p>;
   return (
     <>
-      <h3 className="label">Wallet connections</h3>
       <svg className="connections" viewBox="0 0 600 340" role="group" aria-label="Wallets this one sends to and receives from">
         {peers.map((peer, i) => {
           const angle = (i / peers.length) * Math.PI * 2 - Math.PI / 2;

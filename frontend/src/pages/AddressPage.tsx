@@ -2,7 +2,9 @@ import { motion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
+import MoneyTrail from '../components/MoneyTrail';
 import NicknameButton from '../components/NicknameButton';
+import TrailBar from '../components/TrailBar';
 import WalletHealth from '../components/WalletHealth';
 import { applyNicknames, useNicknames } from '../lib/nicknames';
 import PageTransition from '../components/PageTransition';
@@ -23,6 +25,7 @@ function Facts({ address }: { address: AddressResponse }) {
   const history = useFetch(() => fetchHistory(address.id), [address.id]);
   const summaries = history.data?.summaries ?? {};
   const nicknames = useNicknames();
+  const label = nicknames[address.id] ?? (address.name || shortId(address.id));
   return (
     <>
       <h1 className="row">
@@ -31,6 +34,7 @@ function Facts({ address }: { address: AddressResponse }) {
         <NicknameButton address={address.id} />
         <WatchButton kind="address" id={address.id} label={`${address.executable ? 'Program' : 'Wallet'} ${shortId(address.id)}`} />
       </h1>
+      {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats">
         {address.total_usd !== null && (
           <StatCard
@@ -48,6 +52,7 @@ function Facts({ address }: { address: AddressResponse }) {
 
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
+      {!address.executable && <MoneyTrail address={address.id} />}
       {!address.executable && <RecapCard address={address.id} />}
 
       <h2 className="label">Account</h2>

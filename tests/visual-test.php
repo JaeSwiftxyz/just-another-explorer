@@ -15,12 +15,21 @@ test('flows pair who sent with who received, merging wrapped sol', function (): 
     ], tx_flows($raw));
 });
 
-test('recap lists who a wallet deals with', function (): void {
+test('trail lists who a wallet deals with and is cached', function (): void {
     api_seed_tokens();
-    $sent = i_tx([ADDR, I_OTHER], [], ['preBalances' => [3000005000, 0], 'postBalances' => [1000000000, 2000000000]]);
-    $rpc = api_rpc_fake(['getSignaturesForAddress' => api_ok([['signature' => 'a', 'blockTime' => 1797999999, 'err' => null]]), 'getTransaction' => api_ok($sent['result'])]);
-    $body = api_recap(ADDR, '10.9.9.5', $rpc, fn() => [], fn() => [], 1798000000)['body'];
-    assert_same([['address' => I_OTHER, 'name' => '', 'sent' => 1, 'received' => 0]], $body['connections']);
+    $sent = i_tx([I_ME, I_OTHER], [], ['preBalances' => [3000005000, 0], 'postBalances' => [1000000000, 2000000000]]);
+    $calls = [];
+    $rpc = api_rpc_fake(['getSignaturesForAddress' => api_ok([['signature' => 'a', 'blockTime' => 1797999999, 'err' => null]]), 'getTransaction' => api_ok($sent['result'])], $calls);
+    assert_same(['type' => 'api_trail', 'id' => I_ME], route_for('/explorer/api/address/' . I_ME . '/trail'));
+    $out = api_trail(I_ME, '10.9.9.5', $rpc, fn() => []);
+    assert_same(200, $out['status']);
+    assert_same([['address' => I_OTHER, 'name' => '', 'sent' => 1, 'received' => 0]], $out['body']['peers']);
+    assert_same([1, false], [$out['body']['sampled'], $out['body']['more']]);
+    $n = count($calls);
+    api_trail(I_ME, '10.9.9.5', $rpc, fn() => []);
+    assert_same($n, count($calls), 'second visit is served from cache');
+    assert_same(400, api_trail('nope', '10.9.9.5')['status']);
+    assert_same(502, api_trail(I_OTHER, '10.9.9.5', api_rpc_fake(['getSignaturesForAddress' => api_fail('offline')]))['status']);
 });
 
 test('block ticker skips missing slots', function (): void {

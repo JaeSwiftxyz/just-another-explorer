@@ -893,3 +893,17 @@ body { overflow-x: clip; }
 .chart-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .chart-live { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-family: var(--font-ui); font-size: 0.78rem; }
 .chart-live .pulse { width: 7px; height: 7px; }
+
+/* wallet trail: the path followed this tab, and the connections card that leads to the next wallet */
+.trail-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 18px; padding: 12px 16px; border-radius: 14px; }
+.trail-label { font-family: var(--font-mono); letter-spacing: .04em; }
+.trail-bar ol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.trail-bar li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.trail-bar li + li::before { content: '→'; color: var(--muted); }
+.trail-bar li[aria-current] { font-weight: 700; }
+.trail-bar .clear { margin-left: auto; }
+.trail-card .label { margin-top: 0; }
+.trail-hint { margin: 4px 0 10px; }
+.connections a { cursor: pointer; }
+.connections a:hover circle { stroke: var(--ink); stroke-width: 2; }
+.connections a:hover text { fill: var(--accent); }

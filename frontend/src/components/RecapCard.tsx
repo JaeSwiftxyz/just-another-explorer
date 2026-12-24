@@ -8,7 +8,6 @@ import { downloadRecap } from '../lib/recapImage';
 import { shareUrl } from '../lib/share';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
-import Connections from './Connections';
 import CountUp from './CountUp';
 import ErrorPanel from './ErrorPanel';
 import Skeleton from './Skeleton';
@@ -42,7 +41,7 @@ function Recap({ data, address }: { data: RecapResponse; address: string }) {
       )}
       {data.sampled < data.tx_count && (
         <p className="muted small">
-          Swaps, fees, most used, biggest move and connections come from the newest {data.sampled} transactions only.
+          Swaps, fees, most used and biggest move come from the newest {data.sampled} transactions only.
         </p>
       )}
       <button type="button" className="neu-raised neu-press button" onClick={() => downloadRecap('My last 30 days on Solana', shortId(address), tiles)}>
@@ -51,7 +50,6 @@ function Recap({ data, address }: { data: RecapResponse; address: string }) {
       <a className="button share-button" href={shareUrl(share, window.location.origin + window.location.pathname)} target="_blank" rel="noopener noreferrer">
         Share on X
       </a>
-      <Connections peers={data.connections ?? []} />
     </>
   );
 }
@@ -82,7 +80,7 @@ export default function RecapCard({ address }: { address: string }) {
         <Loaded address={address} />
       ) : (
         <button type="button" className="neu-raised neu-press button" onClick={() => setOpen(address)}>
-          Make the recap and connections
+          Make the recap
         </button>
       )}
     </section>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 const LIMITS = [
     'lookup' => ['rate' => 30.0, 'burst' => 30, 'window' => 60],
+    'trail' => ['rate' => 30.0, 'burst' => 30, 'window' => 3600],
     'recap' => ['rate' => 6.0, 'burst' => 6, 'window' => 3600],
     'explain' => ['rate' => 12.0, 'burst' => 12, 'window' => 3600],
 ];

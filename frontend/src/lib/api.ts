@@ -331,9 +331,10 @@ export interface RecapResponse {
   fees_sol: string;
   top_program: string | null;
   biggest: { signature: string; usd: number; summary: string } | null;
-  connections: Connection[];
 }
 export const fetchRecap = (id: string) => request<RecapResponse>(`/api/address/${encodeURIComponent(id)}/recap`);
+export const fetchTrail = (id: string) =>
+  request<{ ok: true; peers: Connection[]; sampled: number; more: boolean }>(`/api/address/${encodeURIComponent(id)}/trail`);
 
 export const fetchLatest = (id: string) => request<{ ok: true; times: number[] }>(`/api/address/${encodeURIComponent(id)}/latest`);
 export const fetchDaily = () => request<{ ok: true; date: string; signature: string; amount: string | number; symbol: string; usd: number | null }>('/api/daily');
