@@ -247,7 +247,10 @@ function og_meta_tags(array $route, array $server): string
     if ($type === 'network') {
         $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — Swift Explorer'];
     }
-    if ($type === 'learn') {
+    if ($type === 'learn' && $id === 'glossary') {
+        $card = ['label' => 'Glossary', 'title' => 'Solana glossary', 'subtitle' => 'The words used across the Swift Explorer guides, in plain English.', 'share' => 'Solana glossary'];
+    }
+    if ($type === 'learn' && $id !== 'glossary') {
         $article = learn_articles()[$id] ?? ['title' => 'Learn Solana', 'summary' => 'Short, plain answers about Solana.'];
         $card = ['label' => 'Learn', 'title' => $article['title'], 'subtitle' => $article['summary'], 'share' => $article['title']];
     }

@@ -15,7 +15,7 @@ Every token has its own page with its price, market cap, supply and holder count
 
 Swift Explorer also shows you Solana itself, live. Watch new blocks arrive, see how many transactions the network is handling each second, and check how long is left in the current epoch. Explore the validators that keep Solana running, sort and filter them, and spin a globe showing where they are in the world. The homepage also features trending verified tokens and a transaction of the day.
 
-You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. There are a few themes and a Learn hub with 34 short guides about Solana itself: how it works, tokens and trading, fees, staying safe, and how to read the explorer. You can also add it to your phone's home screen like an app.
+You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. There are a few themes and a Learn hub with 39 short guides about Solana itself: how it works, tokens and trading, fees, staying safe, and how to read the explorer. The guides have diagrams, labelled screenshots, small calculators, live examples, a glossary and search. You can also add it to your phone's home screen like an app.
 
 Swift Explorer is free and there's no account to create. Your nicknames, watchlist and recent searches are saved in your own browser. Connecting a wallet is optional and read-only: it lets you jump straight to your own wallet, and it never asks you to sign anything or approve a transaction.
 
@@ -40,7 +40,7 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 **Tokens and network**
 - Price charts from 24 hours to a year, safety checks and top holders
 - Live blocks, transactions per second, epoch countdown and a validator globe
-- A Learn hub of 34 guides about Solana, six themes and an installable phone app
+- A Learn hub of 39 guides about Solana with a glossary, search and calculators, six themes and an installable phone app
 
 Connecting a wallet is read-only. It never asks for a signature or a transaction.
 

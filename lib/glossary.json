@@ -1,0 +1,112 @@
+[
+ {
+  "slug": "address",
+  "term": "Address",
+  "definition": "The public identifier for a Solana wallet or account, written as a string of letters and numbers. Safe to share; people send you funds to it."
+ },
+ {
+  "slug": "block",
+  "term": "Block",
+  "definition": "A batch of transactions, plus a record of rewards, produced roughly every 0.4 seconds."
+ },
+ {
+  "slug": "delegate",
+  "term": "Delegate",
+  "definition": "Another address allowed to spend tokens from a token account, up to a set amount. You can revoke it."
+ },
+ {
+  "slug": "epoch",
+  "term": "Epoch",
+  "definition": "A stretch of 432,000 slots, about two days. Staking changes and rewards happen at epoch boundaries."
+ },
+ {
+  "slug": "fdv",
+  "term": "FDV",
+  "definition": "Fully diluted value: a token’s price times its total supply, including tokens not yet in circulation."
+ },
+ {
+  "slug": "lamport",
+  "term": "Lamport",
+  "definition": "The smallest unit of SOL. One SOL is 1,000,000,000 lamports."
+ },
+ {
+  "slug": "liquidity-pool",
+  "term": "Liquidity pool",
+  "definition": "A shared pot of two tokens that swaps trade against, with the price set by how much of each token is in it."
+ },
+ {
+  "slug": "market-cap",
+  "term": "Market cap",
+  "definition": "A token’s price multiplied by the number of tokens circulating today."
+ },
+ {
+  "slug": "mint",
+  "term": "Mint",
+  "definition": "The address that identifies a token and controls its supply. Always check the mint, not the ticker."
+ },
+ {
+  "slug": "priority-fee",
+  "term": "Priority fee",
+  "definition": "An optional extra fee that makes a transaction more likely to be processed quickly when the network is busy."
+ },
+ {
+  "slug": "private-key",
+  "term": "Private key",
+  "definition": "The secret that lets a wallet sign transactions. Anyone who has it can move your funds."
+ },
+ {
+  "slug": "rent",
+  "term": "Rent",
+  "definition": "A small SOL deposit that keeps an account open on Solana. Closing the account returns it."
+ },
+ {
+  "slug": "seed-phrase",
+  "term": "Seed phrase",
+  "definition": "12 or 24 words that can rebuild a wallet and every address in it. Never share it with anyone."
+ },
+ {
+  "slug": "signature",
+  "term": "Signature",
+  "definition": "Proof, attached to a transaction, that a particular wallet approved it. Anyone can check it; it is not a password."
+ },
+ {
+  "slug": "slippage",
+  "term": "Slippage",
+  "definition": "The gap between the price you expected on a swap and the price you actually get. Your slippage limit sets the most you will accept."
+ },
+ {
+  "slug": "slot",
+  "term": "Slot",
+  "definition": "The numbered position of a block in Solana’s timeline. A slot can occasionally be skipped."
+ },
+ {
+  "slug": "stablecoin",
+  "term": "Stablecoin",
+  "definition": "A token designed to stay worth about one dollar, such as USDC."
+ },
+ {
+  "slug": "stake",
+  "term": "Stake",
+  "definition": "SOL put behind a validator to help secure the network. It stays in your own stake account and earns rewards."
+ },
+ {
+  "slug": "token-account",
+  "term": "Token account",
+  "definition": "An account, owned by your wallet, that holds a balance of one token and keeps a small rent deposit."
+ },
+ {
+  "slug": "validator",
+  "term": "Validator",
+  "definition": "A computer that produces and votes on blocks for the Solana network."
+ },
+ {
+  "slug": "wallet",
+  "term": "Wallet",
+  "definition": "The app or device that holds your keys and signs transactions for you."
+ },
+ {
+  "slug": "wrapped-sol",
+  "term": "Wrapped SOL",
+  "definition": "SOL turned into a token (wSOL) so trading pools can accept it, worth exactly one SOL and unwrappable at any time."
+ }
+]

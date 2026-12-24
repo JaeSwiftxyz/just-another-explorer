@@ -94,7 +94,8 @@
       "Read-only connections",
       "Some tools, including Swift Explorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
      ]
-    ]
+    ],
+    "diagram": "wallet"
    },
    {
     "slug": "what-is-a-signature",
@@ -136,7 +137,8 @@
       "Checking one yourself",
       "On Swift Explorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
      ]
-    ]
+    ],
+    "diagram": "transaction"
    },
    {
     "slug": "what-is-a-block",
@@ -155,7 +157,8 @@
       "Confirmed and final",
       "After a block is produced, validators vote on it. Most apps treat a transaction as confirmed within a second or two, which is enough for most uses. Finalized is the strongest status: it means enough stake voted that the block will not be rolled back."
      ]
-    ]
+    ],
+    "diagram": "blocks"
    },
    {
     "slug": "what-are-validators",
@@ -201,7 +204,8 @@
       "Liquid staking",
       "Some services give you a token representing staked SOL, so it can still be traded or used while it earns rewards. That token adds another layer of risk, so it is worth understanding before you use it."
      ]
-    ]
+    ],
+    "calculator": "stake"
    },
    {
     "slug": "what-is-an-epoch",
@@ -220,7 +224,8 @@
       "In practice",
       "If you stake SOL, you usually wait until the next epoch to see rewards start. A change that seems slow today may simply be waiting for the epoch to turn over."
      ]
-    ]
+    ],
+    "diagram": "epoch"
    },
    {
     "slug": "how-fast-is-solana",
@@ -238,6 +243,29 @@
      [
       "How long until it is final",
       "Most wallets and apps count a transaction as confirmed within a second or two. Full finality takes a little longer, as enough validators must vote on the block. In practice, if a transaction shows as succeeded on an explorer, it is done."
+     ]
+    ]
+   },
+   {
+    "slug": "how-to-move-sol-to-your-own-wallet",
+    "title": "How to move SOL to your own wallet",
+    "summary": "From an exchange to a wallet only you control, without losing it on the way.",
+    "sections": [
+     [
+      "Get a wallet",
+      "Install a well-known Solana wallet app or extension, such as Phantom, Solflare or Backpack, from its official website or app store. Create a new wallet and write the seed phrase down on paper. Never type it into a website or send it to anyone."
+     ],
+     [
+      "Copy your address",
+      "Your wallet shows a receive address: a string of letters and numbers. Copy it with the copy button and check the first and last few characters. That address is safe to share; it is how people send you SOL and tokens."
+     ],
+     [
+      "Withdraw from the exchange",
+      "On the exchange, choose to withdraw SOL and paste your address. Make sure the network is Solana. Send a small test amount first and check it arrives in your wallet before sending the rest. A wrong network or a wrong character can mean the funds are lost."
+     ],
+     [
+      "Once it arrives",
+      "The SOL and tokens are yours: only your seed phrase can move them. You can look up your address on SwiftExplorer any time to see what it holds and what it has been doing."
      ]
     ]
    }
@@ -330,7 +358,8 @@
       "In an explorer",
       "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. Swift Explorer’s money flow draws exactly that."
      ]
-    ]
+    ],
+    "diagram": "swap"
    },
    {
     "slug": "what-is-slippage",
@@ -345,7 +374,12 @@
       "The setting",
       "Your slippage limit is the most you will accept. Set low, swaps fail more often. Set high, you can receive much less than expected, and bots may take advantage of the gap."
      ]
-    ]
+    ],
+    "live": {
+     "href": "/tx/NAeTaoKtPWvb81vkW7pztP5PwwvzHKCn1xdF5yrk3MteTJ8S7Lp3JhUSsnUzfo7yTwAks8iBkNYva6va8d2F2J7",
+     "label": "See a swap cancelled by slippage"
+    },
+    "calculator": "slippage"
    },
    {
     "slug": "why-swaps-fail",
@@ -368,7 +402,30 @@
       "What it costs you",
       "A failed transaction changes nothing else, but the network fee is still paid."
      ]
-    ]
+    ],
+    "figures": [
+     {
+      "src": "learn/learn-failed.png",
+      "alt": "A failed swap on Swift Explorer showing a red cross for the reason and an information row for the fee.",
+      "caption": "A real failed swap.",
+      "marks": [
+       {
+        "x": 95.6,
+        "y": 14.8,
+        "text": "A red cross: the transaction did not go through. The row says why and what to try."
+       },
+       {
+        "x": 95.6,
+        "y": 62.3,
+        "text": "An information row: the fee was still charged for trying."
+       }
+      ]
+     }
+    ],
+    "live": {
+     "href": "/tx/NAeTaoKtPWvb81vkW7pztP5PwwvzHKCn1xdF5yrk3MteTJ8S7Lp3JhUSsnUzfo7yTwAks8iBkNYva6va8d2F2J7",
+     "label": "See a real failed swap explained"
+    }
    },
    {
     "slug": "what-is-a-liquidity-pool",
@@ -445,6 +502,63 @@
       "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On Swift Explorer all of this is on the token page. None of it is financial advice."
      ]
     ]
+   },
+   {
+    "slug": "nfts-on-solana",
+    "title": "What is an NFT on Solana?",
+    "summary": "Unique tokens that represent an item, a picture or a membership.",
+    "sections": [
+     [
+      "One of a kind",
+      "NFT stands for non-fungible token: a token that is unique rather than interchangeable. A SOL is worth the same as any other SOL, but an NFT is a single item with its own identity and owner, recorded on chain."
+     ],
+     [
+      "What is inside",
+      "Most Solana NFTs use a standard called Metaplex. The token points to a record that holds its name, picture and other details, all tied to its mint address. Owning the token means owning that record, whatever it happens to show."
+     ],
+     [
+      "Uses and risks",
+      "NFTs are used for digital art, collectibles, event tickets and memberships. Prices are set by what someone will pay, not by the picture alone, and many fall to near zero. Check the mint address and who owns the supply, the same way you would for any token."
+     ]
+    ]
+   },
+   {
+    "slug": "tokenized-stocks",
+    "title": "What are tokenised stocks?",
+    "summary": "Tokens on Solana that track the price of a real-world share.",
+    "sections": [
+     [
+      "A share on chain",
+      "Tokenised stocks are tokens designed to follow the price of a company share, such as Apple or Nvidia, or of a fund. Firms such as xStocks issue them on Solana so they can be bought and sold any time, including when the stock market is closed."
+     ],
+     [
+      "Not quite a share",
+      "Holding the token usually gives you the price movement, not the legal rights of a shareholder such as voting. The issuer holds the underlying shares or assets, so you are relying on that firm and its reserves."
+     ],
+     [
+      "Things to watch",
+      "Outside market hours the token can trade above or below the real share price, and trading can be thin. Check the issuer, the mint address and how much is in the trading pools. None of this is financial advice."
+     ]
+    ]
+   },
+   {
+    "slug": "what-is-a-bridge",
+    "title": "What is a bridge?",
+    "summary": "How tokens move between Solana and other blockchains.",
+    "sections": [
+     [
+      "Moving between chains",
+      "Each blockchain is its own separate record. A bridge lets you move value from one to another: you send tokens into it on one chain and receive tokens representing them on the other."
+     ],
+     [
+      "Wrapped, not native",
+      "Most bridges do not send the original coin. They lock it on one side and issue a wrapped version on the other, such as ETH bridged to Solana. The wrapped token is only worth something if the bridge keeps its promise."
+     ],
+     [
+      "The risk",
+      "Bridges hold large amounts of money and have been hacked many times, sometimes for hundreds of millions. Native SOL does not need a bridge to be used on Solana. If you do use one, send a small amount first and check the mint address of what you get back."
+     ]
+    ]
    }
   ]
  },
@@ -474,7 +588,12 @@
       "Priority fees",
       "When the network is busy, you or your app can add a priority fee on top of the base fee. It is a tip to the validator that processes your transaction first, and it changes with demand. It is still paid whether the transaction succeeds or fails, so on a congested day a failed swap can cost more than on a quiet one."
      ]
-    ]
+    ],
+    "live": {
+     "href": "/address/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+     "label": "See a wallet with SOL locked in empty accounts"
+    },
+    "calculator": "fees"
    },
    {
     "slug": "reclaim-locked-sol",
@@ -546,7 +665,11 @@
       "What this does not cover",
       "Delegates are one kind of risk. A clean list does not mean a wallet is safe: a leaked recovery phrase or a bad signature can still empty it."
      ]
-    ]
+    ],
+    "live": {
+     "href": "/address/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+     "label": "Open a wallet check"
+    }
    },
    {
     "slug": "address-poisoning",
@@ -626,6 +749,33 @@
       "Check how it trades",
       "Look at the price chart over several ranges, the market cap and how much money is in the pools. Thin trading means you may not be able to sell at the price you see."
      ]
+    ],
+    "live": {
+     "href": "/token/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "label": "Open a live token page"
+    }
+   },
+   {
+    "slug": "how-wallets-get-drained",
+    "title": "How wallets get drained, and how to stop it",
+    "summary": "The tricks that empty a wallet in seconds, and the habits that prevent them.",
+    "sections": [
+     [
+      "They ask for your seed phrase",
+      "The most common scam is a website, a “support agent” or an airdrop that asks for your seed phrase, or asks you to “verify” your wallet by signing in with it. Whoever has the seed phrase controls every address in that wallet. No real service will ever ask for it."
+     ],
+     [
+      "They get you to sign",
+      "Some scams need one approval from you: a fake swap site, a malicious token permission or a request your wallet warns you about. Read what the wallet asks you to approve. If you do not understand it, do not sign."
+     ],
+     [
+      "They copy and paste",
+      "Clipboard hijackers swap the address you copied for the scammer’s. Look-alike addresses do the same thing more slowly. Always check the first and last characters of a destination address before you send."
+     ],
+     [
+      "What helps",
+      "Keep a separate wallet for experiments, with only a little SOL. Bookmark the sites you use. Check your token permissions on SwiftExplorer, remove anything you do not recognise, and remember that no one can reverse a transfer once it is sent."
+     ]
     ]
    }
   ]
@@ -656,7 +806,35 @@
       "The raw evidence",
       "Further down are the details, instructions, every SOL and token movement, the accounts involved and the program logs. Everything above is worked out from these, so you can check it yourself."
      ]
-    ]
+    ],
+    "figures": [
+     {
+      "src": "learn/learn-tx.png",
+      "alt": "A Swift Explorer transaction card with a short summary above a tick list.",
+      "caption": "A real transaction on Swift Explorer.",
+      "marks": [
+       {
+        "x": 95.6,
+        "y": 9.7,
+        "text": "The short summary: what happened in one sentence. The amounts and wallets are links."
+       },
+       {
+        "x": 95.6,
+        "y": 29.5,
+        "text": "The tick list: one row for each thing the data confirms or flags. Hover or tap “Explain this” on a row."
+       },
+       {
+        "x": 95.6,
+        "y": 82.2,
+        "text": "“Full explanation” opens the long version that names the wallets and amounts. “Explain like I’m new” rewrites it in simpler words."
+       }
+      ]
+     }
+    ],
+    "live": {
+     "href": "/tx/ZP476wVeJhFq6cA9uNvpsDsAEuJc3xc6SUfwEnqtVmbcdpXk9qVkv9JoEobUeNLMzi47byMjjN5h8mTtJwBnzfz",
+     "label": "Open the example transaction"
+    }
    },
    {
     "slug": "what-the-tick-list-means",
@@ -679,7 +857,30 @@
       "When it fails",
       "A red cross means the transaction did not go through. The entry gives the likely reason and what to try, and reminds you that nothing changed except the fee."
      ]
-    ]
+    ],
+    "figures": [
+     {
+      "src": "learn/learn-failed.png",
+      "alt": "A failed swap on Swift Explorer showing a red cross for the reason and an information row for the fee.",
+      "caption": "A real failed swap.",
+      "marks": [
+       {
+        "x": 95.6,
+        "y": 14.8,
+        "text": "A red cross: the transaction did not go through. The row says why and what to try."
+       },
+       {
+        "x": 95.6,
+        "y": 62.3,
+        "text": "An information row: the fee was still charged for trying."
+       }
+      ]
+     }
+    ],
+    "live": {
+     "href": "/tx/ZP476wVeJhFq6cA9uNvpsDsAEuJc3xc6SUfwEnqtVmbcdpXk9qVkv9JoEobUeNLMzi47byMjjN5h8mTtJwBnzfz",
+     "label": "See a real transaction and its tick list"
+    }
    },
    {
     "slug": "read-a-wallet",
@@ -706,7 +907,47 @@
       "Follow the money",
       "A separate card, “Follow the money”, loads on every wallet page and draws the wallets this one sends to and receives from most. Tap any wallet in the map to open it and keep following; a trail at the top shows the wallets you have visited this tab so you can step back."
      ]
-    ]
+    ],
+    "figures": [
+     {
+      "src": "learn/learn-health.png",
+      "alt": "The wallet check card showing token permissions and SOL locked in empty token accounts.",
+      "caption": "The wallet check on a real wallet.",
+      "marks": [
+       {
+        "x": 95.4,
+        "y": 25,
+        "text": "Token permissions: other addresses allowed to spend tokens from this wallet."
+       },
+       {
+        "x": 95.4,
+        "y": 68,
+        "text": "Locked SOL: deposits in empty token accounts that closing them would return."
+       }
+      ]
+     },
+     {
+      "src": "learn/learn-trail.png",
+      "alt": "The Follow the money map: a central wallet connected to two other wallets.",
+      "caption": "“Follow the money” on a real wallet.",
+      "marks": [
+       {
+        "x": 95.4,
+        "y": 23,
+        "text": "Tap any wallet to open its page, where the same card loads so you can keep following."
+       },
+       {
+        "x": 95.4,
+        "y": 90,
+        "text": "Line colour shows whether this wallet sent to it, received from it, or both."
+       }
+      ]
+     }
+    ],
+    "live": {
+     "href": "/address/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+     "label": "Open a live wallet page"
+    }
    },
    {
     "slug": "read-a-token",
@@ -729,6 +970,25 @@
       "Top holders",
       "The ten biggest holders are listed with how much each owns. Trading pools are faded so you can see how much real wallets hold. If a few wallets own a lot, the price is easier for them to move."
      ]
+    ],
+    "figures": [
+     {
+      "src": "learn/learn-chart.png",
+      "alt": "A 24-hour price chart with range buttons and a live caption.",
+      "caption": "The live price chart.",
+      "marks": [
+       {
+        "x": 61,
+        "y": 11,
+        "text": "Pick a range: 24 hours, 7 days, 30 days or a year."
+       },
+       {
+        "x": 61,
+        "y": 18.4,
+        "text": "The newest candle refreshes every 8 seconds while the page is open."
+       }
+      ]
+     }
     ]
    },
    {
