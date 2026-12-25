@@ -75,7 +75,7 @@ function route_for(string $uri): array
     if (preg_match('#^/api/address/([^/]+)/(live|pnl|year)$#', $path, $match)) {
         return ['type' => 'api_' . $match[2], 'id' => $match[1]];
     }
-    if (preg_match('#^/api/address/([^/]+)/(ask|at|week|sent|clean)$#', $path, $match)) {
+    if (preg_match('#^/api/address/([^/]+)/(ask|at|week|sent|clean|past|stake|name)$#', $path, $match)) {
         return ['type' => 'api_' . $match[2], 'id' => $match[1]];
     }
     if (preg_match('#^/api/trace/([^/]+/[^/]+)$#', $path, $match)) {
@@ -83,6 +83,9 @@ function route_for(string $uri): array
     }
     if (preg_match('#^/api/(scam|life)/([^/]+)$#', $path, $match)) {
         return ['type' => 'api_' . $match[1], 'id' => $match[2]];
+    }
+    if (preg_match('#^/api/name/([^/]+)$#', $path, $match)) {
+        return ['type' => 'api_resolve', 'id' => $match[1]];
     }
     if ($path === '/api/clean') {
         return ['type' => 'api_clean_build', 'id' => ''];
@@ -133,6 +136,9 @@ function route_for(string $uri): array
 
     if (preg_match('#^/learn(?:/([a-z0-9-]+))?$#', $path, $match)) {
         return ['type' => 'learn', 'id' => $match[1] ?? ''];
+    }
+    if (preg_match('#^/address/([^/]+)/history$#', $path, $match) && sol_detect($match[1])['type'] === 'address') {
+        return ['type' => 'address', 'id' => $match[1]];
     }
     if ($path === '/network') {
         return ['type' => 'network', 'id' => ''];

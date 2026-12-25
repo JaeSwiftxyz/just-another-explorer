@@ -15,6 +15,8 @@ When a transaction fails, most explorers leave you with an error code. Just Anot
 
 Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. A wallet story shows how old it is, how many transactions it has made and its biggest recent receipt. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with. There's a year in review too.
 
+Full history goes back to a wallet's first day. Filter it by swaps, payments in, payments out or failures, by date, by token or by the other wallet, then download the result as a CSV for a spreadsheet. If a wallet has staked SOL, you can see which validators hold it, whether it's earning, and what it earned in recent epochs. Names ending in .sns work in search and the wallet tools too.
+
 Press "Go live" on a wallet and new transactions slide in seconds after they land, with coins flying in and out as the total changes. Profit and loss shows what each token cost, what it's worth now and what was made from selling, worked out from the wallet's newest transactions. You can also put two wallets side by side to see what they both hold and whether they've paid each other recently.
 
 You can ask a wallet a question in your own words, such as "when did it first buy BONK?", and get an answer worked out from its transactions. The time machine shows what a wallet held on any day and what it was worth. A weekly summary adds up what came in and went out and points out anything odd, and "what if it had held?" compares each sale with today's price.
@@ -49,12 +51,15 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 **Wallets**
 - NFTs held by the wallet
 - Open perps trades: 1000x positions read from the chain, Jupiter Perps positions from its public API, and GUM (Jupiter Perps Beta markets) via api.gum.ag
-- Portfolio total (SOL, verified tokens and perps account value: margin plus open P&L), refreshed while the page is open and token holdings, with unverified spam tokens hidden
+- Portfolio total (SOL, staked SOL, verified tokens and perps account value: margin plus open P&L), refreshed while the page is open and token holdings, with unverified spam tokens hidden
 - Checks for token delegates and SOL locked in empty accounts
 - A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
 - Names for about 360 exchange wallets, and a warning on wallets named in published hack reports or on the US sanctions list
 - Who first sent a wallet its SOL, in its story
 - Follow the money: tap any connected wallet to open it and keep following, with a trail of where you have been
+- Full history back to the first day, with filters for type, dates, token and other wallet, and a CSV download
+- Staked SOL: validators, status and recent earnings, counted in the portfolio total
+- .sns names in search and the wallet tools, and the name a wallet goes by
 - A 30-day recap you can download as an image, and a map of wallet connections
 - Live mode: new transactions and coins appear as they happen
 - Profit and loss by token, from the newest 400 transactions
@@ -138,7 +143,7 @@ All optional, set as environment variables for PHP.
 | `SX_ALERTS` | folder for alert subscriptions, writable by PHP and outside the web root |
 | `SX_CACHE` | cache folder, `data/cache` by default |
 
-Wallet alerts need `php alerts-worker.php` to run about every 30 seconds, as the same user as PHP, from a timer such as systemd. Profit and loss, holder links, asking a wallet, the time machine, the weekly summary, following stolen money, token life stories and parts of the year in review need a [Helius](https://www.helius.dev) address in `SX_RPC_URL`.
+Wallet alerts need `php alerts-worker.php` to run about every 30 seconds, as the same user as PHP, from a timer such as systemd. Full history, profit and loss, holder links, asking a wallet, the time machine, the weekly summary, following stolen money, token life stories and parts of the year in review need a [Helius](https://www.helius.dev) address in `SX_RPC_URL`.
 
 The model name is set in `lib/explain.php`. Keep keys out of the web root and out of git.
 

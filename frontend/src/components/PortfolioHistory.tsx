@@ -49,7 +49,7 @@ export default function PortfolioHistory({ address }: { address: string }) {
             A rough estimate: today’s holdings walked back through recent transfers and valued at today’s prices, so it ignores price moves and some token types.{' '}
             {data.perps === false
               ? 'Perps accounts could not be read just now, so money sent to them looks like a loss.'
-              : 'Money in perps accounts is included, with its profit or loss shown when it comes out.'}
+              : 'Money in perps accounts is included, with its profit or loss shown when it comes out. Staked SOL is not.'}
           </p>
         </>
       )}

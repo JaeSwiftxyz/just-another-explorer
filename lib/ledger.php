@@ -261,7 +261,9 @@ function api_ask(string $id, string $question, string $ip, ?callable $rpc = null
 
     $verb = ['bought' => 'bought', 'sold' => 'sold', 'swapped' => 'swapped', 'received' => 'received', 'sent' => 'sent', 'any' => 'moved'][$plan['action']];
     $thing = $symbol !== '' ? ' ' . $symbol : '';
-    $range = $plan['since'] !== null || $plan['until'] !== null ? ' in that time' : '';
+    $side = ['sent' => ' to ', 'received' => ' from '][$plan['action']] ?? ' with ';
+    // every answer names the other wallet that was asked about, or "it never sent USDC" would be untrue
+    $range = ($plan['who'] === null ? '' : $side . (isset($options['with']) ? sol_short($plan['who']) : $plan['who'])) . ($plan['since'] !== null || $plan['until'] !== null ? ' in that time' : '');
     $evidence = fn(array $list) => array_map(fn($t) => ['signature' => $t['signature'], 'time' => $t['t'], 'text' => trade_line($t)], array_slice($list, 0, 6));
     $note = $more && !($trades !== [] && in_array($plan['find'], ['first', 'last'], true)) ? 'This wallet is very busy, so this covers only the ' . ($first ? 'oldest ' : 'newest ') . number_format($scanned) . ' transfers we could read.' : '';
     $done = fn(string $text, array $list) => $answer($text, ['read' => $plan, 'note' => $note, 'evidence' => $evidence($list)]);
@@ -423,6 +425,8 @@ function api_week(string $id, string $ip, ?callable $history = null, ?callable $
     }
     // this history leaves failed transactions out, so nothing here may claim to count them
     $txs = array_values(array_filter($rows, fn($tx) => (int) ($tx['timestamp'] ?? 0) >= $since));
+    // only full pages and still inside the week: reading stopped early, at the page limit or because the node gave up
+    $cut = $rows !== [] && count($rows) % 100 === 0 && count($txs) === count($rows);
     $trades = wallet_trades($txs, $id);
     $verified = fn($mint) => $mint === SOL_MINT || token_meta((string) $mint) !== null;
     $all = array_merge([], ...array_map(fn($t) => array_keys($t['in'] + $t['out']), $trades));
@@ -514,7 +518,7 @@ function api_week(string $id, string $ip, ?callable $history = null, ?callable $
     $in = $list($sides['in']);
     $out = $list($sides['out']);
     $body = [
-        'since' => $since, 'tx_count' => count($txs), 'more' => count($rows) >= WEEK_PAGES * 100 && count($txs) === count($rows), 'read_from' => (int) (end($txs)['timestamp'] ?? $since), 'swaps' => $swaps,
+        'since' => $since, 'tx_count' => count($txs), 'more' => $cut, 'read_from' => (int) (end($txs)['timestamp'] ?? $since), 'swaps' => $swaps,
         'fees_sol' => sol_sol((int) array_sum(array_map(fn($tx) => ($tx['feePayer'] ?? '') === $id ? (int) ($tx['fee'] ?? 0) : 0, $txs))),
         'in' => array_slice($in, 0, 6), 'out' => array_slice($out, 0, 6),
         'in_usd' => round((float) array_sum(array_column($in, 'usd')), 2), 'out_usd' => round((float) array_sum(array_column($out, 'usd')), 2),

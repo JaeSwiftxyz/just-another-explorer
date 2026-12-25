@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 export const PREFIX = 'Paste a Solana ';
-export const WORDS = ['transaction', 'address', 'token', 'contract', 'block', 'wallet'];
+export const WORDS = ['transaction', 'address', 'token', 'contract', 'block', 'wallet', '.sns name'];
 
 /** Placeholder for the search box: "Paste a Solana" types itself, then the last word scrolls through options. */
 export default function TypedPlaceholder() {

@@ -26,6 +26,16 @@ export function apiErrorMessage(code: string, status: number): string {
       return 'I cannot read questions right now. Try again in a few minutes.';
     case 'bad-date':
       return 'Pick a day between March 2020 and today.';
+    case 'token-unknown':
+      return 'We do not know a verified token with that symbol. Paste its address instead.';
+    case 'token-many':
+      return 'More than one verified token uses that symbol. Paste the address of the one you mean.';
+    case 'bad-with':
+      return 'The other wallet needs to be a full Solana address.';
+    case 'bad-name':
+      return 'That does not look like a name. Names end in .sns.';
+    case 'name-not-found':
+      return 'Nobody has that name, or it does not point to a wallet.';
     case 'nothing-left':
       return 'No money left this wallet in that transaction.';
     case 'nothing-to-clean':
@@ -808,3 +818,58 @@ export interface LifeResponse {
   points: { t: number; c: number }[];
 }
 export const fetchLife = (mint: string) => request<LifeResponse>(`/api/life/${encodeURIComponent(mint)}`);
+
+export interface PastMove {
+  token: TokenView;
+  amount: string;
+}
+export interface PastRow {
+  signature: string;
+  time: number | null;
+  kind: 'swap' | 'in' | 'out' | 'app' | 'failed';
+  in: PastMove[];
+  out: PastMove[];
+  /** SOL, only when this wallet paid it */
+  fee: string;
+  /** small SOL deposits paid (minus) or returned for token accounts */
+  deposits: string;
+  with: string;
+  app: string;
+  spam: boolean;
+}
+export interface PastResponse {
+  ok: true;
+  rows: PastRow[];
+  names: Record<string, string>;
+  cursor: string | null;
+  read: number;
+  hidden: number;
+  reached: number | null;
+}
+export const fetchPast = (id: string, query: string) => request<PastResponse>(`/api/address/${encodeURIComponent(id)}/past?${query}`);
+
+export const fetchName = (name: string) => request<{ ok: true; name: string; address: string; paused: boolean }>(`/api/name/${encodeURIComponent(name)}`);
+export const fetchWalletName = (id: string) => request<{ ok: true; name: string }>(`/api/address/${encodeURIComponent(id)}/name`);
+
+export interface StakeAccount {
+  account: string;
+  sol: string;
+  state: 'active' | 'starting' | 'stopping' | 'idle';
+  vote: string;
+  name: string;
+  logo: string | null;
+  commission: number | null;
+  down: boolean;
+  since: number | null;
+  locked_until: number | null;
+}
+export interface StakeResponse {
+  ok: true;
+  epoch: number;
+  sol: string;
+  usd: number | null;
+  count: number;
+  accounts: StakeAccount[];
+  rewards: { epoch: number; sol: string }[];
+}
+export const fetchStake = (id: string) => request<StakeResponse>(`/api/address/${encodeURIComponent(id)}/stake`);

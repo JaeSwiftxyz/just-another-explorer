@@ -5,7 +5,7 @@ import ErrorPanel from '../components/ErrorPanel';
 import FlagList from '../components/FlagList';
 import PageTransition from '../components/PageTransition';
 import { ApiRequestError, apiErrorMessage, fetchScam, precheck, type PrecheckResponse, type ScamResponse } from '../lib/api';
-import { detectId } from '../lib/detect';
+import { findId } from '../lib/names';
 import { shortId } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
@@ -79,8 +79,9 @@ export default function ScamPage() {
     const pasted = text.trim();
     setProblem('');
     setPreview(null);
-    const found = detectId(pasted);
+    const found = await findId(pasted);
     if (found.type === 'address' || found.type === 'tx') return navigate(`/scam-check/${found.id}`);
+    if (found.problem) return setProblem(found.problem);
     if (/\.[a-z]{2,}(\/|$)|^https?:/i.test(pasted)) return setProblem('We cannot check websites, and nobody can promise one is safe. Never connect a wallet to a site you reached from a message, an advert or a token you were sent.');
     if (pasted.length < 90) return setProblem('Paste a full token address, wallet address, transaction signature, or a transaction you were asked to sign.');
     // anything longer can only be an unsigned transaction

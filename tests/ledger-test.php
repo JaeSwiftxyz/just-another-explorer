@@ -36,6 +36,7 @@ test('ask this wallet answers from transactions, not from the writer', function 
     assert_same(API_USDC, $calls[0][1][1]['mint']);
     assert_same('In total it received 40 USDC, over 1 transaction. That is worth $40.00 at today’s prices.', $ask('{"find":"total","action":"received","token":"USDC"}')['answer']);
     assert_same('It moved USDC 3 times.', $ask('{"find":"count","action":"any","token":"USDC"}')['answer']);
+    assert_same('We found no transaction where it sent USDC to Binance.', $ask('{"find":"total","action":"sent","token":"USDC","who":"Binance"}')['answer'], 'the other side is part of the answer');
     assert_contains('do not know a verified token called “NOPE”', $ask('{"find":"last","action":"sold","token":"NOPE"}')['answer']);
     assert_contains('only answer questions about what this wallet did', $ask('{"find":"unsupported"}')['answer']);
     assert_same(400, api_ask(I_ME, str_repeat('a', 201), api_test_ip())['status']);
@@ -72,6 +73,8 @@ test('weekly summary adds up both ways and points out what is odd', function ():
     assert_same([3, 1, 25.0, 10.0], [$body['tx_count'], $body['swaps'], $body['in_usd'], $body['out_usd']]);
     assert_same([25.0, 10.0], [$body['days'][6]['in'], $body['days'][5]['out']]);
     assert_same(['Gave another address permission to spend its tokens', 'a'], [$body['odd'][0]['title'], $body['odd'][0]['signature']]);
+    $page = fn(int $count) => api_week(I_ME, api_test_ip(), fn() => array_map(fn($i) => ['signature' => 's' . $i, 'timestamp' => $now - 60 - $i], range(1, $count)), fn() => [], null, $now)['body']['more'];
+    assert_same([true, false], [$page(200), $page(199)], 'a read that broke off after two full pages says so');
 });
 
 test('following stolen money through a swap to an exchange', function (): void {

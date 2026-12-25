@@ -125,7 +125,7 @@
      ],
      [
       "Read-only connections",
-      "Some tools, including Just Another Explorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
+      "Some tools, including Just Another Explorer, let you connect a wallet to read it. Reading never needs a signature and cannot move anything. Only a page that changes something, such as Swap or Clean my wallet here, asks you to sign, and your wallet shows you what it is first. You can still browse any address without connecting at all."
      ]
     ],
     "diagram": "wallet"

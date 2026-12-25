@@ -9,6 +9,7 @@ import CheckPage from './pages/CheckPage';
 import CleanPage from './pages/CleanPage';
 import ComparePage from './pages/ComparePage';
 import HackedPage from './pages/HackedPage';
+import HistoryPage from './pages/HistoryPage';
 import HomePage from './pages/HomePage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
@@ -44,6 +45,7 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/tx/:id" element={<TxPage />} />
         <Route path="/address/:id" element={<AddressPage />} />
+        <Route path="/address/:id/history" element={<HistoryPage />} />
         <Route path="/block/:slot" element={<BlockPage />} />
         <Route path="/swap" element={<SwapPage />} />
         <Route path="/network" element={<NetworkPage />} />

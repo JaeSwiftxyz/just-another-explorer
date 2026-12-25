@@ -20,6 +20,7 @@ import PageTransition from '../components/PageTransition';
 import RecapCard from '../components/RecapCard';
 import Warnings from '../components/Warnings';
 import Skeleton from '../components/Skeleton';
+import StakePanel from '../components/StakePanel';
 import StatCard from '../components/StatCard';
 import TokenBadge from '../components/TokenBadge';
 import WalletNfts from '../components/WalletNfts';
@@ -27,8 +28,9 @@ import WalletPositions from '../components/WalletPositions';
 import WalletStory from '../components/WalletStory';
 import WatchButton from '../components/WatchButton';
 import WeekPanel from '../components/WeekPanel';
-import { fetchAddress, fetchHistory, fetchPositions, type AddressResponse, type PerpPosition } from '../lib/api';
+import { fetchAddress, fetchHistory, fetchPositions, fetchStake, fetchWalletName, type AddressResponse, type PerpPosition, type StakeResponse } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
+import { isName } from '../lib/names';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -40,11 +42,15 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
     () => (address.executable ? Promise.resolve({ ok: true as const, positions: [] as PerpPosition[], perps_value_usd: 0, errors: {} as Record<string, boolean> }) : fetchPositions(address.id)),
     [address.id, address.executable],
   );
+  const stake = useFetch<StakeResponse | null>(() => (address.executable ? Promise.resolve(null) : fetchStake(address.id)), [address.id, address.executable]);
+  const ownName = useFetch(() => (address.executable ? Promise.resolve({ ok: true as const, name: '' }) : fetchWalletName(address.id)), [address.id, address.executable]);
   const perpList = positions.data?.positions ?? [];
   const perpValue = positions.data?.perps_value_usd ?? 0;
-  // wait for positions before showing a total, so the number never appears without the perps part
-  const ready = address.executable || positions.data !== null || positions.error !== null;
-  const portfolio = !ready ? null : address.total_usd === null && perpValue === 0 ? null : (address.total_usd ?? 0) + perpValue;
+  const stakeValue = stake.data?.usd ?? 0;
+  // wait for positions and stake before showing a total, so the number never appears without them
+  const ready = address.executable || ((positions.data !== null || positions.error !== null) && (stake.data !== null || stake.error !== null));
+  const portfolio = !ready ? null : address.total_usd === null && perpValue === 0 && stakeValue === 0 ? null : (address.total_usd ?? 0) + perpValue + stakeValue;
+  const parts = [stakeValue > 0 && `${formatUsd(stakeValue)} staked`, perpValue > 0 && `${formatUsd(perpValue)} in perps accounts`].filter(Boolean);
   // perps PnL moves with the market, so keep the positions (and the portfolio) fresh while the page is open
   useEffect(() => {
     if (address.executable) return;
@@ -73,14 +79,19 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
           </Link>
         )}
       </h1>
-      {label !== shortId(address.id) && <p className="mono small muted full-address">{address.id}</p>}
+      {ownName.data?.name && (
+        <p className="sns-name">
+          Goes by <strong>{ownName.data.name}</strong> <span className="muted small">a name its owner chose, not proof of who they are</span>
+        </p>
+      )}
+      {(label !== shortId(address.id) || !!ownName.data?.name) && <p className="mono small muted full-address">{address.id}</p>}
       {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats wallet-stats">
         {portfolio !== null && (
           <StatCard
             label="Portfolio"
             value={formatUsd(portfolio)}
-            sub={perpValue > 0 ? `Includes ${formatUsd(perpValue)} in perps accounts` : address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
+            sub={stake.error ? 'Staked SOL could not be read' : parts.length > 0 ? `Includes ${parts.join(' and ')}` : address.unpriced > 0 ? `${address.unpriced} unpriced token${address.unpriced === 1 ? '' : 's'} left out` : 'SOL and tokens'}
           />
         )}
         <StatCard
@@ -104,12 +115,14 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
       {!address.executable && <AskWallet key={`ask-${address.id}`} address={address.id} token={verified.find((h) => h.usd !== null)?.token.symbol ?? 'BONK'} />}
       {!address.executable && <WeekPanel address={address.id} />}
       <WalletPositions positions={perpList} />
+      {stake.data && <StakePanel data={stake.data} />}
       {!address.executable && <PortfolioHistory address={address.id} />}
       {!address.executable && <TimeMachine address={address.id} />}
       {ready && !address.executable && (
         <WalletMix
           parts={[
             { name: 'SOL', usd: address.sol_usd ?? 0 },
+            { name: 'Staked SOL', usd: stakeValue },
             { name: 'Perps accounts', usd: perpValue },
             ...verified.map((h) => ({ name: h.token.symbol, usd: h.usd ?? 0 })),
           ]}
@@ -187,6 +200,14 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
         </motion.ul>
       )}
 
+      {!address.executable && (
+        <p className="past-link">
+          <Link to={`/address/${address.id}/history`} className="button">
+            Full history, filters and CSV
+          </Link>
+        </p>
+      )}
+
       {!address.executable && <MoneyTrail address={address.id} />}
       {!address.executable && <Counterparties list={history.data?.counterparties ?? []} names={nicknames} />}
       {!address.executable && <TradingForm trading={history.data?.trading} />}
@@ -220,6 +241,7 @@ export default function AddressPage() {
     data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · Just Another Explorer` : 'Address · Just Another Explorer',
     data ? `${data.sol} SOL${data.sol_usd !== null ? ` (${formatUsd(data.sol_usd)})` : ''} · ${data.holding_count} token holdings.` : undefined,
   );
+  if (isName(id)) return <Navigate replace to={`/search?q=${encodeURIComponent(id)}`} />;
   if (data?.is_mint) return <Navigate replace to={`/token/${id}`} />;
 
   return (

@@ -6,8 +6,9 @@ import type { AddressResponse } from '../lib/api';
 import AddressPage from './AddressPage';
 
 const state = vi.hoisted(() => ({ data: null as unknown }));
-// has its own answer, which the shared one below would not fit
+// these have their own answers, which the shared one below would not fit
 vi.mock('../components/WeekPanel', () => ({ default: () => null }));
+vi.mock('../components/StakePanel', () => ({ default: () => null }));
 vi.mock('../lib/useFetch', () => ({ useFetch: () => ({ data: state.data, error: null, loading: false, reload: () => {} }) }));
 // effects do not run in a static render, so show where the redirect points
 vi.mock('react-router-dom', async (original) => ({

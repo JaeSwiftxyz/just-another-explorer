@@ -19,6 +19,9 @@ const LIMITS = [
     'explain' => ['rate' => 12.0, 'burst' => 12, 'window' => 3600],
     'ask' => ['rate' => 40.0, 'burst' => 12, 'window' => 3600],
     'at' => ['rate' => 40.0, 'burst' => 15, 'window' => 3600],
+    // a full download reads 100 pages
+    'past' => ['rate' => 240.0, 'burst' => 120, 'window' => 3600],
+    'stake' => ['rate' => 120.0, 'burst' => 30, 'window' => 3600],
     'trace' => ['rate' => 12.0, 'burst' => 8, 'window' => 3600],
     'life' => ['rate' => 30.0, 'burst' => 15, 'window' => 3600],
     'portfolio' => ['rate' => 30.0, 'burst' => 20, 'window' => 3600],

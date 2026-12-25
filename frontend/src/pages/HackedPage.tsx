@@ -6,7 +6,7 @@ import { Coin, symbolOf } from '../components/MoneyFlow';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { ApiRequestError, apiErrorMessage, fetchSent, fetchTrace, type Sent, type TraceResponse } from '../lib/api';
-import { detectId } from '../lib/detect';
+import { findId } from '../lib/names';
 import { flowAmount } from '../lib/flow';
 import { formatUsd, niceDay, shortId, utcTime } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
@@ -223,10 +223,10 @@ export default function HackedPage() {
   const navigate = useNavigate();
   const [text, setText] = useState(id);
   const [problem, setProblem] = useState('');
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = detectId(text);
-    if (found.type !== 'address') return setProblem('Paste the full address of the wallet that was robbed. Never your recovery phrase.');
+    const found = await findId(text);
+    if (found.type !== 'address') return setProblem(found.problem ?? 'Paste the full address of the wallet that was robbed. Never your recovery phrase.');
     setProblem('');
     navigate(`/hacked/${found.id}`);
   }
@@ -254,7 +254,7 @@ export default function HackedPage() {
             ))}
           </ol>
         </section>
-        <form className="neu-raised card tool-form" onSubmit={submit}>
+        <form className="neu-raised card tool-form" onSubmit={(e) => void submit(e)}>
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Address of the wallet that was robbed" aria-label="Address of the wallet that was robbed" autoComplete="off" spellCheck={false} />
           <button type="submit" className="button primary" disabled={text.trim() === ''}>
             Show its payments

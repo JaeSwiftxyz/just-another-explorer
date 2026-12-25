@@ -8,7 +8,7 @@ import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { fetchAddress, fetchCompare, fetchPositions, type AddressResponse } from '../lib/api';
 import { compareRows } from '../lib/compare';
-import { detectId } from '../lib/detect';
+import { findId } from '../lib/names';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { useFetch } from '../lib/useFetch';
@@ -21,16 +21,16 @@ function Pick({ a, b }: { a: string; b: string }) {
   const [first, setFirst] = useState(a);
   const [second, setSecond] = useState(b);
   const [problem, setProblem] = useState('');
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    const ids = [first, second].map((v) => detectId(v));
-    if (ids.some((id) => id.type !== 'address')) return setProblem('Both need to be full Solana wallet addresses.');
+    const ids = await Promise.all([first, second].map(findId));
+    if (ids.some((id) => id.type !== 'address')) return setProblem(ids.find((id) => id.problem)?.problem ?? 'Both need to be full Solana wallet addresses or .sns names.');
     if (ids[0].id === ids[1].id) return setProblem('Those are the same wallet.');
     setProblem('');
     navigate(`/compare/${ids[0].id}/${ids[1].id}`);
   }
   return (
-    <form className="neu-raised card compare-form" onSubmit={submit}>
+    <form className="neu-raised card compare-form" onSubmit={(e) => void submit(e)}>
       <label>
         <span className="label">First wallet</span>
         <input value={first} onChange={(e) => setFirst(e.target.value)} placeholder="Paste an address" autoComplete="off" spellCheck={false} />
