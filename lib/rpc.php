@@ -12,7 +12,7 @@ const RPC_ENDPOINTS = [
 ];
 const RPC_TIMEOUT_S = 12;
 const RPC_CACHE_CAP = 50 * 1024 * 1024;
-const USER_AGENT = 'just-another-explorer/2.0 (+https://jaeswift.xyz/explorer)';
+const USER_AGENT = 'just-another-explorer/2.0 (+https://justanotherexplorer.com)';
 
 function rpc_cache_dir(): string
 {

@@ -471,7 +471,7 @@ function card_draw(array $card): Card
     $c->panel(64, 48, 44, 44, 13);
     $c->text('J', 86, 79, 25, '#34d399', 'bold', 'center');
     $c->text('Just Another Explorer', 124, 78, 22, '#e8edf5');
-    $c->text('jaeswift.xyz/explorer', 1136, 77, 17, '#8b95a8', 'mono', 'right');
+    $c->text('justanotherexplorer.com', 1136, 77, 17, '#8b95a8', 'mono', 'right');
 
     if ($card['draw'] === 'home') {
         $long = $card['title'] !== og_default_card()['title'];

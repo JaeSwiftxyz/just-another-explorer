@@ -78,7 +78,7 @@ function alerts_public(OpenSSLAsymmetricKey $key): string
 function alerts_token(OpenSSLAsymmetricKey $key, string $endpoint, int $now): string
 {
     $head = alerts_b64((string) json_encode(['typ' => 'JWT', 'alg' => 'ES256']));
-    $body = alerts_b64((string) json_encode(['aud' => 'https://' . parse_url($endpoint, PHP_URL_HOST), 'exp' => $now + 43200, 'sub' => 'https://jaeswift.xyz/explorer/'], JSON_UNESCAPED_SLASHES));
+    $body = alerts_b64((string) json_encode(['aud' => 'https://' . parse_url($endpoint, PHP_URL_HOST), 'exp' => $now + 43200, 'sub' => 'https://justanotherexplorer.com/'], JSON_UNESCAPED_SLASHES));
     openssl_sign("$head.$body", $der, $key, OPENSSL_ALGO_SHA256);
     // OpenSSL wraps the two 32-byte numbers in DER; the web wants them bare
     $raw = '';

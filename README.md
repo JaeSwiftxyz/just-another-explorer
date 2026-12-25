@@ -23,7 +23,7 @@ You can make it your own, too. Give wallets private nicknames like "Trading Wall
 
 Just Another Explorer is free and there's no account to create. Your nicknames, watchlist and recent searches are saved in your own browser. The one exception is alerts: if you turn them on, the addresses you watch are stored on the server so it can check them, and turning alerts off deletes them. Connecting a wallet is optional and read-only: it lets you jump straight to your own wallet, and you are only asked to sign if you make a swap yourself.
 
-**[Try it live](https://jaeswift.xyz/explorer/)** · Free, no account.
+**[Try it live](https://justanotherexplorer.com)** · Free, no account.
 
 ## TL:DR?
 
@@ -104,6 +104,8 @@ location /explorer/ {
     try_files $uri $uri/ /explorer/index.php?$args;
 }
 ```
+
+It also runs at the root of a domain, as long as the server maps `/explorer/app/` and `/explorer/assets/` to the `app` and `assets` folders. The home-screen app opens at `/`; change `start_url` and `scope` in `frontend/public/manifest.json` if yours lives at `/explorer/`.
 
 ## Settings
 

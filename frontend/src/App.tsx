@@ -1,5 +1,6 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import AlertsAgain from './components/AlertsAgain';
 import Navbar from './components/Navbar';
 import PageTransition from './components/PageTransition';
 import AddressPage from './pages/AddressPage';
@@ -59,9 +60,10 @@ export default function App() {
     <ThemeProvider>
       <div className="bg-fx" aria-hidden="true" />
       <MotionConfig reducedMotion="user">
-        <BrowserRouter basename="/explorer">
+        <BrowserRouter basename={window.location.pathname.startsWith('/explorer') ? '/explorer' : '/'}>
           <Navbar />
           <main className="shell">
+            <AlertsAgain />
             <AppRoutes />
           </main>
           <footer className="foot">
@@ -70,7 +72,7 @@ export default function App() {
               <Link to="/compare">Compare wallets</Link>
               <Link to="/watchlist">Alerts</Link>
             </nav>
-            Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="/">jaeswift.xyz</a>
+            Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="https://jaeswift.xyz/">jaeswift.xyz</a>
           </footer>
         </BrowserRouter>
       </MotionConfig>

@@ -178,7 +178,7 @@ function og_meta_tags(array $route, array $server): string
     if ($type === 'compare') {
         $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Just Another Explorer'];
     }
-    $host = (string) ($server['HTTP_HOST'] ?? 'jaeswift.xyz');
+    $host = (string) ($server['HTTP_HOST'] ?? 'justanotherexplorer.com');
     $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
     $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';
     $origin = $scheme . '://' . $host;
