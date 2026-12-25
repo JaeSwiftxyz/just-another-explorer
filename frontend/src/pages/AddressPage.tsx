@@ -211,7 +211,7 @@ export default function AddressPage() {
     return fetchAddress(id, fresh);
   }, [id]);
   usePageMeta(
-    data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · Swift Explorer` : 'Address · Swift Explorer',
+    data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · Just Another Explorer` : 'Address · Just Another Explorer',
     data ? `${data.sol} SOL${data.sol_usd !== null ? ` (${formatUsd(data.sol_usd)})` : ''} · ${data.holding_count} token holdings.` : undefined,
   );
   if (data?.is_mint) return <Navigate replace to={`/token/${id}`} />;

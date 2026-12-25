@@ -25,7 +25,7 @@ export function downloadRecap(title: string, subtitle: string, tiles: [string, s
     text(label, x + 24, y + 46, '400 24px', '#94a3b8', 300);
     text(value, x + 24, y + 106, '700 44px', '#34d399', 300);
   });
-  text('Swift Explorer · jaeswift.xyz/explorer', 60, 585, '600 26px', '#e2e8f0');
+  text('Just Another Explorer · jaeswift.xyz/explorer', 60, 585, '600 26px', '#e2e8f0');
   canvas.toBlob((blob) => {
     if (!blob) return;
     const link = document.createElement('a');

@@ -21,7 +21,7 @@ import { usePageMeta } from '../lib/usePageMeta';
 const POLL_MS = 15_000;
 
 export default function HomePage() {
-  usePageMeta('Swift Explorer — Solana explorer', 'Explore Solana: transactions, wallets, tokens, blocks, validators, swaps and network stats, with plain-English explanations.');
+  usePageMeta('Just Another Explorer — Solana explorer', 'Explore Solana: transactions, wallets, tokens, blocks, validators, swaps and network stats, with plain-English explanations.');
   const { data, error, loading, reload } = useFetch(fetchNetwork, []);
 
   // the next poll is timed from the last answer, so a slow node never stacks requests

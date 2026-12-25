@@ -23,7 +23,7 @@
      ],
      [
       "What it is not",
-      "Solana is not a bank or a company. Nobody can reverse a transaction for you or reset your password. That is why it helps to understand what you are signing, and why Swift Explorer explains it in plain English."
+      "Solana is not a bank or a company. Nobody can reverse a transaction for you or reset your password. That is why it helps to understand what you are signing, and why Just Another Explorer explains it in plain English."
      ]
     ]
    },
@@ -46,7 +46,7 @@
      ],
      [
       "What can go wrong",
-      "When the network gets busy, some transactions fail or pay higher fees to jump the queue. If too many validators stop at once, the whole network can halt until enough come back. Swift Explorer shows how much stake is needed to halt Solana, and where validators are located."
+      "When the network gets busy, some transactions fail or pay higher fees to jump the queue. If too many validators stop at once, the whole network can halt until enough come back. Just Another Explorer shows how much stake is needed to halt Solana, and where validators are located."
      ]
     ]
    },
@@ -61,7 +61,7 @@
      ],
      [
       "Lamports",
-      "The smallest unit of SOL is a lamport. One SOL is 1,000,000,000 lamports. You will see lamports on Swift Explorer when an amount is tiny, like the fee of 0.000005 SOL, or 5,000 lamports, that a simple transaction pays."
+      "The smallest unit of SOL is a lamport. One SOL is 1,000,000,000 lamports. You will see lamports on Just Another Explorer when an amount is tiny, like the fee of 0.000005 SOL, or 5,000 lamports, that a simple transaction pays."
      ],
      [
       "Where new SOL comes from",
@@ -92,7 +92,7 @@
      ],
      [
       "Read-only connections",
-      "Some tools, including Swift Explorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
+      "Some tools, including Just Another Explorer, let you connect a wallet to read it. A read-only connection never asks for a signature and cannot move anything. You can still browse any address without connecting at all."
      ]
     ],
     "diagram": "wallet"
@@ -135,7 +135,7 @@
      ],
      [
       "Checking one yourself",
-      "On Swift Explorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
+      "On Just Another Explorer a transaction page shows the short explanation, a tick list, the money flow, the before-and-after value, and every instruction and balance change underneath. That is the same data anyone can check directly on the chain."
      ]
     ],
     "diagram": "transaction"
@@ -179,7 +179,7 @@
      ],
      [
       "Why the number matters",
-      "Solana runs on independent validators, not one company’s servers. On Swift Explorer you can see who they are, how much stake each holds, and how many together could halt the network. More validators in more places is healthier."
+      "Solana runs on independent validators, not one company’s servers. On Just Another Explorer you can see who they are, how much stake each holds, and how many together could halt the network. More validators in more places is healthier."
      ]
     ]
    },
@@ -214,7 +214,7 @@
     "sections": [
      [
       "About two days",
-      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on Swift Explorer’s network page."
+      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on Just Another Explorer’s network page."
      ],
      [
       "Why it exists",
@@ -238,7 +238,7 @@
      ],
      [
       "Transactions per second",
-      "TPS is the number of transactions the network processes each second. On Solana it rises and falls with demand, from a few hundred in quiet moments to several thousand when busy. Swift Explorer shows a live figure and a chart of the last hour."
+      "TPS is the number of transactions the network processes each second. On Solana it rises and falls with demand, from a few hundred in quiet moments to several thousand when busy. Just Another Explorer shows a live figure and a chart of the last hour."
      ],
      [
       "How long until it is final",
@@ -265,7 +265,7 @@
      ],
      [
       "Once it arrives",
-      "The SOL and tokens are yours: only your seed phrase can move them. You can look up your address on SwiftExplorer any time to see what it holds and what it has been doing."
+      "The SOL and tokens are yours: only your seed phrase can move them. You can look up your address on Just Another Explorer any time to see what it holds and what it has been doing."
      ]
     ]
    }
@@ -310,7 +310,7 @@
      ],
      [
       "Who can mint or freeze",
-      "The mint account records whether anyone can create more tokens or freeze token accounts. If those powers have not been given up, more tokens could be issued or yours could be frozen. Swift Explorer’s safety checks show this for every token."
+      "The mint account records whether anyone can create more tokens or freeze token accounts. If those powers have not been given up, more tokens could be issued or yours could be frozen. Just Another Explorer’s safety checks show this for every token."
      ],
      [
       "Where to see it",
@@ -356,7 +356,7 @@
      ],
      [
       "In an explorer",
-      "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. Swift Explorer’s money flow draws exactly that."
+      "A swap shows as one token leaving your wallet and another arriving, usually in the same transaction. Just Another Explorer’s money flow draws exactly that."
      ]
     ],
     "diagram": "swap"
@@ -406,7 +406,7 @@
     "figures": [
      {
       "src": "learn/learn-failed.png",
-      "alt": "A failed swap on Swift Explorer showing a red cross for the reason and an information row for the fee.",
+      "alt": "A failed swap on Just Another Explorer showing a red cross for the reason and an information row for the fee.",
       "caption": "A real failed swap.",
       "marks": [
        {
@@ -499,7 +499,7 @@
      ],
      [
       "What to look at",
-      "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On Swift Explorer all of this is on the token page. None of it is financial advice."
+      "Before buying any token, check its safety page: can new tokens be minted, can your tokens be frozen, is it on a verified list, and how much do the top ten holders own. On Just Another Explorer all of this is on the token page. None of it is financial advice."
      ]
     ]
    },
@@ -582,7 +582,7 @@
      ],
      [
       "Getting rent back",
-      "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on Swift Explorer shows how many empty accounts you have and how much they hold."
+      "When a token account is empty it can be closed, which returns its deposit to you. Your wallet page on Just Another Explorer shows how many empty accounts you have and how much they hold."
      ],
      [
       "Priority fees",
@@ -640,7 +640,7 @@
      ],
      [
       "Clean up permissions",
-      "Look at your wallet check on Swift Explorer for token delegates that can spend your tokens. Remove any you do not recognise inside your own wallet or a revoke tool you trust."
+      "Look at your wallet check on Just Another Explorer for token delegates that can spend your tokens. Remove any you do not recognise inside your own wallet or a revoke tool you trust."
      ]
     ]
    },
@@ -655,11 +655,11 @@
      ],
      [
       "How to check",
-      "Open your wallet on Swift Explorer and look at the wallet check. It lists token delegates with an amount left to spend."
+      "Open your wallet on Just Another Explorer and look at the wallet check. It lists token delegates with an amount left to spend."
      ],
      [
       "How to remove one",
-      "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. Swift Explorer only reads and never asks you to sign."
+      "Use the revoke option in your own wallet, or a revoke tool you already trust. Read what you are signing. Just Another Explorer only reads and never asks you to sign."
      ],
      [
       "What this does not cover",
@@ -686,7 +686,7 @@
      ],
      [
       "What helps here",
-      "Swift Explorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
+      "Just Another Explorer flags tiny transfers and look-alike addresses it finds, and lets you give nicknames to addresses you know. It will not catch every case."
      ]
     ]
    },
@@ -697,7 +697,7 @@
     "sections": [
      [
       "A curated list",
-      "Solana has no official registry of tokens. Swift Explorer marks a token as verified when it appears on a public list maintained by a data provider. That shows someone has reviewed the token’s identity and details."
+      "Solana has no official registry of tokens. Just Another Explorer marks a token as verified when it appears on a public list maintained by a data provider. That shows someone has reviewed the token’s identity and details."
      ],
      [
       "It is not a guarantee",
@@ -705,7 +705,7 @@
      ],
      [
       "What else to check",
-      "Treat verification as one box among several. Look at whether the supply can be increased, whether tokens can be frozen, who holds the largest share, and how much trading there is. Swift Explorer shows each of these on the token page."
+      "Treat verification as one box among several. Look at whether the supply can be increased, whether tokens can be frozen, who holds the largest share, and how much trading there is. Just Another Explorer shows each of these on the token page."
      ]
     ]
    },
@@ -724,7 +724,7 @@
      ],
      [
       "What you can do",
-      "Check the holder list and safety checks before buying. Start small. Understand that on a blockchain there is no one to call to get your money back. Swift Explorer shows the top holders and the token’s authorities on every token page."
+      "Check the holder list and safety checks before buying. Start small. Understand that on a blockchain there is no one to call to get your money back. Just Another Explorer shows the top holders and the token’s authorities on every token page."
      ]
     ]
    },
@@ -739,7 +739,7 @@
      ],
      [
       "Read the safety checks",
-      "On the token page, Swift Explorer lists what the mint allows: whether more tokens can be created, whether your tokens can be frozen, and any special features like transfer fees. It also says whether the token is on a verified list."
+      "On the token page, Just Another Explorer lists what the mint allows: whether more tokens can be created, whether your tokens can be frozen, and any special features like transfer fees. It also says whether the token is on a verified list."
      ],
      [
       "Look at the holders",
@@ -774,21 +774,21 @@
      ],
      [
       "What helps",
-      "Keep a separate wallet for experiments, with only a little SOL. Bookmark the sites you use. Check your token permissions on SwiftExplorer, remove anything you do not recognise, and remember that no one can reverse a transfer once it is sent."
+      "Keep a separate wallet for experiments, with only a little SOL. Bookmark the sites you use. Check your token permissions on Just Another Explorer, remove anything you do not recognise, and remember that no one can reverse a transfer once it is sent."
      ]
     ]
    }
   ]
  },
  {
-  "category": "Using Swift Explorer",
-  "slug": "using-swift-explorer",
+  "category": "Using Just Another Explorer",
+  "slug": "using-just-another-explorer",
   "blurb": "How the pages are laid out and what the explorer can and cannot tell you.",
   "articles": [
    {
     "slug": "read-a-transaction",
     "title": "How to read a transaction page",
-    "summary": "What each part of a Swift Explorer transaction shows.",
+    "summary": "What each part of a Just Another Explorer transaction shows.",
     "sections": [
      [
       "The short line",
@@ -810,8 +810,8 @@
     "figures": [
      {
       "src": "learn/learn-tx.png",
-      "alt": "A Swift Explorer transaction card with a short summary above a tick list.",
-      "caption": "A real transaction on Swift Explorer.",
+      "alt": "A Just Another Explorer transaction card with a short summary above a tick list.",
+      "caption": "A real transaction on Just Another Explorer.",
       "marks": [
        {
         "x": 95.6,
@@ -861,7 +861,7 @@
     "figures": [
      {
       "src": "learn/learn-failed.png",
-      "alt": "A failed swap on Swift Explorer showing a red cross for the reason and an information row for the fee.",
+      "alt": "A failed swap on Just Another Explorer showing a red cross for the reason and an information row for the fee.",
       "caption": "A real failed swap.",
       "marks": [
        {
@@ -893,7 +893,7 @@
      ],
      [
       "Wallet check",
-      "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and Swift Explorer only reads."
+      "This lists any token permissions that let another address spend tokens from the wallet, and any empty token accounts holding a rent deposit you could get back. A clean check does not prove a wallet is safe, and Just Another Explorer only reads."
      ],
      [
       "Recap and following the money",

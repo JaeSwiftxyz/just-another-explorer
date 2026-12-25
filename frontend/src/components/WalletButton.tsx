@@ -106,7 +106,7 @@ export default function WalletButton() {
                 ))}
               </div>
             )}
-            <p className="muted small">Read-only connection: Swift Explorer never asks for a signature or a transaction.</p>
+            <p className="muted small">Read-only connection: Just Another Explorer never asks for a signature or a transaction.</p>
           </div>
         </div>
       )}

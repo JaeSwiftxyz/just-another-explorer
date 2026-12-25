@@ -12,7 +12,7 @@ const RPC_ENDPOINTS = [
 ];
 const RPC_TIMEOUT_S = 12;
 const RPC_CACHE_CAP = 50 * 1024 * 1024;
-const USER_AGENT = 'swift-explorer/2.0 (+https://jaeswift.xyz/explorer)';
+const USER_AGENT = 'just-another-explorer/2.0 (+https://jaeswift.xyz/explorer)';
 
 function rpc_cache_dir(): string
 {
@@ -23,7 +23,7 @@ function rpc_cache_dir(): string
 function rpc_endpoints(): array
 {
     $url = getenv('SX_RPC_URL') ?: '';
-    $file = '/var/lib/swift-explorer/rpc.json';
+    $file = '/var/lib/just-another-explorer/rpc.json';
     if ($url === '' && is_readable($file)) {
         $url = (string) (json_decode((string) file_get_contents($file), true)['url'] ?? '');
     }

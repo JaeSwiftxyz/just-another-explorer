@@ -22,7 +22,7 @@ function og_default_card(string $label = 'Solana explorer'): array
         'label' => $label,
         'title' => 'Explore Solana.',
         'subtitle' => 'Transactions, wallets, tokens, blocks and the network, with plain-English explanations.',
-        'share' => 'Swift Explorer — Solana explorer.',
+        'share' => 'Just Another Explorer — Solana explorer.',
     ];
 }
 
@@ -160,35 +160,35 @@ function og_meta_tags(array $route, array $server): string
     $kind = in_array($type, ['tx', 'address', 'token', 'validator', 'block'], true) ? $type : 'home';
     $card = $kind === 'home' ? og_default_card() : og_card_data($kind, $id);
     if ($type === 'network') {
-        $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — Swift Explorer'];
+        $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — Just Another Explorer'];
     }
     if ($type === 'learn' && $id === 'glossary') {
-        $card = ['label' => 'Glossary', 'title' => 'Solana glossary', 'subtitle' => 'The words used across the Swift Explorer guides, in plain English.', 'share' => 'Solana glossary'];
+        $card = ['label' => 'Glossary', 'title' => 'Solana glossary', 'subtitle' => 'The words used across the Just Another Explorer guides, in plain English.', 'share' => 'Solana glossary'];
     }
     if ($type === 'learn' && $id !== 'glossary') {
         $article = learn_articles()[$id] ?? ['title' => 'Learn Solana', 'summary' => 'Short, plain answers about Solana.'];
         $card = ['label' => 'Learn', 'title' => $article['title'], 'subtitle' => $article['summary'], 'share' => $article['title']];
     }
     if ($type === 'watchlist') {
-        $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — Swift Explorer'];
+        $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — Just Another Explorer'];
     }
     if ($type === 'check') {
-        $card = ['label' => 'Check', 'title' => 'Check before you sign', 'subtitle' => 'Paste a Solana transaction and see what it would do before you approve it.', 'share' => 'Check before you sign — Swift Explorer'];
+        $card = ['label' => 'Check', 'title' => 'Check before you sign', 'subtitle' => 'Paste a Solana transaction and see what it would do before you approve it.', 'share' => 'Check before you sign — Just Another Explorer'];
     }
     if ($type === 'compare') {
-        $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Swift Explorer'];
+        $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Just Another Explorer'];
     }
     $host = (string) ($server['HTTP_HOST'] ?? 'jaeswift.xyz');
     $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
     $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';
     $origin = $scheme . '://' . $host;
     $image = $kind === 'home' ? $origin . '/explorer/og/home.png' : $origin . '/explorer/og/' . $kind . '/' . rawurlencode($id) . '.png';
-    $title = $kind === 'home' ? (string) $card['share'] : (string) $card['share'] . ' · Swift Explorer';
+    $title = $kind === 'home' ? (string) $card['share'] : (string) $card['share'] . ' · Just Another Explorer';
     $desc = og_clean((string) $card['title'] . ' — ' . (string) $card['subtitle']);
     $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     return '<title>' . $e($title) . '</title>' . "\n"
         . '<meta name="description" content="' . $e($desc) . '">' . "\n"
-        . '<meta property="og:site_name" content="Swift Explorer">' . "\n"
+        . '<meta property="og:site_name" content="Just Another Explorer">' . "\n"
         . '<meta property="og:type" content="website">' . "\n"
         . '<meta property="og:title" content="' . $e($title) . '">' . "\n"
         . '<meta property="og:description" content="' . $e($desc) . '">' . "\n"

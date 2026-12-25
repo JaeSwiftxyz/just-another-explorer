@@ -14,7 +14,7 @@ const PUSH_HOSTS = '/^(fcm\.googleapis\.com|android\.googleapis\.com|[a-z0-9.-]+
 /** Kept outside the cache, which every deploy empties. */
 function alerts_dir(): string
 {
-    $dir = getenv('SX_ALERTS') ?: '/var/lib/swift-explorer/alerts';
+    $dir = getenv('SX_ALERTS') ?: '/var/lib/just-another-explorer/alerts';
     if (!is_dir($dir)) {
         @mkdir($dir, 0750, true);
     }

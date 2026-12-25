@@ -164,7 +164,7 @@ function Compared({ a, b }: { a: string; b: string }) {
 
 export default function ComparePage() {
   const { a = '', b = '' } = useParams();
-  usePageMeta('Compare two wallets · Swift Explorer', 'Two Solana wallets side by side: balances, tokens in common and money sent between them.');
+  usePageMeta('Compare two wallets · Just Another Explorer', 'Two Solana wallets side by side: balances, tokens in common and money sent between them.');
   return (
     <PageTransition>
       <h1>Compare two wallets</h1>

@@ -64,7 +64,7 @@ export default function AlertsPanel({ items }: { items: WatchItem[] }) {
       )}
       <p className="muted small">
         {!alertsPossible()
-          ? 'This browser cannot receive alerts. On an iPhone, add Swift Explorer to your home screen first and open it from there.'
+          ? 'This browser cannot receive alerts. On an iPhone, add Just Another Explorer to your home screen first and open it from there.'
           : wallets.length === 0
             ? 'Watch a wallet first: open it and press Watch.'
             : `Checked about every 30 seconds, so treat it as a heads-up and not a safety net: a fast price move can liquidate a trade before a message arrives. Liquidation alerts cover Jupiter Perps and GUM; 1000x does not publish its liquidation price.${all > ALERT_LIMIT ? ` Only the first ${ALERT_LIMIT} of your ${all} wallets are covered.` : ''}`}

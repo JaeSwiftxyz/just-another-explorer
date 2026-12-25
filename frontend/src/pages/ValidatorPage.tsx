@@ -67,7 +67,7 @@ function Facts({ data }: { data: Awaited<ReturnType<typeof fetchValidator>> }) {
 export default function ValidatorPage() {
   const { vote = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchValidator(vote), [vote]);
-  const title = data ? `${data.name !== '' ? data.name : shortId(data.vote)} · Validator · Swift Explorer` : 'Validator · Swift Explorer';
+  const title = data ? `${data.name !== '' ? data.name : shortId(data.vote)} · Validator · Just Another Explorer` : 'Validator · Just Another Explorer';
   usePageMeta(title, data ? `${data.share_pct.toFixed(2)}% of stake · ${data.commission}% commission on Solana.` : undefined);
 
   return (

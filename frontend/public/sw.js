@@ -9,7 +9,7 @@ async function show() {
     news = (await answer.json()).news;
   } catch {
     // browsers insist that every push shows something
-    news = [{ title: 'Swift Explorer', body: 'Something changed on a wallet you watch.', url: '/explorer/watchlist' }];
+    news = [{ title: 'Just Another Explorer', body: 'Something changed on a wallet you watch.', url: '/explorer/watchlist' }];
   }
   await Promise.all(news.map((n) => self.registration.showNotification(n.title, { body: n.body, icon: '/explorer/app/icon-192.png', tag: n.url, data: n.url })));
 }

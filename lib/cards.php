@@ -469,8 +469,8 @@ function card_draw(array $card): Card
     $c->box(0, 0, OG_WIDTH, OG_HEIGHT, 0.01, $c->colour('#1d2128'));
 
     $c->panel(64, 48, 44, 44, 13);
-    $c->text('S', 86, 79, 25, '#34d399', 'bold', 'center');
-    $c->text('Swift Explorer', 124, 78, 22, '#e8edf5');
+    $c->text('J', 86, 79, 25, '#34d399', 'bold', 'center');
+    $c->text('Just Another Explorer', 124, 78, 22, '#e8edf5');
     $c->text('jaeswift.xyz/explorer', 1136, 77, 17, '#8b95a8', 'mono', 'right');
 
     if ($card['draw'] === 'home') {

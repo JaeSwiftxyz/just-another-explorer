@@ -179,7 +179,7 @@ test('share cards render PNG bytes and meta tags point at the card', function ()
     assert_contains('property="og:image" content="https://jaeswift.xyz/explorer/og/home.png"', $meta);
     assert_contains('name="twitter:card" content="summary_large_image"', $meta);
     $txMeta = og_meta_tags(['type' => 'home', 'id' => ''], ['HTTP_HOST' => 'jaeswift.xyz', 'REQUEST_URI' => '/explorer/']);
-    assert_contains('Swift Explorer — Solana explorer', $txMeta);
+    assert_contains('Just Another Explorer — Solana explorer', $txMeta);
 });
 
 test('validator logos are proxied through the allowlisted logo cache', function (): void {

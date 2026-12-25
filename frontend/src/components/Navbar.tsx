@@ -34,9 +34,9 @@ export default function Navbar() {
     <header className="neu-raised nav">
       <Link to="/" className="brand">
         <span className="brand-mark" aria-hidden="true">
-          S
+          J
         </span>
-        Swift Explorer
+        Just Another Explorer
       </Link>
       <button
         type="button"

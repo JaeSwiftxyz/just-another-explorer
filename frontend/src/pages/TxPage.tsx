@@ -209,7 +209,7 @@ function Facts({ raw }: { raw: TxResponse }) {
           Shareable card
         </h2>
         <img src={`/explorer/og/tx/${tx.id}.png`} alt={`Share card for transaction ${shortId(tx.id)}`} loading="lazy" />
-        <a className="button" href={`/explorer/og/tx/${tx.id}.png`} download={`swift-explorer-tx-${shortId(tx.id)}.png`}>
+        <a className="button" href={`/explorer/og/tx/${tx.id}.png`} download={`just-another-explorer-tx-${shortId(tx.id)}.png`}>
           Download image
         </a>
       </section>
@@ -221,7 +221,7 @@ export default function TxPage() {
   const { id = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchTx(id), [id]);
   usePageMeta(
-    data ? `Transaction ${shortId(data.id)} · Swift Explorer` : 'Transaction · Swift Explorer',
+    data ? `Transaction ${shortId(data.id)} · Just Another Explorer` : 'Transaction · Just Another Explorer',
     data?.sentence.text !== '' && data?.sentence.text ? data.sentence.text : undefined,
   );
 

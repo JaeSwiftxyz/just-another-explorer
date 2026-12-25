@@ -62,7 +62,7 @@ export default function BlockPage() {
   const { slot = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchBlock(slot), [slot]);
   usePageMeta(
-    data && data.ok ? `Block #${data.slot} · Swift Explorer` : 'Block · Swift Explorer',
+    data && data.ok ? `Block #${data.slot} · Just Another Explorer` : 'Block · Just Another Explorer',
     data && data.ok ? `${data.tx_count} transactions · ${data.rewards} SOL rewards.` : undefined,
   );
 

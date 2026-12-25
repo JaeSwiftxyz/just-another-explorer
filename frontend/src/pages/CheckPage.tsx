@@ -86,7 +86,7 @@ export function CheckResult({ result }: { result: PrecheckResponse }) {
 }
 
 export default function CheckPage() {
-  usePageMeta('Check before you sign · Swift Explorer', 'Paste an unsigned Solana transaction and see in plain English what it would do.');
+  usePageMeta('Check before you sign · Just Another Explorer', 'Paste an unsigned Solana transaction and see in plain English what it would do.');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PrecheckResponse | null>(null);

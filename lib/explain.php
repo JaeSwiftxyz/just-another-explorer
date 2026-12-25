@@ -15,7 +15,7 @@ const LLM_INLINE_TIMEOUT_S = 10;
 function llm_config(?array $override = null): array
 {
     $config = ['api_key' => getenv('LLM_API_KEY') ?: '', 'base_url' => getenv('LLM_BASE_URL') ?: 'https://api.venice.ai/api/v1'];
-    $file = getenv('SX_LLM_FILE') ?: '/var/lib/swift-explorer/llm.json';
+    $file = getenv('SX_LLM_FILE') ?: '/var/lib/just-another-explorer/llm.json';
     if (!is_file($file)) {
         $file = __DIR__ . '/../data/llm.json';
     }

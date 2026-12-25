@@ -104,7 +104,7 @@ type SignAndSend = {
 };
 
 export default function SwapPage() {
-  usePageMeta('Swap · Swift Explorer', 'Swap one Solana token for another. Your wallet signs; we never hold your funds.');
+  usePageMeta('Swap · Just Another Explorer', 'Swap one Solana token for another. Your wallet signs; we never hold your funds.');
   const wallets = solanaWallets(useWallets());
   const wallet = wallets.find((w) => w.accounts.length > 0) ?? null;
   const account = wallet?.accounts[0] ?? null;
@@ -410,7 +410,7 @@ export default function SwapPage() {
         <p className="muted small swap-foot">Quotes come from several exchanges at once and can change until your wallet signs. Check the minimum received and the price impact before you confirm.</p>
       </div>
       {!shown && raw && quoting && <Skeleton lines={2} />}
-      <p className="swap-fee-note">Swift Explorer charges 0% fees on swaps.</p>
+      <p className="swap-fee-note">Just Another Explorer charges 0% fees on swaps.</p>
     </PageTransition>
   );
 }

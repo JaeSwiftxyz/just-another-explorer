@@ -1,5 +1,5 @@
 {
-  "name": "swift-explorer",
+  "name": "just-another-explorer",
   "version": "1.0.0",
   "scripts": {
     "test": "vitest run",
