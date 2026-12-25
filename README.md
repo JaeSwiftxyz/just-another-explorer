@@ -23,9 +23,9 @@ Press "Go live" on a wallet and new transactions slide in seconds after they lan
 
 You can ask a wallet a question in your own words, such as "when did it first buy BONK?", and get an answer worked out from its transactions. The time machine shows what a wallet held on any day and what it was worth. A weekly summary adds up what came in and went out and points out anything odd, and "what if it had held?" compares each sale with today's price.
 
-If you're not sure about something, paste it into the scam check: a token, a wallet, a transaction or a request to sign. It lists every warning sign it can find and never says anything is safe. Clean my wallet gets back SOL locked in empty accounts and removes old spending permissions; you sign, and it takes nothing. If you've been robbed, the hacked page tells you what to do first, follows the money, and writes a report for exchanges and the police.
+If you're not sure about something, paste it into the scam check: a token, a wallet, a transaction or a request to sign. It lists every warning sign it can find and never says anything is safe. Clean my wallet gets back SOL locked in empty accounts, refunds the part of older deposits that Solana no longer asks for, and removes old spending permissions. You sign, and it takes no fee. If you've been robbed, the hacked page tells you what to do first, follows the money, and writes a report for exchanges and the police.
 
-Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price. Its life story plays back the launch, first buyers, peak and worst fall. The holder map draws the biggest holders as bubbles and can link the ones that have paid each other.
+Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. If the token is a stock, such as Nvidia or SpaceX, it says who issued it, what you really own and how far the price is from the real share. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price. Its life story plays back the launch, first buyers, peak and worst fall. The holder map draws the biggest holders as bubbles and can link the ones that have paid each other.
 
 Just Another Explorer also shows you Solana itself, live. Watch new blocks arrive, see how many transactions the network is handling each second, and check how long is left in the current epoch. Explore the validators that keep Solana running, sort and filter them, and spin a globe showing where they are in the world. The homepage also features trending verified tokens and a transaction of the day, and the whale feed describes the biggest transfers in plain English as they happen.
 
@@ -77,7 +77,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 
 **Safety**
 - Scam check: paste a token, wallet, transaction or signing request and see every warning sign
-- Clean my wallet: close empty accounts and remove old spending permissions, signed by you
+- Clean my wallet: close empty accounts, get rent refunds on the ones you keep, and remove old spending permissions, with no fee and signed by you
 - I've been hacked: first steps, where the money went, and a report to send
 
 **Swaps**
@@ -88,6 +88,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 **Tokens and network**
 - Price charts from 24 hours to a year, safety checks, top holders and a holder map
 - A token's life story, from launch to today
+- Stock tokens, explained: what each issuer gives you, and each token's price against the real share
 - A whale feed in plain English
 - Price sparklines on trending tokens, and search from anywhere with ⌘K or Ctrl K
 - Live blocks, transactions per second, epoch countdown and a validator globe

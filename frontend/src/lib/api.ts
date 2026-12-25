@@ -348,7 +348,25 @@ export interface TokenResponse {
   holders_count: number | null;
   supply: string;
   decimals: number;
+  stock: Stock | null;
 }
+
+export type StockIssuer = 'xstocks' | 'backpack' | 'ondo' | 'prestocks' | 'tessera';
+export interface Stock {
+  mint: string;
+  token: TokenView;
+  issuer: StockIssuer;
+  listed: boolean;
+  ticker: string;
+  company: string;
+  price: number;
+  share: number;
+  gap: number;
+  holders: number;
+  volume: number;
+  liquidity: number;
+}
+export const fetchStocks = () => request<{ ok: true; stocks: Stock[] }>('/api/stocks');
 
 export interface NetworkResponse {
   ok: true;
@@ -825,15 +843,15 @@ export interface TraceResponse {
 export const fetchTrace = (id: string, signature: string) => request<TraceResponse>(`/api/trace/${encodeURIComponent(id)}/${encodeURIComponent(signature)}`);
 
 export interface CleanItem {
-  account: string;
-  do: 'close' | 'revoke';
+  key: string;
+  do: 'close' | 'refund' | 'revoke';
   token: TokenView;
   delegate: string;
   delegate_name: string;
   sol: string;
 }
 export const fetchClean = (id: string) => request<{ ok: true; items: CleanItem[]; total: number; sol: string; batch: number }>(`/api/address/${encodeURIComponent(id)}/clean`);
-export const buildClean = (owner: string, accounts: string[]) => post<{ ok: true; transaction: string; accounts: string[]; sol: string }>('/api/clean', { owner, accounts });
+export const buildClean = (owner: string, items: string[]) => post<{ ok: true; transaction: string; items: string[]; sol: string }>('/api/clean', { owner, items });
 
 export interface ScamResponse {
   ok: true;

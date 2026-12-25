@@ -570,7 +570,7 @@
      ],
      [
       "Things to watch",
-      "Outside market hours the token can trade above or below the real share price, and trading can be thin. Check the issuer, the mint address and how much is in the trading pools. None of this is financial advice."
+      "Outside market hours the token can trade above or below the real share price, and trading can be thin. Check the issuer, the mint address and how much is in the trading pools. The Stock tokens page here compares each token with its real share and says what each issuer gives you. None of this is financial advice."
      ]
     ]
    },
@@ -631,7 +631,7 @@
    {
     "slug": "reclaim-locked-sol",
     "title": "How to get back SOL locked in empty accounts",
-    "summary": "Safely closing empty token accounts, and the traps to avoid.",
+    "summary": "Closing empty token accounts, getting a rent refund on older ones, and the traps to avoid.",
     "sections": [
      [
       "Why the SOL is there",
@@ -639,7 +639,11 @@
      ],
      [
       "Closing them",
-      "Some wallets have a close or burn option that closes empty accounts and returns the deposit to you."
+      "Some wallets have a close or burn option that closes empty accounts and returns the deposit to you. Clean my wallet on this site does it too, and its fee is 0."
+     ],
+     [
+      "Rent refunds on accounts you still use",
+      "Solana cut the deposit for a standard token account from about 0.00204 SOL to 0.00075 SOL between September and December 2026, and two more cuts are planned. Accounts opened before that still hold the old amount. You can take back the spare part, about 0.0013 SOL for each older account, without closing it or moving your tokens."
      ],
      [
       "Beware of rent reclaim sites",

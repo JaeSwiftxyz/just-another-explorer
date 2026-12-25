@@ -22,7 +22,7 @@ function Pickable({ item, on, toggle, names }: { item: CleanItem; on: boolean; t
         <input type="checkbox" checked={on} onChange={toggle} />
         <TokenBadge token={item.token} />
         <span className="amount">
-          {item.do === 'close' ? <strong className="perp-up">+{item.sol} SOL</strong> : <span>{names[item.delegate] ?? (item.delegate_name || shortId(item.delegate))} can spend it</span>}
+          {item.do !== 'revoke' ? <strong className="perp-up">+{item.sol} SOL</strong> : <span>{names[item.delegate] ?? (item.delegate_name || shortId(item.delegate))} can spend it</span>}
         </span>
       </label>
     </motion.li>
@@ -41,8 +41,8 @@ function Cleaner({ owner }: { owner: string }) {
   if (error) return <ErrorPanel error={error} onRetry={reload} />;
   if (!data) return <Skeleton lines={5} />;
 
-  const items = data.items.filter((i) => !done.includes(i.account));
-  const picked = items.filter((i) => !skipped.includes(i.account));
+  const items = data.items.filter((i) => !done.includes(i.key));
+  const picked = items.filter((i) => !skipped.includes(i.key));
   const batch = picked.slice(0, data.batch);
   const sol = (list: CleanItem[]) => list.reduce((n, i) => n + Number(i.sol), 0).toLocaleString('en-US', { maximumFractionDigits: 6 });
   const toggle = (id: string) => setSkipped((s) => (s.includes(id) ? s.filter((v) => v !== id) : [...s, id]));
@@ -53,9 +53,9 @@ function Cleaner({ owner }: { owner: string }) {
     setProblem('');
     setSent('');
     try {
-      const built = await buildClean(owner, batch.map((i) => i.account));
+      const built = await buildClean(owner, batch.map((i) => i.key));
       setSent(await signAndSend(account, built.transaction));
-      setDone((d) => [...d, ...built.accounts]);
+      setDone((d) => [...d, ...built.items]);
     } catch (e) {
       setProblem(e instanceof ApiRequestError ? apiErrorMessage(e.code, e.status) : walletRefused(e) ? 'You cancelled it in your wallet. Nothing changed.' : 'The wallet did not finish. Check its history before trying again.');
     }
@@ -74,7 +74,7 @@ function Cleaner({ owner }: { owner: string }) {
           <ul className="clean-list">
             <AnimatePresence>
               {list.map((i) => (
-                <Pickable key={i.account} item={i} on={!skipped.includes(i.account)} toggle={() => toggle(i.account)} names={names} />
+                <Pickable key={i.key} item={i} on={!skipped.includes(i.key)} toggle={() => toggle(i.key)} names={names} />
               ))}
             </AnimatePresence>
           </ul>
@@ -132,26 +132,27 @@ function Cleaner({ owner }: { owner: string }) {
       </section>
       {group('revoke', 'Permissions to remove', 'These addresses can spend your tokens without asking again. Removing one never moves your tokens. If an app you still use needs it, the app will ask again.')}
       {group('close', 'Empty accounts to close', 'Each holds a small deposit of your SOL and no tokens. Closing it returns the deposit to this wallet. If you get that token again, the account is simply opened again.')}
+      {group('refund', 'Rent refunds', 'Solana asks for a deposit to hold each token, and it cut that deposit in September and December 2026. These older accounts still hold the old amount. This returns the spare part. Your tokens stay where they are and the accounts stay open.')}
       <section className="neu-raised card">
         <h2 className="label">What you will be signing</h2>
         <p>
-          Only “close account” and “revoke” instructions, on the accounts you tick, with every deposit going back to your own wallet. We run it on a Solana node first and do not show it to your wallet if it would fail. Your wallet shows it too: if it says anything is leaving besides the fee, cancel.
+          Only “close account”, “withdraw excess lamports” and “revoke” instructions, on the accounts you tick, with every bit of SOL going back to your own wallet. We run it on a Solana node first and do not show it to your wallet if it would fail. Your wallet shows it too: if it says anything is leaving besides the fee, cancel.
         </p>
-        <p className="muted small">We take nothing. The network fee is about 0.000005 SOL for each signature, plus anything your wallet adds.</p>
+        <p className="muted small">Our fee is 0. The network fee is about 0.000005 SOL for each signature, plus anything your wallet adds.</p>
       </section>
     </>
   );
 }
 
 export default function CleanPage() {
-  usePageMeta('Clean my wallet · Just Another Explorer', 'Get back SOL locked in empty token accounts and remove old spending permissions. You sign, we take nothing.');
+  usePageMeta('Clean my wallet · Just Another Explorer', 'Get rent refunds and SOL locked in empty token accounts, and remove old spending permissions. You sign, our fee is 0.');
   const { id } = useParams();
   const connected = solanaWallets(useWallets()).find((w) => w.accounts.length > 0)?.accounts[0]?.address;
   const owner = id ?? connected;
   return (
     <PageTransition>
       <h1>Clean my wallet</h1>
-      <p className="muted swap-intro">Get back SOL locked in empty accounts and remove old spending permissions.</p>
+      <p className="muted swap-intro">Get back SOL from empty accounts and old deposits, and remove old spending permissions. Our fee is 0.</p>
       {owner ? (
         <Cleaner key={owner} owner={owner} />
       ) : (

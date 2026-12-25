@@ -7,6 +7,7 @@ import SafetyPanel from '../components/SafetyPanel';
 import PriceChart from '../components/PriceChart';
 import Skeleton from '../components/Skeleton';
 import StatCard from '../components/StatCard';
+import StockPanel from '../components/StockPanel';
 import TokenBadge from '../components/TokenBadge';
 import TokenLife from '../components/TokenLife';
 import WatchButton from '../components/WatchButton';
@@ -51,6 +52,7 @@ function Facts({ data }: { data: TokenResponse }) {
           </motion.div>
         ))}
       </motion.div>
+      {data.stock && <StockPanel stock={data.stock} />}
       <SafetyPanel safety={data.safety} />
       <PriceChart mint={data.mint} />
       <TokenLife mint={data.mint} />

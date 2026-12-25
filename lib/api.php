@@ -401,7 +401,7 @@ function api_block(string $id, string $ip, ?callable $rpc = null, ?callable $exp
 }
 
 /** $jup($mint) returns one Jupiter token item or null. */
-function api_token(string $mint, string $ip, ?callable $rpc = null, ?callable $jup = null): array
+function api_token(string $mint, string $ip, ?callable $rpc = null, ?callable $jup = null, ?callable $stocks = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -438,6 +438,7 @@ function api_token(string $mint, string $ip, ?callable $rpc = null, ?callable $j
         'holders_count' => $item['holderCount'] ?? null,
         'supply' => $value['uiAmountString'] ?? sol_shift($supplyRaw, $decimals),
         'decimals' => $decimals,
+        'stock' => stock_for($mint, $item['tags'] ?? [], $stocks),
         'safety' => token_safety(is_array($info) ? $info : null, token_meta($mint) !== null, $item),
     ]);
 }

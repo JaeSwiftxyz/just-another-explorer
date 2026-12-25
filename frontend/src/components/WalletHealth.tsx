@@ -43,7 +43,7 @@ export default function WalletHealth({ address, names }: { address: AddressRespo
 
       <h3>Locked SOL</h3>
       {empty.count === 0 ? (
-        <p>No empty token accounts, so nothing to get back.</p>
+        <p>No empty token accounts.</p>
       ) : (
         <p>
           <strong>
@@ -53,14 +53,12 @@ export default function WalletHealth({ address, names }: { address: AddressRespo
         </p>
       )}
       <p className="muted small">
-        <Link to="/learn/reclaim-locked-sol">How it works</Link>
+        Older accounts may be due a rent refund too. <Link to="/learn/reclaim-locked-sol">How it works</Link>
       </p>
       <p className="health-actions">
-        {(empty.count > 0 || permissions.length > 0) && (
-          <Link to={`/clean/${address.id}`} className="button primary">
-            Clean this wallet
-          </Link>
-        )}
+        <Link to={`/clean/${address.id}`} className={empty.count > 0 || permissions.length > 0 ? 'button primary' : 'button'}>
+          Clean this wallet
+        </Link>
         <Link to={`/hacked/${address.id}`} className="button">
           Money missing?
         </Link>

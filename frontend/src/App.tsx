@@ -15,6 +15,7 @@ import LapPage from './pages/LapPage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
 import ReceiptPage from './pages/ReceiptPage';
+import StocksPage from './pages/StocksPage';
 import ScamPage from './pages/ScamPage';
 import SearchPage from './pages/SearchPage';
 import SwapPage from './pages/SwapPage';
@@ -61,6 +62,7 @@ function AppRoutes() {
         <Route path="/scam-check/:id?" element={<ScamPage />} />
         <Route path="/clean/:id?" element={<CleanPage />} />
         <Route path="/hacked/:id?" element={<HackedPage />} />
+        <Route path="/stocks" element={<StocksPage />} />
         <Route path="/whales" element={<WhalesPage />} />
         <Route path="/receipt/:id" element={<ReceiptPage />} />
         <Route path="/search" element={<SearchPage />} />
@@ -88,6 +90,7 @@ export default function App() {
               <Link to="/clean">Clean my wallet</Link>
               <Link to="/hacked">I’ve been hacked</Link>
               <Link to="/whales">Whale feed</Link>
+              <Link to="/stocks">Stock tokens</Link>
               <Link to="/compare">Compare wallets</Link>
               <Link to="/watchlist">Alerts</Link>
             </nav>
