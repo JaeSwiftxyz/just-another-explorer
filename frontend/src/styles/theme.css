@@ -831,7 +831,7 @@ h1.row { flex-wrap: wrap; gap: 12px; }
    filter on .nav itself would cut off the wallet dialog and search menu inside it */
 .nav::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); pointer-events: none; }
 body { overflow-x: clip; }
-@media (max-width: 999px) { .nav { position: relative; } }
+@media (max-width: 1099px) { .nav { position: relative; } }
 
 .nickname, .nickname-form .button { font-size: 12.5px; font-family: var(--font-ui); letter-spacing: 0; }
 .nickname-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1040,9 +1040,10 @@ body { overflow-x: clip; }
 .perp-down { color: var(--down); font-family: var(--font-mono); }
 @media (max-width: 560px) { .perp-row { grid-template-columns: auto 1fr; } .perp-right { grid-column: 1 / -1; align-items: flex-start; text-align: left; } }
 
-/* navbar: single row on desktop; the search opens as a small overlay instead of crowding the bar */
-.nav { gap: 10px 14px; }
-.links { gap: 16px; }
+/* navbar: one row on desktop; the menu takes over below 1100px; search opens as a small overlay */
+.nav { gap: 10px 12px; flex-wrap: nowrap; }
+.brand, .links, .wallet-connected, .theme-controls { flex-shrink: 0; white-space: nowrap; }
+.links { gap: 14px; }
 .nav-search { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 0; color: var(--ink); background: var(--stat-bg); box-shadow: var(--btn-shadow, none); cursor: pointer; }
 .nav-search svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .nav-search:hover { color: var(--accent); }
@@ -1050,7 +1051,8 @@ body { overflow-x: clip; }
 .search-panel { width: min(640px, 100%); padding: 14px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 8px; }
 .search-panel .search, .search-panel .search.compact { width: 100%; }
 .search-close { align-self: flex-end; }
-@media (max-width: 999px) {
+@media (max-width: 1099px) {
+  .nav { flex-wrap: wrap; }
   .menu { display: block; }
   .links { display: none; order: 1; width: 100%; flex-direction: column; gap: 12px; }
   .links.open { display: flex; }

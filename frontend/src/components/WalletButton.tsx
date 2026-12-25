@@ -32,8 +32,17 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
 function DisconnectButton({ wallet }: { wallet: UiWallet }) {
   const [disconnecting, disconnect] = useDisconnect(wallet);
   return (
-    <button type="button" className="button" disabled={disconnecting} onClick={() => void disconnect()}>
-      Disconnect
+    <button
+      type="button"
+      className="button icon"
+      disabled={disconnecting}
+      onClick={() => void disconnect()}
+      aria-label="Disconnect wallet"
+      title="Disconnect wallet"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v8M7.2 6.6a8 8 0 1 0 9.6 0" />
+      </svg>
     </button>
   );
 }
