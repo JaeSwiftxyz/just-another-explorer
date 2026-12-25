@@ -1097,7 +1097,7 @@ body { overflow-x: clip; }
 .neu-raised.tile:hover,
 .example-slide:hover,
 .recap-grid li:hover {
-  background-color: color-mix(in srgb, var(--panel-bg) 98%, #fff);
+  background-color: color-mix(in srgb, var(--panel-bg) 99%, #fff);
   box-shadow: 0 12px 24px -14px rgba(0, 0, 0, .6);
   transform: translateY(-1px);
 }
