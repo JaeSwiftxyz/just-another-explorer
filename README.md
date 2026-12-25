@@ -3,7 +3,7 @@
 
 Every transaction on Solana is public, but that doesn't mean you can read it. Open one in a typical blockchain explorer and you get long strings of letters and numbers, program names and raw instructions. Just Another Explorer was built to fix that. Paste in a transaction, wallet address, token or block number, and it tells you what happened in normal sentences. The full on-chain details are still underneath, so you can check everything for yourself.
 
-[![Just Another Explorer: a wallet address, a question answered, a wallet rewound to an earlier day, a token's life story, then a wall of every screen changing theme](media/video-preview.gif)](media/just-another-explorer-video.mp4)
+[![They said it's just another explorer: a fast edit of the app as a translator, a lie detector and a whale watcher, with a receipt printing and tearing off](media/aura-preview.gif)](media/just-another-explorer-aura.mp4)
 
 Transactions are the heart of it. Just Another Explorer writes a short explanation of who sent what, who received it and what it cost, with every wallet and token clickable. If you're new to crypto, press "Explain like I'm new" and it rewrites the explanation in everyday words, explaining terms as it goes. Below that, an animated money flow shows tokens moving from one wallet to another, so you can follow a swap at a glance. You can also see what the amounts were worth when the transaction happened, next to what they're worth today. Press replay to watch the whole transaction full screen, one transfer at a time, with the wallet's balance changing as the coins land.
 
