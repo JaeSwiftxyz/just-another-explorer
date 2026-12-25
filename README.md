@@ -17,6 +17,10 @@ Look up any wallet and you'll see its SOL balance, its tokens, an estimated tota
 
 Every wallet also gets two 15 second films. Victory Lap shows its best moments and Walk of Shame shows its worst, with music and moving charts, all made from its real history. Your own browser draws the film and turns it into a video you can download and share.
 
+Just Another Trading Card turns a wallet into a card with six real numbers and an animal that matches how it behaves: a cat for one that keeps getting liquidated, an owl for an old hand, a robot for one that never seems to sleep. Play it against any other wallet, and the higher number wins each round.
+
+![Two wallets as trading cards, an owl and a bear, played against each other over six rounds](media/trading-cards.png)
+
 Full history goes back to a wallet's first day. Filter it by swaps, payments in, payments out or failures, by date, by token or by the other wallet, then download the result as a CSV for a spreadsheet. If a wallet has staked SOL, you can see which validators hold it, whether it's earning, and what it earned in recent epochs. Names ending in .sns work in search and the wallet tools too.
 
 Press "Go live" on a wallet and new transactions slide in seconds after they land, with coins flying in and out as the total changes. Profit and loss shows what each token cost, what it's worth now and what was made from selling, worked out from the wallet's newest transactions. You can also put two wallets side by side to see what they both hold and whether they've paid each other recently.
@@ -67,6 +71,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 - Profit and loss by token, from the newest 400 transactions
 - A year in review
 - Victory Lap and Walk of Shame: two 15 second films of a wallet's best and worst moments, to download as a video
+- Just Another Trading Card: any wallet as a card, to download or play against another wallet
 - Ask this wallet: questions in plain words, answered from its transactions
 - Time machine: what it held on any day
 - A weekly summary, with anything odd pointed out

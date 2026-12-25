@@ -20,6 +20,12 @@ export default function LapButtons({ address }: { address: string }) {
     <div className="lap-buttons">
       <LapLink address={address} mode="hype" />
       <LapLink address={address} mode="roast" />
+      <Link to={`/card/${address}`} className="button lap-button trade">
+        <svg viewBox="0 0 11 12" aria-hidden="true">
+          <path d="M1.500 0h8A1.500 1.500 0 0 1 11 1.500v9A1.500 1.500 0 0 1 9.500 12h-8A1.500 1.500 0 0 1 0 10.500v-9A1.500 1.500 0 0 1 1.500 0zm.500 2v4h7V2z" />
+        </svg>
+        Trading card
+      </Link>
     </div>
   );
 }

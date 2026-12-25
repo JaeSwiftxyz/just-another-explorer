@@ -34,8 +34,8 @@ export interface LapScript {
 }
 
 const DAY = 86400;
-const count = (n: number) => Math.round(n).toLocaleString('en-US');
-const money = (n: number) => {
+export const count = (n: number) => Math.round(n).toLocaleString('en-US');
+export const money = (n: number) => {
   const v = Math.abs(n);
   if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
   if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
@@ -51,7 +51,7 @@ const clock = (t: number) => new Date(t * 1000).toISOString().slice(11, 19);
 const HYPE = ['WINNER', 'CHAD', 'WHALE', 'GENIUS', 'SNIPER', 'MENACE', 'APE', 'BOSS', 'WIZARD', 'SAVAGE', 'GOAT', 'KILLER', 'ICON', 'MONSTER', 'DIAMONDHAND', 'LEGEND'];
 const ROAST = ['FOOL', 'BAGHOLDER', 'CLOWN', 'DEGEN', 'TOURIST', 'MUPPET', 'DONUT', 'GAMBLER', 'PLONKER', 'DIP BUYER', 'MELT', 'NOOB', 'MUG', 'EXIT LIQUIDITY', 'JEET', 'PAPERHAND'];
 
-function lasted(secs: number): string {
+export function lasted(secs: number): string {
   if (secs < 1) return 'IN ONE SECOND.';
   const [n, unit] = secs < 120 ? [secs, 'SECOND'] : secs < 7200 ? [secs / 60, 'MINUTE'] : secs < 2 * DAY ? [secs / 3600, 'HOUR'] : [secs / DAY, 'DAY'];
   return `IN ${plural(Math.floor(n), unit)}.`;
