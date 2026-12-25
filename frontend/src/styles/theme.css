@@ -1074,7 +1074,10 @@ body { overflow-x: clip; }
 /* panels lighten, lift and glow at the edge on hover */
 .stat,
 .story-facts li,
-.neu-raised.card {
+.neu-raised.card,
+.neu-raised.tile,
+.example-slide,
+.recap-grid li {
   --panel-bg: var(--card-bg);
   transition: transform .22s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
@@ -1082,7 +1085,10 @@ body { overflow-x: clip; }
 .story-facts li { --panel-bg: var(--stat-bg); }
 .stat:hover,
 .story-facts li:hover,
-.neu-raised.card:hover {
+.neu-raised.card:hover,
+.neu-raised.tile:hover,
+.example-slide:hover,
+.recap-grid li:hover {
   background-color: color-mix(in srgb, var(--panel-bg) 88%, #fff);
   border-color: color-mix(in srgb, var(--accent) 65%, transparent);
   box-shadow:
@@ -1094,7 +1100,10 @@ body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .stat:hover,
   .story-facts li:hover,
-  .neu-raised.card:hover { transform: none; }
+  .neu-raised.card:hover,
+  .neu-raised.tile:hover,
+  .example-slide:hover,
+  .recap-grid li:hover { transform: none; }
 }
 
 /* network page: health strip, slot bars, leaders, client split */
