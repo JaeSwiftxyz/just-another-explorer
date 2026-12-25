@@ -22,6 +22,8 @@ const signed = (move: { amount: string; direction: 'in' | 'out' }) =>
   `${move.direction === 'out' ? '−' : '+'}${move.amount}`;
 
 const WSOL = 'So11111111111111111111111111111111111111112';
+const solAmount = (lamports: number) => (lamports / 1e9).toLocaleString('en-US', { maximumFractionDigits: 9 });
+const tinyUsd = (value: number | null) => (value === null ? '' : value < 0.01 ? ` ($${value.toFixed(6).replace(/0+$/, '').replace(/\.$/, '')})` : ` (${formatUsd(value)})`);
 
 function sentenceContext(tx: TxResponse) {
   const tokens: Record<string, string> = { SOL: WSOL };
@@ -53,6 +55,55 @@ function Facts({ raw }: { raw: TxResponse }) {
       <ValuePanels values={tx.values} time={tx.time} />
       <TxStory steps={tx.story} names={names} fee={tx.fee} />
       <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} />
+      {tx.net_changes && tx.net_changes.length > 0 && (
+        <section className="neu-raised card net-changes" aria-label="Wallet net change">
+          <h2 className="label">Wallet net change</h2>
+          <ul className="rows">
+            {tx.net_changes.map((change) => (
+              <li key={change.address} className="row">
+                <Link to={`/address/${change.address}`} className="mono hl address">
+                  {named(change.address)}
+                </Link>
+                <span className="amount">
+                  {change.sol_delta !== '0' && `${change.sol_delta} SOL`}
+                  {change.usd !== null && (
+                    <span className={change.usd >= 0 ? 'usd perp-up' : 'usd perp-down'}>
+                      {' '}
+                      {change.usd >= 0 ? '+' : '−'}
+                      {formatUsd(Math.abs(change.usd))}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">What each signer's balance changed by in this transaction, valued at the time. Fees are included.</p>
+        </section>
+      )}
+      {tx.fee_check && (
+        <section className="neu-raised card fee-check" aria-label="Fee check">
+          <h2 className="label">Fee check</h2>
+          <p>
+            <strong>{solAmount(tx.fee_check.lamports)} SOL</strong>
+            {tinyUsd(tx.fee_usd)} — {tx.fee_check.priority_lamports === 0 ? (
+              <>the base fee only, with no priority fee.</>
+            ) : (
+              <>
+                base fee {solAmount(tx.fee_check.base_lamports)} SOL plus a priority fee of {solAmount(tx.fee_check.priority_lamports)} SOL
+                {tinyUsd(tx.fee_check.priority_usd)} ({tx.fee_check.priority_pct}% of the fee).
+              </>
+            )}
+          </p>
+          {tx.fee_check.typical && (
+            <p className="muted small">
+              A typical swap right now pays a total of low {solAmount(tx.fee_check.typical.lamports.low)} SOL · medium{' '}
+              {solAmount(tx.fee_check.typical.lamports.medium)} SOL · high {solAmount(tx.fee_check.typical.lamports.high)} SOL
+              {tx.fee_check.typical.usd.medium !== null && ` (${tinyUsd(tx.fee_check.typical.usd.medium).trim().replace(/[()]/g, '')} at medium)`}, including the base fee on{' '}
+              {tx.fee_check.typical.cu.toLocaleString('en-US')} compute units.
+            </p>
+          )}
+        </section>
+      )}
 
       <h2 className="label">Details</h2>
       <Fields
@@ -62,8 +113,11 @@ function Facts({ raw }: { raw: TxResponse }) {
           ['Slot', tx.slot],
           tx.time !== null && ['Time', utcTime(tx.time)],
           ['Outcome', tx.success ? 'confirmed' : `failed: ${tx.error}`],
+          ...(tx.fee_payer
+            ? [['Paid by', <Link key="payer" to={`/address/${tx.fee_payer}`} className="mono hl address">{named(tx.fee_payer)}</Link>] as [string, React.ReactNode]]
+            : []),
           [
-            'Signers',
+            'Signed by',
             <ul>
               {tx.signers.map((signer) => (
                 <li key={signer} className="row">
@@ -71,6 +125,7 @@ function Facts({ raw }: { raw: TxResponse }) {
                   <Link to={`/address/${signer}`} className="mono hl address">
                     {named(signer)}
                   </Link>
+                  {signer === tx.fee_payer && <span className="muted small">also paid the fee</span>}
                 </li>
               ))}
             </ul>,
@@ -146,6 +201,16 @@ function Facts({ raw }: { raw: TxResponse }) {
           <pre className="mono">{tx.log_tail.join('\n')}</pre>
         </details>
       )}
+
+      <section className="neu-raised card share-card" aria-labelledby="share-card-heading">
+        <h2 id="share-card-heading" className="label">
+          Shareable card
+        </h2>
+        <img src={`/explorer/og/tx/${tx.id}.png`} alt={`Share card for transaction ${shortId(tx.id)}`} loading="lazy" />
+        <a className="button" href={`/explorer/og/tx/${tx.id}.png`} download={`swift-explorer-tx-${shortId(tx.id)}.png`}>
+          Download image
+        </a>
+      </section>
     </>
   );
 }

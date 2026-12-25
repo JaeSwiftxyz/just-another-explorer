@@ -9,9 +9,9 @@ export default function WalletHealth({ address, names }: { address: AddressRespo
       <h2 id="health-heading" className="label">
         Wallet check
       </h2>
-      <h3>Token permissions</h3>
+      <h3>Token approvals</h3>
       {permissions.length === 0 ? (
-        <p>No token delegates found.</p>
+        <p>No token approvals found — no program is allowed to spend tokens from this wallet.</p>
       ) : (
         <>
           <p>

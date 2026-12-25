@@ -508,6 +508,73 @@ function api_prices_at(?int $time, array $mints, ?callable $fetcher = null): arr
     return $out;
 }
 
+/** What each signer's wallet gained or lost in this transaction, in SOL and in USD at the time. */
+function tx_net_changes(array $raw, array $facts, ?callable $history = null): array
+{
+    $result = is_array($raw['result'] ?? null) ? $raw['result'] : $raw;
+    $meta = $result['meta'] ?? [];
+    $message = $result['transaction']['message'] ?? [];
+    $keys = array_map(fn($k) => is_array($k) ? (string) ($k['pubkey'] ?? '') : (string) $k, $message['accountKeys'] ?? []);
+    $signers = $facts['signers'] ?? [];
+    if ($signers === []) {
+        return [];
+    }
+    $tokenDeltas = [];
+    $mints = [SOL_MINT];
+    foreach (['preTokenBalances' => -1, 'postTokenBalances' => 1] as $field => $sign) {
+        foreach (($meta[$field] ?? []) as $b) {
+            $owner = (string) ($b['owner'] ?? '');
+            if (!in_array($owner, $signers, true)) {
+                continue;
+            }
+            $mint = (string) ($b['mint'] ?? '');
+            $decimals = (int) ($b['uiTokenAmount']['decimals'] ?? 0);
+            $amount = (float) ($b['uiTokenAmount']['amount'] ?? 0) / (10 ** $decimals);
+            $tokenDeltas[$owner][$mint] = ($tokenDeltas[$owner][$mint] ?? 0.0) + $sign * $amount;
+        }
+    }
+    foreach ($tokenDeltas as $byMint) {
+        foreach ($byMint as $mint => $delta) {
+            if (abs($delta) > 1e-12) {
+                $mints[] = (string) $mint;
+            }
+        }
+    }
+    $prices = api_prices_at($facts['time'] ?? null, array_values(array_unique($mints)), $history);
+    $out = [];
+    foreach ($signers as $signer) {
+        $index = array_search($signer, $keys, true);
+        $lamports = $index === false ? 0 : (int) ($meta['postBalances'][$index] ?? 0) - (int) ($meta['preBalances'][$index] ?? 0);
+        $usd = 0.0;
+        $priced = true;
+        if ($lamports !== 0) {
+            $price = $prices[SOL_MINT] ?? null;
+            if ($price === null) {
+                $priced = false;
+            } else {
+                $usd += $lamports / 1e9 * $price;
+            }
+        }
+        foreach (($tokenDeltas[$signer] ?? []) as $mint => $delta) {
+            if (abs($delta) <= 1e-12) {
+                continue;
+            }
+            $price = $prices[$mint] ?? null;
+            if ($price === null) {
+                $priced = false;
+            } else {
+                $usd += $delta * $price;
+            }
+        }
+        $out[] = [
+            'address' => $signer,
+            'sol_delta' => sol_sol($lamports),
+            'usd' => $priced ? round($usd, 2) : null,
+        ];
+    }
+    return $out;
+}
+
 /** What the signer moved, priced at the time and today. Takes facts after token views are added. */
 function tx_values(array $facts, array $now, ?callable $history = null): array
 {

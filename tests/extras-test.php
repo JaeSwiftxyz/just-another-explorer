@@ -104,3 +104,40 @@ test('network and validators report history, epoch end and the halt count', func
     $body = api_validators(api_rpc_fake(['getVoteAccounts' => api_ok(['current' => [$v('a', 20), $v('b', 20), $v('c', 20), $v('d', 20), $v('e', 20)], 'delinquent' => []])]), fn() => [])['body'];
     assert_same(2, $body['halt_count']);
 });
+
+test('portfolio history walks recent transfers back from today', function (): void {
+    api_seed_tokens();
+    $holding = ['account' => ['data' => ['parsed' => ['info' => ['mint' => EX_USDC, 'tokenAmount' => ['amount' => '100000000', 'decimals' => 6]]]]]];
+    $calls = 0;
+    $rpc = function (string $method) use (&$calls, $holding): array {
+        if ($method === 'getAccountInfo') return api_ok(['value' => ['lamports' => 2000000000]]);
+        if ($method === 'getTokenAccountsByOwner') return api_ok(['value' => $calls++ === 0 ? [$holding] : []]);
+        return api_fail('x');
+    };
+    $enh = fn(string $id) => [
+        ['signature' => 's2', 'timestamp' => 1700000100, 'accountData' => [['account' => EX_ME, 'nativeBalanceChange' => -1000000000]], 'tokenTransfers' => []],
+        ['signature' => 's1', 'timestamp' => 1700000000, 'accountData' => [], 'tokenTransfers' => []],
+    ];
+    $prices = fn(string $url) => [SOL_MINT => ['usdPrice' => 50.0], EX_USDC => ['usdPrice' => 1.0]];
+    $out = api_portfolio_history(EX_ME, '10.9.9.50', $rpc, $prices, $enh, 1700000200);
+    assert_same(200, $out['status']);
+    assert_same([['t' => 1700000000, 'usd' => 250.0], ['t' => 1700000100, 'usd' => 250.0], ['t' => 1700000200, 'usd' => 200.0]], $out['body']['points']);
+    assert_same(['type' => 'api_portfolio', 'id' => EX_ME], route_for('/explorer/api/address/' . EX_ME . '/portfolio-history'));
+    assert_same(400, api_portfolio_history('nope', '10.9.9.51')['status']);
+    $none = api_portfolio_history(EX_ME, '10.9.9.52', $rpc, $prices, fn() => [], 1700000200);
+    assert_same(['ok' => true, 'points' => [], 'reason' => 'unavailable'], $none['body']);
+});
+
+test('history api returns trading form and frequent counterparties', function (): void {
+    api_seed_tokens();
+    $rpc = api_rpc_fake(['getSignaturesForAddress' => api_ok([['signature' => 's1']])]);
+    $enh = fn(string $id) => [[
+        'signature' => 's1', 'type' => 'SWAP',
+        'tokenTransfers' => [['mint' => EX_USDC, 'fromUserAccount' => EX_ME, 'toUserAccount' => EX_YOU, 'tokenAmount' => 1]],
+        'nativeTransfers' => [['fromUserAccount' => EX_YOU, 'toUserAccount' => EX_ME, 'amount' => 100]],
+    ]];
+    $out = api_history(EX_ME, '10.9.9.53', $rpc, fn() => [], $enh);
+    assert_same(200, $out['status']);
+    assert_same(['sampled' => 1, 'swaps' => 1, 'tokens_traded' => 1, 'closed_trades' => 0, 'wins' => 0, 'losses' => 0, 'total_usd' => 0.0, 'best_usd' => null, 'worst_usd' => null], $out['body']['trading']);
+    assert_same([['address' => EX_YOU, 'name' => '', 'count' => 1]], $out['body']['counterparties']);
+});

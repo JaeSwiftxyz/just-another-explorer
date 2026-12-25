@@ -191,7 +191,8 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     if (sol_detect($id)['type'] !== 'tx' || !sol_base58($id)) {
         return api_error(400, 'unknown');
     }
-    $found = api_facts('tx', $id, api_rpc($rpc));
+    $rpcFn = api_rpc($rpc);
+    $found = api_facts('tx', $id, $rpcFn);
     if (isset($found['error'])) {
         return $found['error'];
     }
@@ -231,6 +232,19 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     }
     unset($step);
     $facts['values'] = tx_values($facts, $priceMap, $history);
+    // what each signer's wallet gained or lost in this transaction, priced at the time
+    $facts['net_changes'] = isset($found['result']) ? tx_net_changes($found['result'], $facts, $history) : [];
+    $feeLamports = (int) ($found['result']['meta']['fee'] ?? 0);
+    $baseLamports = 5000 * max(1, (int) ($facts['signatures_required'] ?? 1));
+    $priorityLamports = max(0, $feeLamports - $baseLamports);
+    $facts['fee_check'] = [
+        'lamports' => $feeLamports,
+        'base_lamports' => $baseLamports,
+        'priority_lamports' => $priorityLamports,
+        'priority_usd' => $solPrice === null ? null : round($priorityLamports / 1e9 * $solPrice, 6),
+        'priority_pct' => $feeLamports > 0 ? round($priorityLamports / $feeLamports * 100, 1) : 0.0,
+        'typical' => api_priority_fees($rpcFn, $prices),
+    ];
     if (array_filter($facts['token_moves'], fn($m) => !$m['token']['known']) !== []) {
         $facts['warnings'][] = ['title' => 'Unverified token', 'detail' => 'A token here is not on Jupiter’s verified list. Anyone can create a token with any name.'];
     }
@@ -238,7 +252,7 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     $rent = rpc_call('getMinimumBalanceForRentExemption', [0], 86400);
     $facts['rent_min_lamports'] = ($rent['error'] ?? null) === null ? (int) $rent['result'] : null;
     if (($facts['perps']['action'] ?? '') === 'closed' || ($facts['perps']['action'] ?? '') === 'liquidated') {
-        $pnl = isset($found['result']) ? perps_1000x_pnl($found['result'], api_rpc($rpc), $history) : null;
+        $pnl = isset($found['result']) ? perps_1000x_pnl($found['result'], $rpcFn, $history) : null;
         if ($pnl !== null) {
             $facts['perps']['pnl'] = $pnl;
         }
@@ -393,7 +407,28 @@ function api_token(string $mint, string $ip, ?callable $rpc = null, ?callable $j
 }
 
 /** $price() returns ['usdPrice' => float, 'priceChange24h' => float] or null. */
-function api_network(?callable $rpc = null, ?callable $solToken = null): array
+const TARGET_SLOT_S = 0.2; // Solana produces about five slots a second
+const FEE_CU_ESTIMATE = 200000;
+
+/** Typical swap fee right now at low, medium and high priority, in lamports and USD. */
+function api_priority_fees(?callable $rpc = null, ?callable $prices = null): ?array
+{
+    $out = api_rpc($rpc)('getPriorityFeeEstimate', [['accountKeys' => [SOL_MINT], 'options' => ['priorityLevel' => 'Medium', 'includeAllPriorityFeeLevels' => true]]], 15);
+    $levels = $out['result']['priorityFeeLevels'] ?? null;
+    if (($out['error'] ?? null) !== null || !is_array($levels)) {
+        return null;
+    }
+    $sol = api_prices([SOL_MINT], $prices)[SOL_MINT] ?? null;
+    $lamports = [];
+    $usd = [];
+    foreach (['low', 'medium', 'high'] as $tier) {
+        $lamports[$tier] = 5000 + (int) ceil(max(0.0, (float) ($levels[$tier] ?? 0)) * FEE_CU_ESTIMATE / 1e6);
+        $usd[$tier] = $sol === null ? null : round($lamports[$tier] / 1e9 * $sol, 6);
+    }
+    return ['cu' => FEE_CU_ESTIMATE, 'lamports' => $lamports, 'usd' => $usd];
+}
+
+function api_network(?callable $rpc = null, ?callable $solToken = null, ?callable $prices = null): array
 {
     $rpc = api_rpc($rpc);
     $results = [];
@@ -407,13 +442,19 @@ function api_network(?callable $rpc = null, ?callable $solToken = null): array
     $epoch = $results['getEpochInfo'];
 
     $rates = [];
+    $slotHistory = [];
     $seconds = 0;
     $slots = 0;
     foreach ($results['getRecentPerformanceSamples'] as $sample) {
         if (($sample['samplePeriodSecs'] ?? 0) > 0) {
-            $rates[] = ($sample['numTransactions'] ?? 0) / $sample['samplePeriodSecs'];
-            $seconds += $sample['samplePeriodSecs'];
-            $slots += $sample['numSlots'] ?? 0;
+            $period = (float) $sample['samplePeriodSecs'];
+            $numSlots = (int) ($sample['numSlots'] ?? 0);
+            $rates[] = ($sample['numTransactions'] ?? 0) / $period;
+            $seconds += $period;
+            $slots += $numSlots;
+            if ($numSlots > 0) {
+                $slotHistory[] = round(max(0.0, 1 - $numSlots / ($period / TARGET_SLOT_S)) * 100, 1);
+            }
         }
     }
     $left = max(0, ($epoch['slotsInEpoch'] ?? 0) - ($epoch['slotIndex'] ?? 0));
@@ -423,13 +464,35 @@ function api_network(?callable $rpc = null, ?callable $solToken = null): array
     $sol = $solToken();
     $supply = is_array($sol) && is_numeric($sol['totalSupply'] ?? null) ? (string) $sol['totalSupply'] : null;
 
+    // optional extras: each stays null when its call fails, never failing the network page
+    $slotOut = $rpc('getSlot', [['commitment' => 'confirmed']], 3);
+    $latest = (int) ($slotOut['result'] ?? 0);
+    $lastBlockAge = null;
+    if (($slotOut['error'] ?? null) === null && $latest > 1) {
+        $blockTime = $rpc('getBlockTime', [$latest - 1], 3);
+        if (($blockTime['error'] ?? null) === null && is_numeric($blockTime['result'] ?? null)) {
+            $lastBlockAge = max(0, time() - (int) $blockTime['result']);
+        }
+    }
+    $inflationOut = $rpc('getInflationRate', [], TTL_NETWORK);
+    $inflation = ($inflationOut['error'] ?? null) === null && is_numeric($inflationOut['result']['total'] ?? null)
+        ? round((float) $inflationOut['result']['total'] * 100, 2)
+        : null;
+
     return api_ok_body([
         'slot' => (int) ($epoch['absoluteSlot'] ?? 0),
         'epoch' => (int) ($epoch['epoch'] ?? 0),
         'epoch_progress' => round(($epoch['slotIndex'] ?? 0) / max(1, $epoch['slotsInEpoch'] ?? 0) * 100, 2),
         'tps' => $rates === [] ? null : (int) round(array_sum(array_slice($rates, 0, 4)) / count(array_slice($rates, 0, 4))),
+        'tps_avg' => $rates === [] ? null : (int) round(array_sum($rates) / count($rates)),
         // oldest first, one point per sample
         'tps_history' => array_map(fn($r) => (int) round($r), array_reverse($rates)),
+        'slot_history' => array_reverse($slotHistory),
+        'slot_time_s' => $slots > 0 ? round($seconds / $slots, 3) : null,
+        'skipped_pct' => $slots > 0 ? round(max(0.0, 1 - $slots / ($seconds / TARGET_SLOT_S)) * 100, 1) : null,
+        'last_block_age_s' => $lastBlockAge,
+        'inflation_pct' => $inflation,
+        'fees' => api_priority_fees($rpc, $prices),
         'epoch_ends_in' => $slots > 0 ? (int) round($left * $seconds / $slots) : null,
         'supply' => $supply,
         'sol_price' => is_array($sol) ? ($sol['usdPrice'] ?? null) : null,
@@ -437,7 +500,55 @@ function api_network(?callable $rpc = null, ?callable $solToken = null): array
     ]);
 }
 
-function api_validators(?callable $rpc = null, ?callable $sw = null): array
+/** The validators producing the next few slots, named through the StakeWiz index. */
+function api_leaders(?callable $rpc = null, ?callable $sw = null): array
+{
+    $rpc = api_rpc($rpc);
+    $slotOut = $rpc('getSlot', [['commitment' => 'confirmed']], 2);
+    if (($slotOut['error'] ?? null) !== null) {
+        return api_rpc_error($slotOut['error']);
+    }
+    $start = (int) ($slotOut['result'] ?? 0) + 1;
+    $out = $rpc('getSlotLeaders', [$start, 16], 2);
+    if (($out['error'] ?? null) !== null) {
+        return api_rpc_error($out['error']);
+    }
+    $index = $sw !== null ? $sw() : validators_index();
+    $byIdentity = [];
+    foreach ($index as $vote => $meta) {
+        $identity = (string) ($meta['identity'] ?? '');
+        if ($identity !== '') {
+            $byIdentity[$identity] = [
+                'vote' => (string) $vote,
+                'name' => (string) ($meta['name'] ?? ''),
+                'logo' => ($meta['image'] ?? '') !== '' ? '/explorer/logo/validator/' . rawurlencode((string) $vote) : null,
+            ];
+        }
+    }
+    $leaders = [];
+    foreach (($out['result'] ?? []) as $identity) {
+        $identity = (string) $identity;
+        $last = $leaders === [] ? null : $leaders[count($leaders) - 1];
+        if ($last !== null && $last['identity'] === $identity) {
+            $leaders[count($leaders) - 1]['slots']++;
+            continue;
+        }
+        $info = $byIdentity[$identity] ?? null;
+        $leaders[] = [
+            'identity' => $identity,
+            'name' => $info['name'] ?? '',
+            'vote' => $info['vote'] ?? null,
+            'logo' => $info['logo'] ?? null,
+            'slots' => 1,
+        ];
+        if (count($leaders) >= 4) {
+            break;
+        }
+    }
+    return api_ok_body(['slot' => $start, 'leaders' => $leaders]);
+}
+
+function api_validators(?callable $rpc = null, ?callable $sw = null, ?int $now = null): array
 {
     $out = api_rpc($rpc)('getVoteAccounts', [['keepUnstakedDelinquents' => false]], TTL_VALIDATORS);
     if (($out['error'] ?? null) !== null) {
@@ -491,7 +602,21 @@ function api_validators(?callable $rpc = null, ?callable $sw = null): array
         }
     }
 
-    return api_ok_body(['total_stake' => sol_sol($total), 'total' => count($all), 'halt_count' => $halt, 'validators' => $validators]);
+    // stake share by client family, plus an hourly snapshot so the split can be shown over time
+    $families = [];
+    $totalSol = (float) sol_sol($total);
+    foreach ($validators as $v) {
+        $family = client_family($v['client']);
+        $families[$family] = ($families[$family] ?? 0.0) + (float) $v['stake_sol'];
+    }
+    arsort($families);
+    $clients = [];
+    foreach ($families as $name => $stake) {
+        $clients[] = ['name' => (string) $name, 'share_pct' => $totalSol > 0 ? round($stake / $totalSol * 100, 1) : 0.0];
+    }
+    $history = validator_client_history($clients, $now);
+
+    return api_ok_body(['total_stake' => sol_sol($total), 'total' => count($all), 'halt_count' => $halt, 'validators' => $validators, 'clients' => $clients, 'client_history' => $history]);
 }
 
 /** The newest produced blocks, for the homepage ticker. */

@@ -1,26 +1,62 @@
 import { motion } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import BlockTicker from '../components/home/BlockTicker';
 import ErrorPanel from '../components/ErrorPanel';
 import PageTransition from '../components/PageTransition';
+import PriceChart from '../components/PriceChart';
 import Skeleton from '../components/Skeleton';
 import StatCard from '../components/StatCard';
 import TpsChart from '../components/TpsChart';
 import ValidatorGlobe from '../components/ValidatorGlobe';
 import ValidatorTable from '../components/ValidatorTable';
-import { fetchNetwork, fetchValidators, type NetworkResponse, type ValidatorsResponse } from '../lib/api';
-import { duration, formatCompact, formatUsd, pct } from '../lib/format';
+import {
+  fetchLeaders,
+  fetchNetwork,
+  fetchValidators,
+  type NetworkResponse,
+  type ValidatorsResponse,
+} from '../lib/api';
+import { duration, formatCompact, formatUsd, pct, shortId, utcTime } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const POLL_MS = 15_000;
+const SOL_MINT = 'So11111111111111111111111111111111111111112';
+const CLIENT_COLORS: Record<string, string> = {
+  Agave: 'var(--accent)',
+  Jito: '#f59e0b',
+  Firedancer: '#8b5cf6',
+  Other: 'var(--muted)',
+  Unknown: 'var(--line)',
+};
+
+function useCountdown(seconds: number | null) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    setLeft(seconds);
+    if (seconds === null) return;
+    const started = Date.now();
+    const timer = window.setInterval(() => setLeft(Math.max(0, seconds - Math.floor((Date.now() - started) / 1000))), 1000);
+    return () => window.clearInterval(timer);
+  }, [seconds]);
+  return left;
+}
 
 function Stats({ network }: { network: NetworkResponse }) {
   const change = network.sol_price === null ? null : network.sol_change_24h;
+  const left = useCountdown(network.epoch_ends_in);
   const cards = [
     { label: 'Slot', value: network.slot.toLocaleString('en-US') },
-    { label: 'Epoch', value: String(network.epoch), sub: network.epoch_ends_in === null ? `${network.epoch_progress}%` : `${network.epoch_progress}% · ends in ${duration(network.epoch_ends_in)}`, progress: network.epoch_progress },
+    {
+      label: 'Epoch',
+      value: String(network.epoch),
+      sub: left === null ? `${network.epoch_progress}%` : `${network.epoch_progress}% · ends in ${duration(left)}`,
+      progress: network.epoch_progress,
+    },
     { label: 'TPS', value: network.tps?.toLocaleString('en-US') ?? '—' },
+    { label: 'Block time', value: network.slot_time_s === null ? '—' : `${network.slot_time_s}s` },
     { label: 'Supply', value: network.supply === null ? '—' : `${formatCompact(Number(network.supply))} SOL` },
     {
       label: 'SOL price',
@@ -40,6 +76,164 @@ function Stats({ network }: { network: NetworkResponse }) {
   );
 }
 
+function Health({ network }: { network: NetworkResponse }) {
+  const tpsOk = network.tps !== null && (network.tps_avg === null || network.tps >= network.tps_avg * 0.6);
+  const slotsOk = (network.skipped_pct ?? 0) < 20;
+  const healthy = tpsOk && slotsOk;
+  const fees = network.fees;
+  return (
+    <section className={`neu-raised card health-strip ${healthy ? 'good' : 'warn'}`} aria-label="Network health right now">
+      <p>
+        <span className={`health-dot ${healthy ? 'ok' : 'warn'}`} aria-hidden="true" />
+        <strong>{healthy ? 'Solana is running normally.' : 'Solana is slow right now.'}</strong>{' '}
+        {network.last_block_age_s !== null && `Last block ${network.last_block_age_s}s ago. `}
+        {network.slot_time_s !== null && `Blocks arrive every ${network.slot_time_s}s. `}
+        {network.tps !== null && network.tps_avg !== null && `${network.tps.toLocaleString('en-US')} TPS against a ${network.tps_avg.toLocaleString('en-US')} average.`}
+      </p>
+      {fees && (
+        <p className="muted small">
+          Typical swap fee right now:{' '}
+          {(['low', 'medium', 'high'] as const)
+            .map((tier) => `${tier} ${(fees.lamports[tier] / 1e9).toLocaleString('en-US', { maximumFractionDigits: 9 })} SOL`)
+            .join(' · ')}{' '}
+          (priority fee on {fees.cu.toLocaleString('en-US')} compute units, plus the base fee).
+        </p>
+      )}
+    </section>
+  );
+}
+
+function SlotHealth({ network }: { network: NetworkResponse }) {
+  const bars = network.slot_history.slice(-20);
+  if (network.slot_time_s === null && network.skipped_pct === null) return null;
+  return (
+    <section className="neu-raised card slot-health" aria-label="Slot health">
+      <h2 className="label">Slot health</h2>
+      <ul className="story-facts">
+        <li>
+          <span className="muted small">Block time</span>
+          <strong>{network.slot_time_s === null ? '—' : `${network.slot_time_s}s`}</strong>
+          <span className="muted small">average over the recent samples</span>
+        </li>
+        <li>
+          <span className="muted small">Skipped slots</span>
+          <strong>{network.skipped_pct === null ? '—' : `${network.skipped_pct}%`}</strong>
+          <span className="muted small">against a 0.2s slot target; under 10% is normal</span>
+        </li>
+      </ul>
+      {bars.length > 1 && (
+        <ul className="slot-bars" aria-label="Skipped slot share per minute, oldest first">
+          {bars.map((value, i) => (
+            <li key={i} title={`${value}% skipped`}>
+              <span style={{ height: `${Math.max(4, Math.min(100, value * 3))}%` }} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function LeaderSchedule() {
+  const { data, loading, reload } = useFetch(fetchLeaders, []);
+  useEffect(() => {
+    if (loading) return;
+    const timer = window.setTimeout(() => reload(), 6000);
+    return () => window.clearTimeout(timer);
+  }, [loading, reload]);
+  if (!data || data.leaders.length === 0) return null;
+  return (
+    <section className="neu-raised card leaders" aria-label="Block producers in line">
+      <h2 className="label">Producing blocks now</h2>
+      <ol className="leader-list">
+        {data.leaders.map((leader, i) => (
+          <li key={leader.identity + i}>
+            <span className="leader-rank">{i === 0 ? 'now' : `+${data.leaders.slice(0, i).reduce((n, l) => n + l.slots, 0)}`}</span>
+            {leader.logo && <img src={leader.logo} alt="" width={20} height={20} className="token-logo" />}
+            {leader.vote ? (
+              <Link to={`/validator/${leader.vote}`} className="hl">
+                {leader.name || shortId(leader.identity)}
+              </Link>
+            ) : (
+              <span className="mono">{shortId(leader.identity)}</span>
+            )}
+            <span className="muted small">
+              {leader.slots} slot{leader.slots === 1 ? '' : 's'}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="muted small">The next validators scheduled to produce blocks, in order.</p>
+    </section>
+  );
+}
+
+function StakingEconomics({ network, validators }: { network: NetworkResponse; validators: ValidatorsResponse }) {
+  const supply = network.supply === null ? null : Number(network.supply);
+  const staked = Number(validators.total_stake);
+  if (!supply || !staked) return null;
+  const stakedPct = (staked / supply) * 100;
+  const apr = network.inflation_pct !== null ? network.inflation_pct / (stakedPct / 100) : null;
+  return (
+    <section className="neu-raised card" aria-label="Staking economics">
+      <h2 className="label">Staking economics</h2>
+      <ul className="story-facts">
+        <li>
+          <span className="muted small">Staked</span>
+          <strong>{stakedPct.toFixed(1)}%</strong>
+          <span className="muted small">{formatCompact(staked)} SOL of {formatCompact(supply)} SOL</span>
+        </li>
+        <li>
+          <span className="muted small">Inflation</span>
+          <strong>{network.inflation_pct === null ? '—' : `${network.inflation_pct}%`}</strong>
+          <span className="muted small">new SOL per year</span>
+        </li>
+        <li>
+          <span className="muted small">Staking yield</span>
+          <strong>{apr === null ? '—' : `~${apr.toFixed(1)}%`}</strong>
+          <span className="muted small">before validator commission</span>
+        </li>
+      </ul>
+      <p className="muted small">An estimate from inflation and the share of SOL staked. Your validator takes its commission out first.</p>
+    </section>
+  );
+}
+
+function ClientSplit({ data }: { data: ValidatorsResponse }) {
+  const clients = data.clients ?? [];
+  const history = (data.client_history ?? []).slice(-12);
+  if (clients.length === 0) return null;
+  return (
+    <section className="neu-raised card" aria-label="Validator clients">
+      <h2 className="label">Validator clients</h2>
+      {history.length > 0 && (
+        <div className="client-bars" aria-label="Stake share by client over time, oldest first">
+          {history.map((snap) => (
+            <div key={snap.time} className="client-bar" title={utcTime(snap.time)}>
+              {Object.entries(snap.shares).map(([name, share]) => (
+                <span key={name} style={{ height: `${share}%`, background: CLIENT_COLORS[name] ?? 'var(--muted)' }} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      <ul className="client-legend">
+        {clients.map((client) => (
+          <li key={client.name}>
+            <i style={{ background: CLIENT_COLORS[client.name] ?? 'var(--muted)' }} aria-hidden="true" />
+            {client.name} <strong>{client.share_pct}%</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">
+        {history.length > 1
+          ? `Hourly snapshots since ${utcTime(history[0].time)}.`
+          : 'Share of staked SOL by client. An hourly snapshot is saved, so the history fills in over time.'}
+      </p>
+    </section>
+  );
+}
+
 function Validators({ data }: { data: ValidatorsResponse }) {
   return (
     <>
@@ -52,6 +246,7 @@ function Validators({ data }: { data: ValidatorsResponse }) {
           Solana. Higher is better.
         </p>
       )}
+      <ClientSplit data={data} />
       <ValidatorGlobe validators={data.validators} />
       <ValidatorTable validators={data.validators} />
     </>
@@ -59,7 +254,7 @@ function Validators({ data }: { data: ValidatorsResponse }) {
 }
 
 export default function NetworkPage() {
-  usePageMeta('Network · Swift Explorer', 'Solana network stats, epoch progress and top validators.');
+  usePageMeta('Network · Swift Explorer', 'Solana network stats, health, slot time, staking, epoch progress and top validators.');
   const network = useFetch(fetchNetwork, []);
   const validators = useFetch(fetchValidators, []);
   const { loading, reload } = network;
@@ -77,8 +272,14 @@ export default function NetworkPage() {
       <section className="block" aria-label="Live network">
         {network.data ? (
           <>
+            <Health network={network.data} />
             <Stats network={network.data} />
+            <SlotHealth network={network.data} />
+            <LeaderSchedule />
             <TpsChart points={network.data.tps_history} />
+            <PriceChart mint={SOL_MINT} />
+            <BlockTicker />
+            {validators.data && <StakingEconomics network={network.data} validators={validators.data} />}
           </>
         ) : network.error ? (
           <ErrorPanel error={network.error} onRetry={reload} />

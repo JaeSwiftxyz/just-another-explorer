@@ -200,7 +200,25 @@ export const buildSwap = (quoteId: string, userPublicKey: string) =>
 
 export const fetchStory = (id: string) => request<StoryResponse>(`/api/address/${encodeURIComponent(id)}/story`);
 
+export interface FeeCheck {
+  lamports: number;
+  base_lamports: number;
+  priority_lamports: number;
+  priority_usd: number | null;
+  priority_pct: number;
+  typical: { cu: number; lamports: Record<string, number>; usd: Record<string, number | null> } | null;
+}
+
+export interface NetChange {
+  address: string;
+  sol_delta: string;
+  usd: number | null;
+}
+
 export interface TxResponse {
+  fee_payer?: string | null;
+  fee_check?: FeeCheck | null;
+  net_changes?: NetChange[];
   story: StoryStep[];
   gist: string;
   checks: Check[];
@@ -307,11 +325,36 @@ export interface NetworkResponse {
   epoch: number;
   epoch_progress: number;
   tps: number | null;
+  tps_avg: number | null;
+  slot_time_s: number | null;
+  skipped_pct: number | null;
+  slot_history: number[];
+  last_block_age_s: number | null;
+  inflation_pct: number | null;
+  fees: SwapFee | null;
   supply: string | null;
   tps_history: number[];
   epoch_ends_in: number | null;
   sol_price: number | null;
   sol_change_24h: number | null;
+}
+
+export interface Leader {
+  identity: string;
+  name: string;
+  vote: string | null;
+  logo: string | null;
+  slots: number;
+}
+
+export interface ClientShare {
+  name: string;
+  share_pct: number;
+}
+
+export interface ClientSnapshot {
+  time: number;
+  shares: Record<string, number>;
 }
 
 export interface ValidatorInfo {
@@ -341,6 +384,8 @@ export interface ValidatorsResponse {
   total: number;
   halt_count: number | null;
   validators: ValidatorInfo[];
+  clients?: ClientShare[];
+  client_history?: ClientSnapshot[];
 }
 
 export type ValidatorResponse = { ok: true } & ValidatorInfo;
@@ -397,10 +442,40 @@ export interface HistoryPnl {
   usd: number;
   pct: number | null;
 }
+export interface TradingForm {
+  sampled: number;
+  swaps: number;
+  tokens_traded: number;
+  closed_trades: number;
+  wins: number;
+  losses: number;
+  total_usd: number;
+  best_usd: number | null;
+  worst_usd: number | null;
+}
+export interface Counterparty {
+  address: string;
+  name: string;
+  count: number;
+}
 export const fetchHistory = (id: string) =>
-  request<{ ok: true; summaries: Record<string, string>; warnings: Warning[]; marks?: Record<string, string>; pnl?: Record<string, HistoryPnl> }>(
-    `/api/address/${encodeURIComponent(id)}/history`,
-  );
+  request<{
+    ok: true;
+    summaries: Record<string, string>;
+    warnings: Warning[];
+    marks?: Record<string, string>;
+    pnl?: Record<string, HistoryPnl>;
+    trading?: TradingForm;
+    counterparties?: Counterparty[];
+  }>(`/api/address/${encodeURIComponent(id)}/history`);
+
+export interface PortfolioHistoryResponse {
+  ok: true;
+  points: { t: number; usd: number }[];
+  reason: string | null;
+}
+export const fetchPortfolioHistory = (id: string) =>
+  request<PortfolioHistoryResponse>(`/api/address/${encodeURIComponent(id)}/portfolio-history`);
 export interface HomeResponse {
   ok: true;
   trending: {
@@ -447,6 +522,7 @@ export const fetchBlocks = () => request<{ ok: true; blocks: TickerBlock[] }>('/
 export const fetchBlock = (slot: string) => get<BlockResponse>('block', slot);
 export const fetchToken = (mint: string) => get<TokenResponse>('token', mint);
 export const fetchNetwork = () => request<NetworkResponse>('/api/network');
+export const fetchLeaders = () => request<{ ok: true; slot: number; leaders: Leader[] }>('/api/leaders');
 export const fetchValidators = () => request<ValidatorsResponse>('/api/validators');
 export const fetchValidator = (vote: string) => get<ValidatorResponse>('validator', vote);
 export const searchTokens = (q: string) => request<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}`);

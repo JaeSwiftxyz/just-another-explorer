@@ -146,3 +146,63 @@ function validator_meta(string $vote, ?callable $fetcher = null): ?array
     $index = validators_index($fetcher);
     return $index[$vote] ?? null;
 }
+
+/** Agave, Jito and Firedancer are the three client families that matter for decentralisation. */
+function client_family(string $client): string
+{
+    $c = strtolower(trim($client));
+    if ($c === '' || $c === 'unknown') {
+        return 'Unknown';
+    }
+    if (str_contains($c, 'firedancer') || str_contains($c, 'frankendancer') || $c === 'firebam') {
+        return 'Firedancer';
+    }
+    if (str_contains($c, 'jito')) {
+        return 'Jito';
+    }
+    if (str_contains($c, 'agave')) {
+        return 'Agave';
+    }
+    return 'Other';
+}
+
+/** Where history outlives a deploy: data/history in production, the temp cache in tests/local runs. */
+function history_dir(): string
+{
+    $cache = rpc_cache_dir();
+    if (str_starts_with($cache, sys_get_temp_dir())) {
+        return $cache;
+    }
+    return dirname($cache) . '/history';
+}
+
+/** Append an hourly snapshot of the stake share held by each client family. */
+function validator_client_history(array $clients, ?int $now = null): array
+{
+    $now ??= time();
+    $dir = history_dir();
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $file = $dir . '/clients.json';
+    $list = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+    if (!is_array($list)) {
+        $list = [];
+    }
+    $last = $list === [] ? null : $list[count($list) - 1];
+    if (!is_array($last) || $now - (int) ($last['time'] ?? 0) >= 3600) {
+        $shares = [];
+        foreach ($clients as $client) {
+            if (($client['share_pct'] ?? 0) > 0) {
+                $shares[$client['name']] = $client['share_pct'];
+            }
+        }
+        $list[] = ['time' => $now, 'shares' => $shares];
+        $list = array_slice($list, -48);
+        if (@file_put_contents($file, json_encode($list)) === false) {
+            return [];
+        }
+    }
+    return array_values(array_filter($list, fn($p) => is_array($p) && (int) ($p['time'] ?? 0) <= $now));
+}
+

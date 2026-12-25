@@ -4,6 +4,9 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
 import MoneyTrail from '../components/MoneyTrail';
+import Counterparties from '../components/Counterparties';
+import PortfolioHistory from '../components/PortfolioHistory';
+import TradingForm from '../components/TradingForm';
 import NicknameButton from '../components/NicknameButton';
 import TrailBar from '../components/TrailBar';
 import WalletHealth from '../components/WalletHealth';
@@ -77,10 +80,13 @@ function Facts({ address }: { address: AddressResponse }) {
 
       {!address.executable && <WalletStory address={address.id} />}
       <WalletPositions positions={perpList} />
+      {!address.executable && <PortfolioHistory address={address.id} />}
       <Warnings warnings={history.data?.warnings ?? []} />
       {!address.executable && <WalletHealth address={address} names={nicknames} />}
       {!address.executable && <MoneyTrail address={address.id} />}
       {!address.executable && <RecapCard address={address.id} />}
+      {!address.executable && <TradingForm trading={history.data?.trading} />}
+      {!address.executable && <Counterparties list={history.data?.counterparties ?? []} names={nicknames} />}
 
       <h2 className="label">Account</h2>
       <Fields

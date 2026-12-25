@@ -149,6 +149,7 @@ function tx_facts(array $raw): array
         'success' => $err === null,
         'error' => $err === null ? null : tx_error_string($err),
         'signers' => $signers,
+        'fee_payer' => $accounts[0] ?? null,
         'signatures_required' => max($requiredSignatures, count($signers)),
         'left_lamports' => $signerIndexes === [] ? null : (int) ($post[$signerIndexes[0]] ?? 0),
         'compute_units' => isset($meta['computeUnitsConsumed']) ? (int) $meta['computeUnitsConsumed'] : null,

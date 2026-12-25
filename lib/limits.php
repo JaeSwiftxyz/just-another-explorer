@@ -12,6 +12,7 @@ const LIMITS = [
     'trail' => ['rate' => 30.0, 'burst' => 30, 'window' => 3600],
     'recap' => ['rate' => 6.0, 'burst' => 6, 'window' => 3600],
     'explain' => ['rate' => 12.0, 'burst' => 12, 'window' => 3600],
+    'portfolio' => ['rate' => 30.0, 'burst' => 20, 'window' => 3600],
 ];
 
 function limits_file(string $bucket, string $ip): string

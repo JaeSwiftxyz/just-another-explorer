@@ -42,6 +42,12 @@ function route_for(string $uri): array
     if (preg_match('#^/api/address/([^/]+)/positions$#', $path, $match)) {
         return ['type' => 'api_positions', 'id' => $match[1]];
     }
+    if (preg_match('#^/api/address/([^/]+)/portfolio-history$#', $path, $match)) {
+        return ['type' => 'api_portfolio', 'id' => $match[1]];
+    }
+    if ($path === '/api/leaders') {
+        return ['type' => 'api_leaders', 'id' => ''];
+    }
     if ($path === '/api/swap/fee') {
         return ['type' => 'api_swap_fee', 'id' => ''];
     }

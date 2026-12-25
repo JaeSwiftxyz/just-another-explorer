@@ -31,10 +31,12 @@ export default function HomePage() {
   }, [loading, reload]);
 
   const change = data?.sol_change_24h;
+  const healthy = data ? (data.tps ?? 0) > 0 && (data.tps_avg === null || (data.tps ?? 0) >= data.tps_avg * 0.6) && (data.skipped_pct ?? 0) < 20 : true;
   const cards = [
     { label: 'Slot', value: data?.slot.toLocaleString('en-US') ?? '—' },
     { label: 'Epoch', value: data ? String(data.epoch) : '—', sub: data ? (data.epoch_ends_in === null ? `${data.epoch_progress}%` : `ends in ${duration(data.epoch_ends_in)}`) : undefined, progress: data?.epoch_progress },
     { label: 'TPS', value: data?.tps?.toLocaleString('en-US') ?? '—' },
+    { label: 'Block time', value: data?.slot_time_s ? `${data.slot_time_s}s` : '—' },
     {
       label: 'SOL',
       value: formatUsd(data?.sol_price),
@@ -60,6 +62,15 @@ export default function HomePage() {
           <span className="pulse" aria-hidden="true" />
           Live network
         </h2>
+        {data && (
+          <p className="home-health small">
+            <span className={`health-dot ${healthy ? 'ok' : 'warn'}`} aria-hidden="true" />
+            <strong>{healthy ? 'Solana is running normally' : 'Solana is slow right now'}</strong>
+            {data.last_block_age_s !== null && ` · last block ${data.last_block_age_s}s ago`}
+            {data.slot_time_s !== null && ` · ${data.slot_time_s}s per slot`}
+            {data.fees && ` · typical swap fee ${(data.fees.lamports.medium / 1e9).toLocaleString('en-US', { maximumFractionDigits: 9 })} SOL`}
+          </p>
+        )}
         <motion.div className="stats" {...stagger}>
           {cards.map((card) => (
             <motion.div key={card.label} variants={item}>

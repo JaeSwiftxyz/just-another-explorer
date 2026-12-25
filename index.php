@@ -108,6 +108,16 @@ switch ($route['type']) {
         json_out($res['body'], $res['status']);
         break;
 
+    case 'api_portfolio':
+        $res = api_portfolio_history($route['id'], client_ip());
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_leaders':
+        $res = api_leaders();
+        json_out($res['body'], $res['status']);
+        break;
+
     case 'api_history':
         $res = api_history($route['id'], client_ip());
         json_out($res['body'], $res['status']);

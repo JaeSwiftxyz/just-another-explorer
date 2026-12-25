@@ -128,6 +128,10 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
     $enhanced ??= helius_key() !== '' ? fn(string $addr) => helius_get('https://api.helius.xyz/v0/addresses/' . rawurlencode($addr) . '/transactions?api-key=' . rawurlencode(helius_key()) . '&limit=25') : null;
     $summaries = [];
     $enhBySig = [];
+    $swaps = 0;
+    $sampled = 0;
+    $tokensTraded = [];
+    $counterparties = [];
     if ($enhanced !== null) {
         $parsed = $enhanced($id);
         if (is_array($parsed)) {
@@ -136,6 +140,38 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
                 $sig = (string) ($t['signature'] ?? '');
                 if ($sig === '') {
                     continue;
+                }
+                $sampled++;
+                if (strtoupper((string) ($t['type'] ?? '')) === 'SWAP') {
+                    $swaps++;
+                }
+                $seen = [];
+                foreach (($t['tokenTransfers'] ?? []) as $transfer) {
+                    $mint = (string) ($transfer['mint'] ?? '');
+                    if ($mint !== '') {
+                        $tokensTraded[$mint] = true;
+                    }
+                    $from = (string) ($transfer['fromUserAccount'] ?? '');
+                    $to = (string) ($transfer['toUserAccount'] ?? '');
+                    if ($from === $id && $to !== '' && $to !== $id) {
+                        $seen[$to] = true;
+                    }
+                    if ($to === $id && $from !== '' && $from !== $id) {
+                        $seen[$from] = true;
+                    }
+                }
+                foreach (($t['nativeTransfers'] ?? []) as $transfer) {
+                    $from = (string) ($transfer['fromUserAccount'] ?? '');
+                    $to = (string) ($transfer['toUserAccount'] ?? '');
+                    if ($from === $id && $to !== '' && $to !== $id) {
+                        $seen[$to] = true;
+                    }
+                    if ($to === $id && $from !== '' && $from !== $id) {
+                        $seen[$from] = true;
+                    }
+                }
+                foreach (array_keys($seen) as $other) {
+                    $counterparties[$other] = ($counterparties[$other] ?? 0) + 1;
                 }
                 $desc = trim((string) ($t['description'] ?? ''));
                 $desc = (string) preg_replace_callback('/[1-9A-HJ-NP-Za-km-z]{32,44}/', fn($m) => sol_short($m[0]), $desc);
@@ -209,7 +245,163 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
             }
         }
     }
-    return api_ok_body(['summaries' => (object) $summaries, 'warnings' => $warnings, 'marks' => (object) $marks, 'pnl' => (object) $pnls]);
+    // recent trading form (from the same indexed sample) and who this wallet deals with most
+    $wins = 0;
+    $losses = 0;
+    $totalUsd = 0.0;
+    $best = null;
+    $worst = null;
+    foreach ($pnls as $pnl) {
+        $usd = (float) $pnl['usd'];
+        $totalUsd += $usd;
+        if ($usd >= 0) {
+            $wins++;
+        } else {
+            $losses++;
+        }
+        $best = $best === null ? $usd : max($best, $usd);
+        $worst = $worst === null ? $usd : min($worst, $usd);
+    }
+    $verifiedMoved = array_filter(array_keys($tokensTraded), fn($mint) => token_meta((string) $mint) !== null);
+    arsort($counterparties);
+    $top = array_slice($counterparties, 0, 6, true);
+    $labels = api_labels(array_keys($top), $sw);
+    $counterpartiesOut = [];
+    foreach ($top as $address => $count) {
+        $counterpartiesOut[] = ['address' => (string) $address, 'name' => $labels[$address] ?? '', 'count' => $count];
+    }
+    return api_ok_body([
+        'summaries' => (object) $summaries,
+        'warnings' => $warnings,
+        'marks' => (object) $marks,
+        'pnl' => (object) $pnls,
+        'trading' => [
+            'sampled' => $sampled,
+            'swaps' => $swaps,
+            'tokens_traded' => count($verifiedMoved),
+            'closed_trades' => count($pnls),
+            'wins' => $wins,
+            'losses' => $losses,
+            'total_usd' => round($totalUsd, 2),
+            'best_usd' => $best === null ? null : round($best, 2),
+            'worst_usd' => $worst === null ? null : round($worst, 2),
+        ],
+        'counterparties' => $counterpartiesOut,
+    ]);
+}
+
+/** Walk the recent indexed history backwards from today's holdings to draw a rough portfolio value line. */
+function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $enhanced = null, ?int $now = null): array
+{
+    if ($limited = api_gate($ip)) {
+        return $limited;
+    }
+    if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
+        return api_error(400, 'unknown');
+    }
+    if (!limits_take('portfolio', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $file = rpc_cache_dir() . '/portfolio-' . sha1($id) . '.json';
+    if ($now === null && is_file($file) && time() - (int) filemtime($file) < 120) {
+        $saved = json_decode((string) file_get_contents($file), true);
+        if (is_array($saved)) {
+            return api_ok_body($saved);
+        }
+    }
+    $enhanced ??= helius_key() !== '' ? fn(string $addr) => helius_get('https://api.helius.xyz/v0/addresses/' . rawurlencode($addr) . '/transactions?api-key=' . rawurlencode(helius_key()) . '&limit=100') : null;
+    $txs = $enhanced === null ? null : $enhanced($id);
+    if (!is_array($txs) || $txs === []) {
+        return api_ok_body(['points' => [], 'reason' => 'unavailable']);
+    }
+    $rpc = api_rpc($rpc);
+    $account = $rpc('getAccountInfo', [$id, ['encoding' => 'jsonParsed']], TTL_ADDRESS);
+    if (($account['error'] ?? null) !== null) {
+        return api_rpc_error($account['error']);
+    }
+    $solLamports = (int) ($account['result']['value']['lamports'] ?? 0);
+    $balances = [];
+    $mints = [SOL_MINT];
+    foreach (['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'] as $program) {
+        $tokens = $rpc('getTokenAccountsByOwner', [$id, ['programId' => $program], ['encoding' => 'jsonParsed']], TTL_ADDRESS);
+        if (($tokens['error'] ?? null) !== null) {
+            return api_rpc_error($tokens['error']);
+        }
+        foreach (($tokens['result']['value'] ?? []) as $entry) {
+            $info = $entry['account']['data']['parsed']['info'] ?? [];
+            $mint = (string) ($info['mint'] ?? '');
+            $amount = (float) ($info['tokenAmount']['amount'] ?? 0) / (10 ** (int) ($info['tokenAmount']['decimals'] ?? 0));
+            if ($mint !== '' && $amount > 0) {
+                $balances[$mint] = ($balances[$mint] ?? 0.0) + $amount;
+                $mints[] = $mint;
+            }
+        }
+    }
+    foreach ($txs as $t) {
+        foreach (($t['tokenTransfers'] ?? []) as $transfer) {
+            $mint = (string) ($transfer['mint'] ?? '');
+            if ($mint !== '') {
+                $mints[] = $mint;
+            }
+        }
+    }
+    $priceMap = api_prices(array_values(array_unique($mints)), $prices);
+    $solPrice = $priceMap[SOL_MINT] ?? null;
+    $value = static function () use (&$balances, &$solLamports, $priceMap, $solPrice): float {
+        $sum = $solPrice === null ? 0.0 : ($solLamports / 1e9) * $solPrice;
+        foreach ($balances as $mint => $amount) {
+            $price = $priceMap[$mint] ?? null;
+            if ($price !== null && $amount > 0) {
+                $sum += $amount * $price;
+            }
+        }
+        return round($sum, 2);
+    };
+    $clock = $now ?? time();
+    $points = [['t' => $clock, 'usd' => $value()]];
+    $count = 0;
+    foreach ($txs as $t) {
+        if ($count >= 60) {
+            break;
+        }
+        $ts = isset($t['timestamp']) ? (int) $t['timestamp'] : null;
+        if ($ts === null) {
+            continue;
+        }
+        foreach (($t['accountData'] ?? []) as $a) {
+            if (($a['account'] ?? '') === $id && isset($a['nativeBalanceChange'])) {
+                $solLamports -= (int) $a['nativeBalanceChange'];
+            }
+        }
+        foreach (($t['tokenTransfers'] ?? []) as $transfer) {
+            $mint = (string) ($transfer['mint'] ?? '');
+            if ($mint === '') {
+                continue;
+            }
+            $amount = (float) ($transfer['tokenAmount'] ?? 0);
+            $delta = 0.0;
+            if (($transfer['toUserAccount'] ?? '') === $id) {
+                $delta += $amount;
+            }
+            if (($transfer['fromUserAccount'] ?? '') === $id) {
+                $delta -= $amount;
+            }
+            if ($delta !== 0.0) {
+                $balances[$mint] = ($balances[$mint] ?? 0.0) - $delta;
+                if (abs($balances[$mint]) < 1e-9) {
+                    unset($balances[$mint]);
+                }
+            }
+        }
+        $points[] = ['t' => $ts, 'usd' => $value()];
+        $count++;
+    }
+    $points = array_reverse($points);
+    $body = ['points' => $points, 'reason' => null];
+    if ($now === null) {
+        @file_put_contents($file, json_encode($body));
+    }
+    return api_ok_body($body);
 }
 
 /** $info is the parsed mint account. Null in, null out: no data must never read as safe. */

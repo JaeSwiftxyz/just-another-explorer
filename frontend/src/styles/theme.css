@@ -1096,3 +1096,40 @@ body { overflow-x: clip; }
   .story-facts li:hover,
   .neu-raised.card:hover { transform: none; }
 }
+
+/* network page: health strip, slot bars, leaders, client split */
+.health-strip { margin: 0 0 14px; }
+.health-strip p { margin: 0; }
+.health-strip p + p { margin-top: 8px; }
+.health-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--muted); }
+.health-dot.ok { background: var(--up); box-shadow: 0 0 10px var(--up); }
+.health-dot.warn { background: var(--down); box-shadow: 0 0 10px var(--down); }
+.slot-bars { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin: 12px 0 8px; }
+.slot-bars li { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.slot-bars li span { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); opacity: .75; }
+.leader-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
+.leader-list li { display: flex; align-items: center; gap: 10px; }
+.leader-rank { min-width: 46px; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; }
+.leader-list li .muted { margin-left: auto; }
+.client-bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin: 6px 0 12px; }
+.client-bar { flex: 1; max-width: 36px; height: 100%; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden; background: var(--inset-bg); }
+.client-bar span { display: block; width: 100%; }
+.client-legend { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 0 0 8px; }
+.client-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.client-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* transaction page: fee check, net change and share card */
+.share-card img { display: block; width: 100%; height: auto; margin: 8px 0 14px; border-radius: 12px; border: 1px solid var(--line); }
+.fee-check p, .net-changes p { margin-bottom: 0; }
+
+/* homepage: example carousel, wallet glance and snapshot health line */
+.example-carousel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 18px 0 0; max-width: 100%; }
+.example-slide { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 12px; min-width: 260px; max-width: 100%; text-decoration: none; }
+.example-slide .label { font-size: 11px; }
+.example-dots { display: flex; gap: 6px; }
+.example-dots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
+.example-dots button.active { background: var(--accent); width: 20px; border-radius: 999px; }
+.wallet-glance { display: flex; flex-direction: column; gap: 6px; }
+.wallet-glance p { margin: 0; }
+.glance-perps { display: flex; flex-direction: column; gap: 4px; }
+.home-health { margin: -4px 0 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
