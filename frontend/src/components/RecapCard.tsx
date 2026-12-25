@@ -11,6 +11,7 @@ import { useFetch } from '../lib/useFetch';
 import CountUp from './CountUp';
 import ErrorPanel from './ErrorPanel';
 import Skeleton from './Skeleton';
+import YearReview from './YearReview';
 
 function Recap({ data, address }: { data: RecapResponse; address: string }) {
   const nicknames = useNicknames();
@@ -74,15 +75,16 @@ export default function RecapCard({ address }: { address: string }) {
   return (
     <section className="neu-raised card recap" aria-labelledby="recap-heading">
       <h2 id="recap-heading" className="label">
-        30-day recap{open === address ? ` · ${shortId(address)}` : ''}
+        {open === address ? '30-day recap' : 'Recaps'}{open === address ? ` · ${shortId(address)}` : ''}
       </h2>
       {open === address ? (
         <Loaded address={address} />
       ) : (
         <button type="button" className="neu-raised neu-press button" onClick={() => setOpen(address)}>
-          Make the recap
+          Last 30 days
         </button>
-      )}
+      )}{' '}
+      <YearReview address={address} />
     </section>
   );
 }

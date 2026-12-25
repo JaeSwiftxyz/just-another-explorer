@@ -1,5 +1,6 @@
+import html from '../../index.html?raw';
 import { describe, expect, it, vi } from 'vitest';
-import { nextMode, readStoredTheme, resolveMode, resolveStyle, storeTheme, MODE_KEY, STYLE_KEY } from './theme';
+import { nextMode, readStoredTheme, resolveMode, resolveStyle, storeTheme, MODE_KEY, STYLE_KEY, STYLES } from './theme';
 
 describe('theme', () => {
   it('defaults to neumorphic dark', () => {
@@ -7,6 +8,11 @@ describe('theme', () => {
     expect(resolveStyle('glass')).toBe('glass');
     expect(resolveStyle('linear')).toBe('linear');
     expect(resolveStyle('weird')).toBe('neo');
+    expect(resolveStyle('toString')).toBe('neo');
+    for (const style of Object.keys(STYLES)) {
+      expect(resolveStyle(style)).toBe(style);
+      if (style !== 'neo') expect(html).toMatch(new RegExp(`[(|]${style}[|)]`));
+    }
     expect(resolveMode(null)).toBe('dark');
     expect(resolveMode('light')).toBe('light');
     // the old key was written on every first visit, so it says nothing about what the reader chose

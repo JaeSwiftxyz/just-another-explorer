@@ -6,6 +6,7 @@ import Discover from '../components/home/Discover';
 import Examples from '../components/home/Examples';
 import HowItWorks from '../components/home/HowItWorks';
 import RecentSearches from '../components/home/RecentSearches';
+import Tools from '../components/home/Tools';
 import YourStuff from '../components/home/YourStuff';
 import TpsChart from '../components/TpsChart';
 import PageTransition from '../components/PageTransition';
@@ -89,6 +90,7 @@ export default function HomePage() {
           <TpsChart points={data.tps_history} />
         </div>
       )}
+      <Tools />
       <DailyPick />
       <BlockTicker />
       <Discover />

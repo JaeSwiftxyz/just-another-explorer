@@ -14,6 +14,8 @@ const TTL_TOKEN = 60;
 const TTL_NETWORK = 15;
 const TTL_VALIDATORS = 300;
 const TTL_PRICE = 60;
+const TTL_PRICE_STALE = 900;
+const PRICE_URL = 'https://lite-api.jup.ag/price/v3?ids=';
 const TTL_POOL = 3600;
 const TTL_CHART = 300;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
@@ -88,15 +90,45 @@ function api_jup_get(string $url, int $ttl): ?array
     return $decoded;
 }
 
+/**
+ * Every page shares one list of recent prices, so only tokens nobody asked about in the last minute are fetched.
+ * When the price service fails, a price up to 15 minutes old stands in.
+ */
+function price_book(array $mints, callable $fetch, int $now): array
+{
+    $file = rpc_cache_dir() . '/prices.json';
+    $book = array_filter(is_file($file) ? (array) json_decode((string) file_get_contents($file), true) : [], fn($row) => $now - $row[1] < TTL_PRICE_STALE);
+    $need = array_values(array_filter($mints, fn($mint) => !isset($book[$mint]) || $now - $book[$mint][1] >= TTL_PRICE));
+    $got = [];
+    foreach (array_chunk($need, 50) as $chunk) {
+        $data = $fetch(PRICE_URL . implode(',', $chunk));
+        foreach (is_array($data) ? $chunk : [] as $mint) {
+            $price = $data[$mint]['usdPrice'] ?? null;
+            $got[$mint] = [is_numeric($price) ? (float) $price : null, $now];
+        }
+    }
+    if ($got !== []) {
+        $book = array_replace($book, $got);
+        @mkdir(dirname($file), 0775, true);
+        // written whole, then swapped in: two pages at once can lose a price, never break the file
+        $new = $file . '.' . getmypid();
+        file_put_contents($new, json_encode($book));
+        rename($new, $file);
+    }
+    return array_map(fn($row) => $row[0] === null ? null : (float) $row[0], array_intersect_key($book, array_flip($mints)));
+}
+
 /** Batch USD prices from Jupiter price/v3. Missing prices are null. */
 function api_prices(array $mints, ?callable $fetcher = null): array
 {
     $mints = array_values(array_unique(array_filter($mints, fn($m) => is_string($m) && $m !== '')));
     $out = array_fill_keys($mints, null);
     $fetcher ??= $GLOBALS['sx_price_fetcher'] ?? null;
+    if ($fetcher === null) {
+        return array_replace($out, price_book($mints, fn(string $url) => api_jup_get($url, 0), time()));
+    }
     foreach (array_chunk($mints, 50) as $chunk) {
-        $url = 'https://lite-api.jup.ag/price/v3?ids=' . implode(',', $chunk);
-        $data = $fetcher !== null ? $fetcher($url) : api_jup_get($url, TTL_PRICE);
+        $data = $fetcher(PRICE_URL . implode(',', $chunk));
         foreach ($chunk as $mint) {
             $price = is_array($data) ? ($data[$mint]['usdPrice'] ?? null) : null;
             if (is_numeric($price)) {
@@ -269,7 +301,7 @@ function api_tx(string $id, string $ip, ?callable $rpc = null, ?callable $explai
     return api_ok_body(['id' => $id] + $facts + ['sentence' => $sentence]);
 }
 
-function api_address(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $sw = null): array
+function api_address(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $sw = null, bool $fresh = false): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -278,14 +310,17 @@ function api_address(string $id, string $ip, ?callable $rpc = null, ?callable $p
         return api_error(400, 'unknown');
     }
     $rpc = api_rpc($rpc);
+    // a page in live mode wants balances from seconds ago, not the last minute
+    $ttl = $fresh ? TTL_LIVE : TTL_ADDRESS;
+    $at = $fresh ? ['commitment' => 'confirmed'] : [];
 
-    $account = $rpc('getAccountInfo', [$id, ['encoding' => 'jsonParsed']], TTL_ADDRESS);
+    $account = $rpc('getAccountInfo', [$id, ['encoding' => 'jsonParsed'] + $at], $ttl);
     if (($account['error'] ?? null) !== null) {
         return api_rpc_error($account['error']);
     }
     $accounts = [];
     foreach (['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'] as $program) {
-        $tokens = $rpc('getTokenAccountsByOwner', [$id, ['programId' => $program], ['encoding' => 'jsonParsed']], TTL_ADDRESS);
+        $tokens = $rpc('getTokenAccountsByOwner', [$id, ['programId' => $program], ['encoding' => 'jsonParsed'] + $at], $ttl);
         if (($tokens['error'] ?? null) !== null) {
             return api_rpc_error($tokens['error']);
         }
@@ -325,7 +360,7 @@ function api_address(string $id, string $ip, ?callable $rpc = null, ?callable $p
     $facts['permissions'] = array_slice($health['permissions'], 0, 20);
     $facts['empty_accounts'] = $health['empty'];
 
-    $signatures = $rpc('getSignaturesForAddress', [$id, ['limit' => 10]], TTL_RECENT);
+    $signatures = $rpc('getSignaturesForAddress', [$id, ['limit' => 10] + $at], $ttl);
     $recent = [];
     foreach ((($signatures['error'] ?? null) === null ? $signatures['result'] ?? [] : []) as $entry) {
         $recent[] = [

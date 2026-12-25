@@ -5,19 +5,23 @@ Every transaction on Solana is public, but that doesn't mean you can read it. Op
 
 [![Swift Explorer: typing an address, a transaction explained in plain English, money flow and the validator globe](media/preview.gif)](media/swift-explorer-promo.mp4)
 
-Transactions are the heart of it. Swift Explorer writes a short explanation of who sent what, who received it and what it cost, with every wallet and token clickable. If you're new to crypto, press "Explain like I'm new" and it rewrites the explanation in everyday words, explaining terms as it goes. Below that, an animated money flow shows tokens moving from one wallet to another, so you can follow a swap at a glance. You can also see what the amounts were worth when the transaction happened, next to what they're worth today.
+Transactions are the heart of it. Swift Explorer writes a short explanation of who sent what, who received it and what it cost, with every wallet and token clickable. If you're new to crypto, press "Explain like I'm new" and it rewrites the explanation in everyday words, explaining terms as it goes. Below that, an animated money flow shows tokens moving from one wallet to another, so you can follow a swap at a glance. You can also see what the amounts were worth when the transaction happened, next to what they're worth today. Press replay to watch the whole transaction full screen, one transfer at a time, with the wallet's balance changing as the coins land.
+
+You can also look before you sign. Paste an unsigned transaction and Swift Explorer runs it without sending it, then tells you what would leave your wallet and what to be wary of, such as a request that hands over control of your account. It never calls a transaction safe, because a preview can't promise that.
 
 When a transaction fails, most explorers leave you with an error code. Swift Explorer looks at the error and tells you the likely reason, such as the price moving too far or not having enough SOL, then suggests what to try next. It also points out common warning signs, including tiny "dust" transfers, links hidden in memos, unverified tokens and look-alike addresses designed to trick you into sending money to the wrong place.
 
-Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. A wallet story shows how old it is, how many transactions it has made and its biggest recent receipt. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with.
+Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. A wallet story shows how old it is, how many transactions it has made and its biggest recent receipt. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with. There's a year in review too.
 
-Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price.
+Press "Go live" on a wallet and new transactions slide in seconds after they land, with coins flying in and out as the total changes. Profit and loss shows what each token cost, what it's worth now and what was made from selling, worked out from the wallet's newest transactions. You can also put two wallets side by side to see what they both hold and whether they've paid each other recently.
+
+Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price. The holder map draws the biggest holders as bubbles and can link the ones that have paid each other.
 
 Swift Explorer also shows you Solana itself, live. Watch new blocks arrive, see how many transactions the network is handling each second, and check how long is left in the current epoch. Explore the validators that keep Solana running, sort and filter them, and spin a globe showing where they are in the world. The homepage also features trending verified tokens and a transaction of the day.
 
-You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. There are a few themes and a Learn hub with 39 short guides about Solana itself: how it works, tokens and trading, fees, staying safe, and how to read the explorer. The guides have diagrams, labelled screenshots, small calculators, live examples, a glossary and search. You can also add it to your phone's home screen like an app.
+You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. Turn on alerts and your browser tells you when a watched wallet moves money, or when one of its perps trades gets close to liquidation. There are five themes, each in light and dark, and a Learn hub with 39 short guides about Solana itself: how it works, tokens and trading, fees, staying safe, and how to read the explorer. The guides have diagrams, labelled screenshots, small calculators, live examples, a glossary and search. You can also add it to your phone's home screen like an app.
 
-Swift Explorer is free and there's no account to create. Your nicknames, watchlist and recent searches are saved in your own browser. Connecting a wallet is optional and read-only: it lets you jump straight to your own wallet, and it never asks you to sign anything or approve a transaction.
+Swift Explorer is free and there's no account to create. Your nicknames, watchlist and recent searches are saved in your own browser. The one exception is alerts: if you turn them on, the addresses you watch are stored on the server so it can check them, and turning alerts off deletes them. Connecting a wallet is optional and read-only: it lets you jump straight to your own wallet, and you are only asked to sign if you make a swap yourself.
 
 **[Try it live](https://jaeswift.xyz/explorer/)** · Free, no account.
 
@@ -26,7 +30,8 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 **Transactions**
 - A tick-list note when a transaction opened, closed or liquidated a 1000x or Jupiter Perps trade, with the closed trade's profit or loss
 - A 1000x badge and profit/loss on 1000x trades in wallet history
-- Step through a transaction one real transfer at a time, with the wallet's balance changing as it goes
+- A full-screen replay, one real transfer at a time, with the wallet's balance changing as coins land
+- Check before you sign: paste an unsigned transaction and see what it would do
 - A one-line summary, then a tick list of what the data confirms and flags, each with its own "Explain this" note
 - The full plain-English explanation, plus an "Explain like I'm new" version
 - An animated money flow showing who sent what to whom
@@ -42,7 +47,12 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 - A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
 - Follow the money: tap any connected wallet to open it and keep following, with a trail of where you have been
 - A 30-day recap you can download as an image, and a map of wallet connections
-- Private nicknames and a watchlist, saved only in your browser
+- Live mode: new transactions and coins appear as they happen
+- Profit and loss by token, from the newest 400 transactions
+- A year in review
+- Compare two wallets: holdings side by side, and payments between them
+- Private nicknames and a watchlist, saved in your browser
+- Browser alerts when a watched wallet moves money or a perps trade nears liquidation (Jupiter Perps and GUM)
 
 **Swaps**
 - Swap one token for another on the Swap page: live quotes, minimum received, price impact, slippage choice, warnings for unverified tokens
@@ -50,11 +60,12 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 - Network fee estimate shown with every quote
 
 **Tokens and network**
-- Price charts from 24 hours to a year, safety checks and top holders
+- Price charts from 24 hours to a year, safety checks, top holders and a holder map
+- Price sparklines on trending tokens, and search from anywhere with ⌘K or Ctrl K
 - Live blocks, transactions per second, epoch countdown and a validator globe
-- A Learn hub of 39 guides about Solana with a glossary, search and calculators, six themes and an installable phone app
+- A Learn hub of 39 guides about Solana with a glossary, search and calculators, five themes in light and dark, and an installable phone app
 
-Connecting a wallet is read-only. It never asks for a signature or a transaction.
+Connecting a wallet is read-only. You are only asked to sign if you make a swap yourself.
 
 ## How it is built
 
@@ -63,6 +74,7 @@ A React and TypeScript single-page app over a small PHP 8 JSON API. There is no 
 ```
 index.php     front controller: JSON API, logos, share cards, app shell
 lib/          the API, one small file per job
+alerts-worker.php  one round of wallet alerts
 assets/       program logos and share-card fonts
 frontend/     the React app (Vite)
 tests/        PHP tests, no framework
@@ -101,7 +113,10 @@ All optional, set as environment variables for PHP.
 | `LLM_BASE_URL` | a chat-completions API to use for the writer |
 | `SX_LLM_FILE` | path to a JSON file holding `api_key` and `base_url` instead |
 | `SX_RPC_URL` | your own `https://` Solana RPC, tried before the public ones |
+| `SX_ALERTS` | folder for alert subscriptions, writable by PHP and outside the web root |
 | `SX_CACHE` | cache folder, `data/cache` by default |
+
+Wallet alerts need `php alerts-worker.php` to run about every 30 seconds, as the same user as PHP, from a timer such as systemd. Profit and loss, holder links and parts of the year in review need a [Helius](https://www.helius.dev) address in `SX_RPC_URL`.
 
 The model name is set in `lib/explain.php`. Keep keys out of the web root and out of git.
 

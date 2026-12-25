@@ -1,10 +1,12 @@
 import { motion } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
+import LiveWallet from '../components/LiveWallet';
 import MoneyTrail from '../components/MoneyTrail';
 import Counterparties from '../components/Counterparties';
+import PnlPanel from '../components/PnlPanel';
 import PortfolioHistory from '../components/PortfolioHistory';
 import TradingForm from '../components/TradingForm';
 import NicknameButton from '../components/NicknameButton';
@@ -28,7 +30,7 @@ import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
 import { usePageMeta } from '../lib/usePageMeta';
 
-function Facts({ address }: { address: AddressResponse }) {
+function Facts({ address, refresh }: { address: AddressResponse; refresh: () => void }) {
   // loaded after the page, so a slow node never holds up the balances
   const history = useFetch(() => fetchHistory(address.id), [address.id]);
   const positions = useFetch(
@@ -62,6 +64,11 @@ function Facts({ address }: { address: AddressResponse }) {
         {address.executable ? 'Program' : 'Wallet'} <span className="mono">{nicknames[address.id] ?? (address.name || shortId(address.id))}</span>
         <NicknameButton address={address.id} />
         <WatchButton kind="address" id={address.id} label={`${address.executable ? 'Program' : 'Wallet'} ${shortId(address.id)}`} />
+        {!address.executable && (
+          <Link to={`/compare/${address.id}`} className="button watch-button">
+            Compare
+          </Link>
+        )}
       </h1>
       {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats wallet-stats">
@@ -79,6 +86,16 @@ function Facts({ address }: { address: AddressResponse }) {
         />
       </div>
 
+      {!address.executable && (
+        <LiveWallet
+          key={address.id}
+          address={address.id}
+          name={label}
+          total={portfolio}
+          onChange={refresh}
+        />
+      )}
+
       <Warnings warnings={history.data?.warnings ?? []} />
       <WalletPositions positions={perpList} />
       {!address.executable && <PortfolioHistory address={address.id} />}
@@ -91,6 +108,8 @@ function Facts({ address }: { address: AddressResponse }) {
           ]}
         />
       )}
+
+      {!address.executable && <PnlPanel address={address.id} />}
 
       <h2 className="label">Token holdings</h2>
       {address.holdings.length === 0 ? (
@@ -183,7 +202,13 @@ function Facts({ address }: { address: AddressResponse }) {
 
 export default function AddressPage() {
   const { id = '' } = useParams();
-  const { data, error, reload } = useFetch(() => fetchAddress(id), [id]);
+  // the first load can use the minute-old copy; anything asked for after that wants the newest
+  const loaded = useRef('');
+  const { data, error, reload } = useFetch(() => {
+    const fresh = loaded.current === id;
+    loaded.current = id;
+    return fetchAddress(id, fresh);
+  }, [id]);
   usePageMeta(
     data ? `${data.executable ? 'Program' : 'Wallet'} ${shortId(data.id)} · Swift Explorer` : 'Address · Swift Explorer',
     data ? `${data.sol} SOL${data.sol_usd !== null ? ` (${formatUsd(data.sol_usd)})` : ''} · ${data.holding_count} token holdings.` : undefined,
@@ -192,7 +217,7 @@ export default function AddressPage() {
 
   return (
     <PageTransition>
-      {data ? <Facts address={data} /> : error ? <ErrorPanel error={error} onRetry={reload} /> : <Skeleton lines={5} />}
+      {data ? <Facts address={data} refresh={reload} /> : error ? <ErrorPanel error={error} onRetry={reload} /> : <Skeleton lines={5} />}
     </PageTransition>
   );
 }

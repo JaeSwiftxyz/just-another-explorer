@@ -599,7 +599,7 @@ function tx_values(array $facts, array $now, ?callable $history = null): array
     return $real === [] ? $rows : $real;
 }
 
-function api_holders(string $mint, string $ip, ?callable $http = null): array
+function api_holders(string $mint, string $ip, ?callable $http = null, ?callable $rpc = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -607,31 +607,165 @@ function api_holders(string $mint, string $ip, ?callable $http = null): array
     if (sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
         return api_error(400, 'unknown');
     }
-    $http ??= fn(string $url) => api_jup_get($url, TTL_POOL);
-    $report = $http('https://api.rugcheck.xyz/v1/tokens/' . rawurlencode($mint) . '/report');
-    if (!is_array($report)) {
+    $found = token_holders($mint, $http, $rpc);
+    if ($found === null) {
         return api_error(502, 'offline');
     }
-    if (empty($report['topHolders'])) {
+    if ($found['holders'] === []) {
         return api_error(404, 'not-found');
     }
-    $known = $report['knownAccounts'] ?? [];
-    $holders = [];
-    foreach (array_slice($report['topHolders'], 0, 10) as $holder) {
-        $label = $known[$holder['owner'] ?? ''] ?? $known[$holder['address'] ?? ''] ?? null;
-        $holders[] = [
-            'owner' => (string) ($holder['owner'] ?? ''),
-            'pct' => round((float) ($holder['pct'] ?? 0), 2),
-            'label' => (string) ($label['name'] ?? ''),
-            'pool' => ($label['type'] ?? '') === 'AMM',
-        ];
-    }
     $sum = fn(array $list) => round((float) array_sum(array_column($list, 'pct')), 1);
+    $top = array_slice($found['holders'], 0, 10);
     return api_ok_body([
-        'holders' => $holders,
-        'top10_pct' => $sum($holders),
-        'top10_wallets_pct' => $sum(array_filter($holders, fn($h) => !$h['pool'])),
-        'total_holders' => $report['totalHolders'] ?? null,
+        'holders' => $found['holders'],
+        'top10_pct' => $sum($top),
+        'top10_wallets_pct' => $sum(array_filter($top, fn($h) => !$h['pool'])),
+        'total_holders' => $found['total'],
+        'source' => $found['source'],
+    ]);
+}
+
+/** Up to 20 biggest holders, one row per owner. RugCheck knows the pools by name; the chain is the fallback. */
+function token_holders(string $mint, ?callable $http = null, ?callable $rpc = null): ?array
+{
+    $http ??= fn(string $url) => api_jup_get($url, TTL_POOL);
+    $report = $http('https://api.rugcheck.xyz/v1/tokens/' . rawurlencode($mint) . '/report');
+    $known = $report['knownAccounts'] ?? [];
+    $rows = [];
+    $source = 'RugCheck';
+    foreach ($report['topHolders'] ?? [] as $holder) {
+        $label = $known[$holder['owner'] ?? ''] ?? $known[$holder['address'] ?? ''] ?? null;
+        $rows[] = ['owner' => (string) ($holder['owner'] ?? ''), 'pct' => (float) ($holder['pct'] ?? 0), 'label' => (string) ($label['name'] ?? ''), 'pool' => ($label['type'] ?? '') === 'AMM'];
+    }
+    if ($rows === []) {
+        $source = 'the chain';
+        $rpc = api_rpc($rpc);
+        $largest = $rpc('getTokenLargestAccounts', [$mint], TTL_POOL);
+        $supply = $rpc('getTokenSupply', [$mint], TTL_POOL);
+        $list = $largest['result']['value'] ?? [];
+        $total = (float) ($supply['result']['value']['amount'] ?? 0);
+        if ($list === [] || $total <= 0) {
+            return is_array($report) ? ['holders' => [], 'total' => null, 'source' => $source] : null;
+        }
+        $accounts = $rpc('getMultipleAccounts', [array_column($list, 'address'), ['encoding' => 'jsonParsed']], TTL_POOL);
+        foreach ($list as $i => $entry) {
+            $owner = (string) ($accounts['result']['value'][$i]['data']['parsed']['info']['owner'] ?? '');
+            if ($owner !== '') {
+                $rows[] = ['owner' => $owner, 'pct' => (float) $entry['amount'] / $total * 100, 'label' => '', 'pool' => false];
+            }
+        }
+    }
+    $holders = [];
+    foreach ($rows as $row) {
+        $row['pct'] += $holders[$row['owner']]['pct'] ?? 0.0;
+        $holders[$row['owner']] = $row;
+    }
+    usort($holders, fn($a, $b) => $b['pct'] <=> $a['pct']);
+    foreach ($holders as &$holder) {
+        $holder['pct'] = round($holder['pct'], 2);
+    }
+    unset($holder);
+    return ['holders' => array_slice($holders, 0, 20), 'total' => $report['totalHolders'] ?? null, 'source' => $source];
+}
+
+/** Which of the top holders have paid each other, from the newest 100 transactions of each. */
+function api_holder_links(string $mint, string $ip, ?callable $http = null, ?callable $rpc = null, ?callable $history = null, ?int $now = null): array
+{
+    if (sol_detect($mint)['type'] !== 'address' || !sol_base58($mint)) {
+        return api_error(400, 'unknown');
+    }
+    $file = rpc_cache_dir() . '/links-' . sha1($mint) . '.json';
+    if ($now === null && ($saved = saved_body($file, 86400)) !== null) {
+        return api_ok_body($saved);
+    }
+    if (!limits_take('links', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $found = token_holders($mint, $http, $rpc);
+    if ($found === null) {
+        return api_error(502, 'offline');
+    }
+    $history ??= function (string $owner): ?array {
+        usleep(400000); // the history API allows about two requests a second
+        return helius_history($owner);
+    };
+    // pools trade with everyone, so a line to one says nothing
+    $owners = array_column(array_filter($found['holders'], fn($h) => !$h['pool']), 'owner');
+    $isHolder = array_flip($owners);
+    $links = [];
+    $checked = 0;
+    $deadline = microtime(true) + 40;
+    foreach ($owners as $owner) {
+        $txs = microtime(true) < $deadline ? $history($owner) : null;
+        if ($txs === null) {
+            continue;
+        }
+        $checked++;
+        foreach ($txs as $tx) {
+            foreach ([...($tx['tokenTransfers'] ?? []), ...($tx['nativeTransfers'] ?? [])] as $move) {
+                $pair = [(string) ($move['fromUserAccount'] ?? ''), (string) ($move['toUserAccount'] ?? '')];
+                // specks of SOL and made-up tokens are how strangers fake a connection
+                $real = isset($move['mint']) ? $move['mint'] === $mint || token_meta((string) $move['mint']) !== null : (int) ($move['amount'] ?? 0) >= SOL_DUST_LAMPORTS;
+                if ($real && $pair[0] !== $pair[1] && isset($isHolder[$pair[0]], $isHolder[$pair[1]])) {
+                    sort($pair);
+                    $links[implode(' ', $pair)][(string) $tx['signature']] = true;
+                }
+            }
+        }
+    }
+    $body = [
+        'links' => array_map(fn($key, $sigs) => ['a' => explode(' ', $key)[0], 'b' => explode(' ', $key)[1], 'count' => count($sigs), 'signature' => (string) array_key_first($sigs)], array_keys($links), $links),
+        'checked' => $checked,
+        'total' => count($owners),
+    ];
+    if ($checked === 0) {
+        return api_error(502, 'offline');
+    }
+    if ($now === null && $checked === count($owners)) {
+        file_put_contents($file, json_encode($body));
+    }
+    return api_ok_body($body);
+}
+
+/** Transfers between two wallets, from the newest transactions of each. */
+function api_compare(string $a, string $b, string $ip, ?callable $history = null, ?callable $prices = null): array
+{
+    foreach ([$a, $b] as $id) {
+        if (sol_detect($id)['type'] !== 'address' || !sol_base58($id)) {
+            return api_error(400, 'unknown');
+        }
+    }
+    if (!limits_take('pnl', $ip)['allowed']) {
+        return api_error(429, 'rate-limited');
+    }
+    $history ??= fn(string $id) => helius_history($id, 2);
+    $moves = [];
+    $sampled = [];
+    foreach ([$a, $b] as $id) {
+        $txs = $history($id);
+        $sampled[] = $txs === null ? 0 : count($txs);
+        foreach ($txs ?? [] as $tx) {
+            foreach ([...($tx['tokenTransfers'] ?? []), ...($tx['nativeTransfers'] ?? [])] as $i => $move) {
+                $pair = [(string) ($move['fromUserAccount'] ?? ''), (string) ($move['toUserAccount'] ?? '')];
+                if ($pair !== [$a, $b] && $pair !== [$b, $a]) {
+                    continue;
+                }
+                $mint = (string) ($move['mint'] ?? SOL_MINT);
+                $amount = isset($move['mint']) ? (float) ($move['tokenAmount'] ?? 0) : (int) ($move['amount'] ?? 0) / 1e9;
+                // both histories hold the same transaction, so it is keyed by its place in it
+                $moves[$tx['signature'] . $i] = ['signature' => (string) $tx['signature'], 'time' => (int) ($tx['timestamp'] ?? 0), 'from' => $pair[0], 'to' => $pair[1], 'mint' => $mint, 'value' => $amount];
+            }
+        }
+    }
+    if ($sampled === [0, 0]) {
+        return api_error(502, 'offline');
+    }
+    usort($moves, fn($x, $y) => $y['time'] <=> $x['time']);
+    $priceMap = api_prices(array_values(array_filter(array_column($moves, 'mint'), fn($m) => $m === SOL_MINT || token_meta($m) !== null)), $prices);
+    return api_ok_body([
+        'count' => count(array_unique(array_column($moves, 'signature'))),
+        'moves' => array_map(fn($m) => ['signature' => $m['signature'], 'time' => $m['time'], 'from' => $m['from'], 'to' => $m['to'], 'mint' => $m['mint'], 'token' => token_view($m['mint']), 'amount' => sol_decimal($m['value'], 9), 'usd' => api_usd($m['value'], $priceMap[$m['mint']] ?? null)], array_slice($moves, 0, 20)),
+        'sampled' => $sampled,
     ]);
 }
 

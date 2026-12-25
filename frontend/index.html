@@ -9,7 +9,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Swift Explorer">
-<script>try{var s=localStorage.getItem('sx-style');var m=localStorage.getItem('sx-mode');document.documentElement.dataset.style=(s==='glass'||s==='linear')?s:'neo';document.documentElement.dataset.mode=(m==='light')?'light':'dark'}catch(e){}</script>
+<script>try{var s=localStorage.getItem('sx-style');var m=localStorage.getItem('sx-mode');document.documentElement.dataset.style=/^(glass|linear|terminal|paper)$/.test(s)?s:'neo';document.documentElement.dataset.mode=(m==='light')?'light':'dark'}catch(e){}</script>
 <!--OG-->
 </head>
 <body>

@@ -10,9 +10,9 @@ const WSOL = 'So11111111111111111111111111111111111111112';
 const LEG_S = 1.15;
 const COINS = [0, 1, 2];
 
-const symbolOf = (mint: string, token: TokenView) => (mint === WSOL ? 'SOL' : (token.known && token.symbol) || 'tokens');
+export const symbolOf = (mint: string, token: TokenView) => (mint === WSOL ? 'SOL' : (token.known && token.symbol) || 'tokens');
 
-function Coin({ mint, token, size }: { mint: string; token: TokenView; size: number }) {
+export function Coin({ mint, token, size }: { mint: string; token: TokenView; size: number }) {
   const logo = mint === WSOL ? '/explorer/assets/logos/sol.svg' : token.logo;
   return logo ? <img src={logo} alt="" width={size} height={size} /> : <Monogram text={symbolOf(mint, token)} seed={mint} size={size} />;
 }
@@ -70,9 +70,11 @@ interface Props {
   prices?: Record<string, number>;
   /** the wallet page this transaction was opened from, if any */
   viewed?: string;
+  /** what to call the wallet on the left, when it is neither the one you came from nor a signer */
+  caption?: string;
 }
 
-export default function MoneyFlow({ flows, names, signers, prices = {}, viewed }: Props) {
+export default function MoneyFlow({ flows, names, signers, prices = {}, viewed, caption }: Props) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref);
   const still = useReducedMotion();
@@ -115,7 +117,7 @@ export default function MoneyFlow({ flows, names, signers, prices = {}, viewed }
         <Link to={`/address/${wallet}`} className="neu-inset flow-node wallet" style={{ gridRow: `1 / span ${stops.length}` }}>
           <img src="/explorer/assets/logos/wallet.svg" alt="" width={30} height={30} />
           <span className="mono">{name(wallet)}</span>
-          <span className="muted small">{wallet === viewed ? 'the wallet you came from' : signers.includes(wallet) ? 'signer' : 'wallet'}</span>
+          <span className="muted small">{caption ?? (wallet === viewed ? 'the wallet you came from' : signers.includes(wallet) ? 'signer' : 'wallet')}</span>
         </Link>
         {stops.map((stop, i) => {
           const single = stop.addresses.length === 1;

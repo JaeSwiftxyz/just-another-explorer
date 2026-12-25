@@ -5,6 +5,11 @@ declare(strict_types=1);
 
 const LIMITS = [
     'lookup' => ['rate' => 30.0, 'burst' => 30, 'window' => 60],
+    'live' => ['rate' => 1200.0, 'burst' => 40, 'window' => 3600],
+    'pnl' => ['rate' => 12.0, 'burst' => 12, 'window' => 3600],
+    'links' => ['rate' => 6.0, 'burst' => 6, 'window' => 3600],
+    'precheck' => ['rate' => 60.0, 'burst' => 20, 'window' => 3600],
+    'alerts' => ['rate' => 120.0, 'burst' => 40, 'window' => 3600],
     'positions' => ['rate' => 360.0, 'burst' => 30, 'window' => 3600],
     'nfts' => ['rate' => 20.0, 'burst' => 20, 'window' => 3600],
     'swap' => ['rate' => 60.0, 'burst' => 60, 'window' => 60],

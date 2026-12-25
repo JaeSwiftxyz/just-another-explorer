@@ -25,6 +25,10 @@ require_once __DIR__ . '/lib/care.php';
 require_once __DIR__ . '/lib/swap.php';
 require_once __DIR__ . '/lib/nfts.php';
 require_once __DIR__ . '/lib/perps.php';
+require_once __DIR__ . '/lib/live.php';
+require_once __DIR__ . '/lib/pnl.php';
+require_once __DIR__ . '/lib/precheck.php';
+require_once __DIR__ . '/lib/alerts.php';
 
 function client_ip(): string
 {
@@ -77,7 +81,7 @@ switch ($route['type']) {
     case 'api_token':
         $res = match ($route['type']) {
             'api_tx' => api_tx($route['id'], client_ip()),
-            'api_address' => api_address($route['id'], client_ip()),
+            'api_address' => api_address($route['id'], client_ip(), fresh: isset($_GET['fresh'])),
             'api_block' => api_block($route['id'], client_ip()),
             'api_token' => api_token($route['id'], client_ip()),
         };
@@ -98,6 +102,34 @@ switch ($route['type']) {
             'api_trail' => api_trail($route['id'], client_ip()),
             'api_story' => api_story($route['id'], client_ip()),
             default => api_recap($route['id'], client_ip()),
+        };
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_live':
+    case 'api_pnl':
+    case 'api_year':
+    case 'api_links':
+    case 'api_compare':
+        $res = match ($route['type']) {
+            'api_live' => api_live($route['id'], (string) ($_GET['after'] ?? ''), client_ip()),
+            'api_pnl' => api_pnl($route['id'], client_ip()),
+            'api_year' => api_year($route['id'], client_ip()),
+            'api_links' => api_holder_links($route['id'], client_ip()),
+            default => api_compare(...explode('/', $route['id'], 2), ip: client_ip()),
+        };
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_precheck':
+    case 'api_alerts':
+    case 'api_alert_news':
+        $payload = json_decode((string) file_get_contents('php://input', length: 20000), true);
+        $payload = is_array($payload) ? $payload : null;
+        $res = match ($route['type']) {
+            'api_precheck' => api_precheck(is_string($payload['tx'] ?? null) ? $payload['tx'] : '', client_ip()),
+            'api_alerts' => api_alerts($_SERVER['REQUEST_METHOD'] === 'POST' ? $payload ?? [] : null, client_ip()),
+            default => api_alert_news($payload ?? [], client_ip()),
         };
         json_out($res['body'], $res['status']);
         break;

@@ -119,7 +119,7 @@ test('portfolio history walks recent transfers back from today', function (): vo
         ['signature' => 's1', 'timestamp' => 1700000000, 'accountData' => [], 'tokenTransfers' => []],
     ];
     $prices = fn(string $url) => [SOL_MINT => ['usdPrice' => 50.0], EX_USDC => ['usdPrice' => 1.0]];
-    $out = api_portfolio_history(EX_ME, '10.9.9.50', $rpc, $prices, $enh, 1700000200);
+    $out = api_portfolio_history(EX_ME, '10.9.9.50', $rpc, $prices, $enh, 1700000200, fn() => ['body' => ['venue_usd' => [], 'errors' => []]]);
     assert_same(200, $out['status']);
     assert_same([['t' => 1700000000, 'usd' => 250.0], ['t' => 1700000100, 'usd' => 250.0], ['t' => 1700000200, 'usd' => 200.0]], $out['body']['points']);
     assert_same(['type' => 'api_portfolio', 'id' => EX_ME], route_for('/explorer/api/address/' . EX_ME . '/portfolio-history'));

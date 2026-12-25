@@ -4,6 +4,7 @@ import { formatCompact, formatUsd, pct, shortId } from '../../lib/format';
 import { useFetch } from '../../lib/useFetch';
 import Monogram from '../Monogram';
 import Skeleton from '../Skeleton';
+import Spark from '../Spark';
 
 function Logo({ src, name, seed }: { src: string | null; name: string; seed: string }) {
   return src ? (
@@ -27,6 +28,7 @@ function Trending({ tokens }: { tokens: HomeResponse['trending'] }) {
                 <Logo src={t.logo} name={t.symbol} seed={t.mint} />
                 <strong>{t.symbol}</strong>
               </span>
+              <Spark values={t.spark ?? []} up={(t.change_24h ?? 0) >= 0} />
               <span className="tile-value">{formatUsd(t.price_usd)}</span>
               {t.change_24h !== null && (
                 <span className="small" style={{ color: t.change_24h >= 0 ? 'var(--up)' : 'var(--down)' }}>

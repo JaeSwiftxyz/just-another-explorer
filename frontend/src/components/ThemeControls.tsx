@@ -1,11 +1,5 @@
-import type { ThemeStyle } from '../lib/theme';
+import { STYLES, type ThemeStyle } from '../lib/theme';
 import { useTheme } from '../theme';
-
-const STYLE_OPTIONS: [ThemeStyle, string][] = [
-  ['neo', 'Neumorphic'],
-  ['glass', 'Soft Glass'],
-  ['linear', 'Linear Beam'],
-];
 
 export default function ThemeControls() {
   const { style, mode, setStyle, toggleMode } = useTheme();
@@ -20,7 +14,7 @@ export default function ThemeControls() {
         value={style}
         onChange={(event) => setStyle(event.target.value as ThemeStyle)}
       >
-        {STYLE_OPTIONS.map(([value, label]) => (
+        {Object.entries(STYLES).map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>

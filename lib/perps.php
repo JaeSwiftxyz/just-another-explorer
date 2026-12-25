@@ -4,9 +4,10 @@ declare(strict_types=1);
 /** Open leveraged positions a wallet holds: 1000x (formerly YOLO) read from its on-chain position accounts, Jupiter Perps from its public positions API. */
 
 const PERPS_1000X = 'yoLovHV5eT4DNPMG2Bu1NLmq8nVygEAPrNT1Rx6vWFA';
-const PERPS_JUP = 'PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQju';
+const PERPS_JUP = 'PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu';
 const PERPS_VENUES = [PERPS_1000X => '1000x (formerly YOLO)', PERPS_JUP => 'Jupiter Perps'];
 const PERPS_GUM = 'gumhFpP3saWX8arwLx4peMZ6kBBXXbL7RWVuMtCjedY';
+const PERPS_GUM_PAYOUT = 'BankK1Y7HK6ZYmPorzAuUNk1TbJixDFQnqfWnP7HNmFZ';
 const JUPUSD_MINT = 'JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD';
 const PERPS_CACHE_S = 10; // short: perps PnL moves with the market, but venues rate limit us
 
@@ -74,7 +75,7 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
     }
     $rpc = api_rpc($rpc);
     $positions = [];
-    $perpsValue = 0.0;
+    $venueUsd = ['1000x' => 0.0, 'jup' => 0.0, 'gum' => 0.0];
 
     // 1000x: position accounts owned by this wallet that are still open
     $accounts = $rpc('getProgramAccounts', [PERPS_1000X, ['encoding' => 'base64', 'filters' => [['memcmp' => ['offset' => 8, 'bytes' => $id]], ['memcmp' => ['offset' => 114, 'bytes' => '2']]]]], 60);
@@ -98,7 +99,7 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
             $mint = perps_b58(substr($raw, 8, 32));
             $p = $open[$market];
             $symbol = (token_meta($mint)['symbol'] ?? '') ?: substr($mint, 0, 6);
-            $perpsValue += $p['margin'] / 1e6;
+            $venueUsd['1000x'] += $p['margin'] / 1e6;
             $positions[] = ['venue' => '1000x', 'market' => $symbol, 'side' => $p['side'], 'leverage' => $p['leverage'], 'notional_usd' => round($p['notional'] / 1e6, 2), 'collateral_usd' => round($p['margin'] / 1e6, 2), 'entry_price' => round($p['entry'] / 1e12, 6), 'pnl_usd' => null, 'time' => (int) $p['time'], 'key' => $p['key']];
         }
     }
@@ -115,8 +116,8 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
         $symbol = $mint === SOL_MINT ? 'SOL' : ($mint !== '' ? ((token_meta($mint)['symbol'] ?? '') ?: substr($mint, 0, 6)) : (string) ($row['asset'] ?? '?'));
         $micro = fn($v) => is_numeric($v) ? round((float) $v / 1e6, 2) : null;
         $value = is_numeric($row['value'] ?? null) ? (float) $row['value'] : (($micro($row['collateralUsd'] ?? null) ?? 0) + (is_numeric($row['pnlAfterFeesUsd'] ?? null) ? (float) $row['pnlAfterFeesUsd'] : 0));
-        $perpsValue += $value;
-        $positions[] = ['venue' => 'Jupiter Perps', 'market' => $symbol, 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['leverage'] ?? null) ? round((float) $row['leverage'], 1) : null, 'notional_usd' => $micro($row['sizeUsdDelta'] ?? null), 'collateral_usd' => $micro($row['collateralUsd'] ?? null), 'entry_price' => is_numeric($row['entryPrice'] ?? null) ? (float) $row['entryPrice'] : null, 'pnl_usd' => is_numeric($row['pnlAfterFeesUsd'] ?? null) ? round((float) $row['pnlAfterFeesUsd'], 2) : null, 'time' => (int) ($row['updatedTime'] ?? $row['createdTime'] ?? 0), 'key' => (string) ($row['positionPubkey'] ?? '')];
+        $venueUsd['jup'] += $value;
+        $positions[] = ['venue' => 'Jupiter Perps', 'market' => $symbol, 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['leverage'] ?? null) ? round((float) $row['leverage'], 1) : null, 'notional_usd' => $micro($row['sizeUsdDelta'] ?? null), 'collateral_usd' => $micro($row['collateralUsd'] ?? null), 'entry_price' => is_numeric($row['entryPrice'] ?? null) ? (float) $row['entryPrice'] : null, 'pnl_usd' => is_numeric($row['pnlAfterFeesUsd'] ?? null) ? round((float) $row['pnlAfterFeesUsd'], 2) : null, 'mark_price' => perps_price($row['markPrice'] ?? null), 'liq_price' => perps_price($row['liquidationPrice'] ?? null), 'time' => (int) ($row['updatedTime'] ?? $row['createdTime'] ?? 0), 'key' => (string) ($row['positionPubkey'] ?? '')];
     }
 
     // GUM: the orderbook engine behind Jupiter Perps Beta markets (JUP, HYPE, ZEC, stocks and more)
@@ -124,16 +125,16 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
     $gum = perps_venue('gum', $id, fn() => $gumApi('https://api.gum.ag/app/v1/perps/accounts/' . rawurlencode($id)), fn($d) => is_array($d['subaccounts'] ?? null), $now);
     foreach (($gum['subaccounts'] ?? []) as $sub) {
         // account value is the whole isolated account: free balance, margin and open PnL
-        $perpsValue += (float) ($sub['accountValueUsd'] ?? 0);
+        $venueUsd['gum'] += (float) ($sub['accountValueUsd'] ?? 0);
         foreach (($sub['positions'] ?? []) as $row) {
             $size = (float) ($row['size'] ?? 0);
             $mark = (float) ($row['markPrice'] ?? 0);
             $margin = (float) ($row['margin'] ?? 0);
-            $positions[] = ['venue' => 'GUM (Jupiter Beta)', 'market' => (string) ($row['symbol'] ?? '?'), 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['selectedLeverage'] ?? null) ? (float) $row['selectedLeverage'] : ($margin > 0 ? round($size * $mark / $margin, 1) : null), 'notional_usd' => round($size * $mark, 2), 'collateral_usd' => round($margin, 2), 'entry_price' => is_numeric($row['avgEntryPrice'] ?? null) ? (float) $row['avgEntryPrice'] : null, 'pnl_usd' => is_numeric($row['unrealizedPnl'] ?? null) ? round((float) $row['unrealizedPnl'], 2) : null, 'time' => 0, 'key' => (string) ($sub['pubkey'] ?? '')];
+            $positions[] = ['venue' => 'GUM (Jupiter Beta)', 'market' => (string) ($row['symbol'] ?? '?'), 'side' => strtolower((string) ($row['side'] ?? '')), 'leverage' => is_numeric($row['selectedLeverage'] ?? null) ? (float) $row['selectedLeverage'] : ($margin > 0 ? round($size * $mark / $margin, 1) : null), 'notional_usd' => round($size * $mark, 2), 'collateral_usd' => round($margin, 2), 'entry_price' => is_numeric($row['avgEntryPrice'] ?? null) ? (float) $row['avgEntryPrice'] : null, 'pnl_usd' => is_numeric($row['unrealizedPnl'] ?? null) ? round((float) $row['unrealizedPnl'], 2) : null, 'mark_price' => perps_price($row['markPrice'] ?? null), 'liq_price' => perps_price($row['liquidationPrice'] ?? null), 'time' => 0, 'key' => (string) ($sub['pubkey'] ?? '')];
         }
     }
     $errors = ['1000x' => ($accounts['error'] ?? null) !== null, 'perps' => !is_array($jup), 'gum' => !is_array($gum)];
-    $body = ['positions' => $positions, 'perps_value_usd' => round($perpsValue, 2), 'errors' => $errors];
+    $body = ['positions' => $positions, 'perps_value_usd' => round(array_sum($venueUsd), 2), 'venue_usd' => $venueUsd, 'errors' => $errors];
     // never cache a failure: the next visit should retry the venue straight away
     if ($now === null && !in_array(true, $errors, true)) {
         file_put_contents($file, json_encode($body));
@@ -141,11 +142,53 @@ function api_positions(string $id, string $ip, ?callable $rpc = null, ?callable 
     return api_ok_body($body);
 }
 
+function perps_price(mixed $value): ?float
+{
+    return is_numeric($value) && (float) $value > 0 ? (float) $value : null;
+}
+
+/** Which perps venue a parsed transaction touched, if any. */
+function perps_venue_of(array $tx): ?string
+{
+    foreach ($tx['instructions'] ?? [] as $ix) {
+        $venue = [PERPS_1000X => '1000x', PERPS_JUP => 'jup', PERPS_GUM => 'gum', PERPS_GUM_PAYOUT => 'gum'][$ix['programId'] ?? ''] ?? null;
+        if ($venue !== null) {
+            return $venue;
+        }
+    }
+    return null;
+}
+
+/**
+ * A rough balance for one venue before the first step and after each one, oldest first, worked back from what is
+ * there now. $moves is what each step added to the wallet in dollars, so a deposit is negative.
+ */
+function perps_levels(array $moves, float $now): array
+{
+    $levels = [];
+    for ($i = count($moves) - 1, $value = $now; $i >= 0; $i--) {
+        $levels[$i + 1] = $value;
+        $value = max(0.0, $value + $moves[$i]);
+    }
+    $levels[0] = $value;
+    ksort($levels);
+    // starting with a deposit means it was empty before, so what is left at the start is profit made later
+    $steps = array_values(array_filter($moves));
+    if ($steps !== [] && $steps[0] < 0) {
+        $low = $levels[0];
+        foreach ($levels as $i => $level) {
+            $low = min($low, $level);
+            $levels[$i] = $level - $low;
+        }
+    }
+    return $levels;
+}
+
 /** Base58 of raw bytes, for reading a mint address out of an account. */
 function perps_b58(string $bytes): string
 {
     $alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-    $digits = [0];
+    $digits = [];
     foreach (str_split($bytes) as $ch) {
         $carry = ord($ch);
         foreach ($digits as $i => $d) {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { syncAlerts } from '../lib/alerts';
 import { readWatchlist, toggleWatch, type WatchKind } from '../lib/watchlist';
 
 function storage(): Storage | null {
@@ -19,7 +20,11 @@ export default function WatchButton({ kind, id, label }: { kind: WatchKind; id: 
       className="button watch-button"
       aria-pressed={watched}
       aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'}
-      onClick={() => setItems(toggleWatch(storage(), { kind, id, label }))}
+      onClick={() => {
+        const next = toggleWatch(storage(), { kind, id, label });
+        setItems(next);
+        if (kind === 'address') void syncAlerts(next);
+      }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" className={watched ? 'star on' : 'star'}>
         <path d="M12 3l2.7 5.7 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.5l6.1-.8z" />

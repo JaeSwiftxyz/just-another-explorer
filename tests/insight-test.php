@@ -80,15 +80,15 @@ test('recap waits out a rate limit', function (): void {
     assert_same(1, api_recap(ADDR, '10.9.9.4', $rpc, fn() => [], fn() => [], 1798000000)['body']['sampled']);
 });
 
-test('holders are trimmed to ten with pools labelled', function (): void {
+test('holders are merged per owner, capped at twenty, and only the top ten are summed', function (): void {
     $report = ['totalHolders' => 99, 'knownAccounts' => ['pool' => ['name' => 'Orca Pool', 'type' => 'AMM']],
-        'topHolders' => array_merge([['owner' => 'pool', 'address' => 'a', 'pct' => 30]], array_fill(0, 12, ['owner' => 'w', 'address' => 'b', 'pct' => 2]))];
+        'topHolders' => array_merge([['owner' => 'pool', 'address' => 'a', 'pct' => 30]], array_map(fn($i) => ['owner' => 'w' . $i, 'address' => 'b', 'pct' => 2], range(1, 24)), [['owner' => 'pool', 'address' => 'c', 'pct' => 1]])];
     $body = api_holders(API_USDC, '10.9.9.2', fn() => $report)['body'];
-    assert_same(10, count($body['holders']));
+    assert_same([20, 31.0], [count($body['holders']), $body['holders'][0]['pct']]);
     assert_same(['Orca Pool', true], [$body['holders'][0]['label'], $body['holders'][0]['pool']]);
-    assert_same([48.0, 18.0, 99], [$body['top10_pct'], $body['top10_wallets_pct'], $body['total_holders']]);
-    assert_same(502, api_holders(API_USDC, '10.9.9.2', fn() => null)['status']);
-    assert_same(404, api_holders(API_USDC, '10.9.9.2', fn() => ['topHolders' => null])['status']);
+    assert_same([49.0, 18.0, 99], [$body['top10_pct'], $body['top10_wallets_pct'], $body['total_holders']]);
+    assert_same(502, api_holders(API_USDC, "10.9.9.2", fn() => null, fn() => api_fail("offline"))['status']);
+    assert_same(404, api_holders(API_USDC, "10.9.9.2", fn() => ["topHolders" => null], fn() => api_fail("offline"))['status']);
 });
 
 test('recap counts 30 days, fees paid and the biggest move', function (): void {

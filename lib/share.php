@@ -257,6 +257,12 @@ function og_meta_tags(array $route, array $server): string
     if ($type === 'watchlist') {
         $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — Swift Explorer'];
     }
+    if ($type === 'check') {
+        $card = ['label' => 'Check', 'title' => 'Check before you sign', 'subtitle' => 'Paste a Solana transaction and see what it would do before you approve it.', 'share' => 'Check before you sign — Swift Explorer'];
+    }
+    if ($type === 'compare') {
+        $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Swift Explorer'];
+    }
     $host = (string) ($server['HTTP_HOST'] ?? 'jaeswift.xyz');
     $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
     $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';

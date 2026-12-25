@@ -72,6 +72,21 @@ function route_for(string $uri): array
     if (preg_match('#^/api/address/([^/]+)/latest$#', $path, $match)) {
         return ['type' => 'api_latest', 'id' => $match[1]];
     }
+    if (preg_match('#^/api/address/([^/]+)/(live|pnl|year)$#', $path, $match)) {
+        return ['type' => 'api_' . $match[2], 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/token/([^/]+)/links$#', $path, $match)) {
+        return ['type' => 'api_links', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/compare/([^/]+/[^/]+)$#', $path, $match)) {
+        return ['type' => 'api_compare', 'id' => $match[1]];
+    }
+    if ($path === '/api/precheck' || $path === '/api/alerts') {
+        return ['type' => 'api_' . substr($path, 5), 'id' => ''];
+    }
+    if ($path === '/api/alerts/news') {
+        return ['type' => 'api_alert_news', 'id' => ''];
+    }
     if ($path === '/api/daily') {
         return ['type' => 'api_daily', 'id' => ''];
     }
@@ -106,6 +121,12 @@ function route_for(string $uri): array
     }
     if ($path === '/network') {
         return ['type' => 'network', 'id' => ''];
+    }
+    if ($path === '/check') {
+        return ['type' => 'check', 'id' => ''];
+    }
+    if (preg_match('#^/compare(/|$)#', $path)) {
+        return ['type' => 'compare', 'id' => ''];
     }
     if ($path === '/watchlist') {
         return ['type' => 'watchlist', 'id' => ''];

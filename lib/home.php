@@ -25,11 +25,16 @@ function api_home(?callable $rpc = null, ?callable $jup = null, ?callable $sw = 
 {
     $jup ??= fn(string $url) => api_jup_get($url, TTL_TRENDING);
     $trending = [];
+    $spark = [];
+    $to = intdiv(time(), TTL_TRENDING) * TTL_TRENDING * 1000;
     foreach ($jup('https://lite-api.jup.ag/tokens/v2/toptrending/24h?limit=30') ?? [] as $token) {
         // trending lists attract scam coins, so verified tokens only
         if (($token['isVerified'] ?? false) !== true || !is_string($token['id'] ?? null)) {
             continue;
         }
+        // one slow chart must not hold up the homepage: after a miss the rest go without
+        $chart = $spark === null ? null : $jup('https://datapi.jup.ag/v2/charts/' . $token['id'] . '?interval=1_HOUR&to=' . $to . '&candles=24');
+        $spark = is_array($chart) ? array_map('floatval', array_column($chart['candles'] ?? [], 'close')) : null;
         $trending[] = [
             'mint' => $token['id'],
             'symbol' => (string) ($token['symbol'] ?? ''),
@@ -38,6 +43,7 @@ function api_home(?callable $rpc = null, ?callable $jup = null, ?callable $sw = 
             'price_usd' => $token['usdPrice'] ?? null,
             'change_24h' => $token['stats24h']['priceChange'] ?? null,
             'flags' => trending_flags($token),
+            'spark' => $spark,
         ];
         if (count($trending) === 8) {
             break;

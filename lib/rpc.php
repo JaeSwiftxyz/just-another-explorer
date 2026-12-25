@@ -27,7 +27,11 @@ function rpc_endpoints(): array
     if ($url === '' && is_readable($file)) {
         $url = (string) (json_decode((string) file_get_contents($file), true)['url'] ?? '');
     }
-    return str_starts_with($url, 'https://') ? [$url, ...RPC_ENDPOINTS] : RPC_ENDPOINTS;
+    if (!str_starts_with($url, 'https://')) {
+        return RPC_ENDPOINTS;
+    }
+    // the alerts worker asks all day long, so it spares the keyed node's allowance
+    return getenv('SX_PUBLIC_FIRST') ? [...RPC_ENDPOINTS, $url] : [$url, ...RPC_ENDPOINTS];
 }
 
 /** The API key of the keyed RPC, when it is a Helius endpoint; empty otherwise. */
@@ -187,4 +191,32 @@ function rpc_attempt(string $method, array $params, int $ttl, ?callable $fetcher
     }
 
     return ['result' => null, 'error' => $transportError ?? $lastError];
+}
+
+/** A wallet's parsed history from the keyed node, newest first, 100 a page. Null without a key or an answer. */
+function helius_history(string $id, int $pages = 1, int $since = 0): ?array
+{
+    if (helius_key() === '') {
+        return null;
+    }
+    $deadline = microtime(true) + 20;
+    $out = null;
+    $before = '';
+    for ($page = 0; $page < $pages && microtime(true) < $deadline; $page++) {
+        $url = 'https://api.helius.xyz/v0/addresses/' . rawurlencode($id) . '/transactions?limit=100' . $before . '&api-key=' . rawurlencode(helius_key());
+        // this API allows about two requests a second and says so with an error
+        for ($try = 0, $rows = helius_get($url); $rows === null && $try < 3; $try++) {
+            usleep(700000);
+            $rows = helius_get($url);
+        }
+        if ($rows === null) {
+            break;
+        }
+        $out = [...($out ?? []), ...$rows];
+        if (count($rows) < 100 || (int) (end($rows)['timestamp'] ?? 0) < $since) {
+            break;
+        }
+        $before = '&before=' . rawurlencode((string) end($rows)['signature']);
+    }
+    return $out;
 }

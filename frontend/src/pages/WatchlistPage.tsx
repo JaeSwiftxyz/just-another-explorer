@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageTransition from '../components/PageTransition';
+import AlertsPanel from '../components/AlertsPanel';
 import WatchNews from '../components/WatchNews';
 import { useNicknames } from '../lib/nicknames';
 import { shortId } from '../lib/format';
@@ -48,6 +49,7 @@ export default function WatchlistPage() {
           ))}
         </ul>
       )}
+      <AlertsPanel items={items} />
     </PageTransition>
   );
 }

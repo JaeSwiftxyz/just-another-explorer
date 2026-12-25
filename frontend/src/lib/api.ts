@@ -16,6 +16,10 @@ export function apiErrorMessage(code: string, status: number): string {
       return 'Too many lookups just now. Wait a minute and try again.';
     case 'not-found':
       return 'Nothing on Solana matches that. Check the id is complete.';
+    case 'not-a-transaction':
+      return 'That is not a complete Solana transaction. Copy the whole thing and paste it again.';
+    case 'cannot-preview':
+      return 'A Solana node refused to preview this transaction. Treat that as a reason not to sign it.';
     case 'unknown':
       return 'Paste a transaction signature, an address, a token mint or a slot number.';
     default:
@@ -437,7 +441,8 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const get = <T>(kind: string, id: string) => request<T>(`/api/${kind}/${encodeURIComponent(id)}`);
 
 export const fetchTx = (id: string) => get<TxResponse>('tx', id);
-export const fetchAddress = (id: string) => get<AddressResponse>('address', id);
+/** `fresh` asks for balances from seconds ago rather than the last minute. */
+export const fetchAddress = (id: string, fresh = false) => request<AddressResponse>(`/api/address/${encodeURIComponent(id)}${fresh ? '?fresh' : ''}`);
 export interface HistoryPnl {
   usd: number;
   pct: number | null;
@@ -473,6 +478,8 @@ export interface PortfolioHistoryResponse {
   ok: true;
   points: { t: number; usd: number }[];
   reason: string | null;
+  /** false when the perps accounts could not be read, so the chart leaves them out */
+  perps?: boolean;
 }
 export const fetchPortfolioHistory = (id: string) =>
   request<PortfolioHistoryResponse>(`/api/address/${encodeURIComponent(id)}/portfolio-history`);
@@ -486,6 +493,7 @@ export interface HomeResponse {
     price_usd: number | null;
     change_24h: number | null;
     flags: string;
+    spark?: number[] | null;
   }[];
   validators: ValidatorInfo[];
   halt_count: number | null;
@@ -497,6 +505,7 @@ export interface HoldersResponse {
   top10_pct: number;
   top10_wallets_pct: number;
   total_holders: number | null;
+  source: string;
 }
 export const fetchHolders = (mint: string) => request<HoldersResponse>(`/api/token/${encodeURIComponent(mint)}/holders`);
 
@@ -535,3 +544,101 @@ export const explain = (id: string, kind: 'tx' | 'block', simple = false) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(simple ? { id, kind, simple } : { id, kind }),
   });
+
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+export interface Move {
+  mint: string;
+  token: TokenView;
+  sent: boolean;
+  amount: string;
+  usd: number | null;
+}
+export interface LiveTx {
+  signature: string;
+  time: number | null;
+  err: boolean;
+  summary: string;
+  moves: Move[];
+}
+export const fetchLive = (id: string, after: string) =>
+  request<{ ok: true; latest: string; txs: LiveTx[] }>(`/api/address/${encodeURIComponent(id)}/live?after=${after}`);
+
+export interface PnlRow {
+  token: TokenView;
+  held: string;
+  spent: number;
+  cost: number;
+  value: number | null;
+  open: number | null;
+  closed: number;
+  total: number;
+  trades: number;
+  partial: boolean;
+}
+export interface PnlResponse {
+  ok: true;
+  tokens: PnlRow[];
+  total: number;
+  sampled: number;
+  since: number | null;
+  more: boolean;
+  unverified: number;
+}
+export const fetchPnl = (id: string) => request<PnlResponse>(`/api/address/${encodeURIComponent(id)}/pnl`);
+
+export interface YearResponse {
+  ok: true;
+  year: number;
+  tx_count: number;
+  complete: boolean;
+  failed: number;
+  active_days: number;
+  streak: number;
+  busiest: { date: string; count: number } | null;
+  months: number[];
+  first: { signature: string; time: number } | null;
+  sampled: number;
+  swaps: number;
+  fees_sol: string;
+  tokens: { token: TokenView; count: number }[];
+  biggest: { signature: string; usd: number; amount: string; symbol: string; time: number } | null;
+}
+export const fetchYear = (id: string) => request<YearResponse>(`/api/address/${encodeURIComponent(id)}/year`);
+
+export interface HolderLink {
+  a: string;
+  b: string;
+  count: number;
+  signature: string;
+}
+export const fetchHolderLinks = (mint: string) =>
+  request<{ ok: true; links: HolderLink[]; checked: number; total: number }>(`/api/token/${encodeURIComponent(mint)}/links`);
+
+export interface CompareResponse {
+  ok: true;
+  count: number;
+  moves: (Flow & { signature: string; time: number; usd: number | null })[];
+  sampled: [number, number];
+}
+export const fetchCompare = (a: string, b: string) => request<CompareResponse>(`/api/compare/${encodeURIComponent(a)}/${encodeURIComponent(b)}`);
+
+export interface PrecheckResponse {
+  ok: true;
+  verdict: 'danger' | 'unknown' | 'fails' | 'preview';
+  title: string;
+  text: string;
+  fee_sol: string | null;
+  wallets: string[];
+  changes: (Move & { wallet: string })[];
+  flags: { level: 'bad' | 'warn' | 'info'; title: string; detail: string; address: string }[];
+  flows: Flow[];
+  programs: { id: string; name: string }[];
+  names: Record<string, string>;
+  prices: Record<string, number>;
+}
+export const precheck = (tx: string) => post<PrecheckResponse>('/api/precheck', { tx });
+
+export const fetchAlertKey = () => request<{ ok: true; key: string }>('/api/alerts');
+export const saveAlerts = (endpoint: string, wallets: string[]) => post<{ ok: true; wallets: number }>('/api/alerts', { endpoint, wallets });

@@ -1,4 +1,6 @@
-export type ThemeStyle = 'neo' | 'glass' | 'linear';
+// index.html repeats these names so the page never flashes the wrong theme
+export const STYLES = { neo: 'Neumorphic', glass: 'Soft Glass', linear: 'Linear Beam', terminal: 'Terminal', paper: 'Paper' } as const;
+export type ThemeStyle = keyof typeof STYLES;
 export type ThemeMode = 'light' | 'dark';
 
 export interface ThemeState {
@@ -10,7 +12,7 @@ export const STYLE_KEY = 'sx-style';
 export const MODE_KEY = 'sx-mode';
 
 export function resolveStyle(stored: string | null): ThemeStyle {
-  return stored === 'glass' || stored === 'linear' ? stored : 'neo';
+  return stored !== null && Object.hasOwn(STYLES, stored) ? (stored as ThemeStyle) : 'neo';
 }
 
 export function resolveMode(stored: string | null): ThemeMode {

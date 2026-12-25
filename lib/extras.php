@@ -291,7 +291,7 @@ function api_history(string $id, string $ip, ?callable $rpc = null, ?callable $s
 }
 
 /** Walk the recent indexed history backwards from today's holdings to draw a rough portfolio value line. */
-function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $enhanced = null, ?int $now = null): array
+function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?callable $prices = null, ?callable $enhanced = null, ?int $now = null, ?callable $perps = null): array
 {
     if ($limited = api_gate($ip)) {
         return $limited;
@@ -347,8 +347,12 @@ function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?c
     }
     $priceMap = api_prices(array_values(array_unique($mints)), $prices);
     $solPrice = $priceMap[SOL_MINT] ?? null;
+    // no price for SOL means the price service is down, and a chart without it would show a crash that never happened
+    if ($solPrice === null) {
+        return api_error(502, 'offline');
+    }
     $value = static function () use (&$balances, &$solLamports, $priceMap, $solPrice): float {
-        $sum = $solPrice === null ? 0.0 : ($solLamports / 1e9) * $solPrice;
+        $sum = ($solLamports / 1e9) * $solPrice;
         foreach ($balances as $mint => $amount) {
             $price = $priceMap[$mint] ?? null;
             if ($price !== null && $amount > 0) {
@@ -358,6 +362,10 @@ function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?c
         return round($sum, 2);
     };
     $clock = $now ?? time();
+    // money sent to a perps account is still the wallet's, so it is added back at every step
+    $held = ($perps ?? fn() => api_positions($id, $ip, $rpc))()['body'] ?? [];
+    $venues = $held['venue_usd'] ?? [];
+    $steps = [];
     $points = [['t' => $clock, 'usd' => $value()]];
     $count = 0;
     foreach ($txs as $t) {
@@ -394,11 +402,21 @@ function api_portfolio_history(string $id, string $ip, ?callable $rpc = null, ?c
             }
         }
         $points[] = ['t' => $ts, 'usd' => $value()];
+        $steps[] = ['venue' => perps_venue_of($t), 'usd' => $points[$count]['usd'] - $points[$count + 1]['usd']];
         $count++;
     }
     $points = array_reverse($points);
-    $body = ['points' => $points, 'reason' => null];
-    if ($now === null) {
+    $steps = array_reverse($steps);
+    foreach ($venues as $venue => $usd) {
+        $levels = perps_levels(array_map(fn($s) => $s['venue'] === $venue ? $s['usd'] : 0.0, $steps), $usd);
+        foreach ($steps as $i => $_) {
+            $points[$i]['usd'] = round($points[$i]['usd'] + $levels[$i], 2);
+        }
+        $points[count($points) - 1]['usd'] = round($points[count($points) - 1]['usd'] + $usd, 2);
+    }
+    $unread = $venues === [] || in_array(true, $held['errors'] ?? [], true);
+    $body = ['points' => $points, 'reason' => null, 'perps' => !$unread];
+    if ($now === null && !$unread) {
         @file_put_contents($file, json_encode($body));
     }
     return api_ok_body($body);

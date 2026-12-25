@@ -4,6 +4,8 @@ import Navbar from './components/Navbar';
 import PageTransition from './components/PageTransition';
 import AddressPage from './pages/AddressPage';
 import BlockPage from './pages/BlockPage';
+import CheckPage from './pages/CheckPage';
+import ComparePage from './pages/ComparePage';
 import HomePage from './pages/HomePage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
@@ -43,6 +45,8 @@ function AppRoutes() {
         <Route path="/validator/:vote" element={<ValidatorPage />} />
         <Route path="/learn/:slug?" element={<LearnPage />} />
         <Route path="/watchlist" element={<WatchlistPage />} />
+        <Route path="/check" element={<CheckPage />} />
+        <Route path="/compare/:a?/:b?" element={<ComparePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -61,6 +65,11 @@ export default function App() {
             <AppRoutes />
           </main>
           <footer className="foot">
+            <nav className="foot-links" aria-label="Tools">
+              <Link to="/check">Check before you sign</Link>
+              <Link to="/compare">Compare wallets</Link>
+              <Link to="/watchlist">Alerts</Link>
+            </nav>
             Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="/">jaeswift.xyz</a>
           </footer>
         </BrowserRouter>

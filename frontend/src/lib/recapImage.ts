@@ -30,7 +30,7 @@ export function downloadRecap(title: string, subtitle: string, tiles: [string, s
     if (!blob) return;
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'solana-recap.png';
+    link.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
