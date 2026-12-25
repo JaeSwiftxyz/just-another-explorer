@@ -5,6 +5,23 @@ import Monogram from './Monogram';
 
 const WSOL = 'So11111111111111111111111111111111111111112';
 
+/** Flows between the same two addresses become one pair, so a swap shows both tokens on one line each. */
+function pairUp(flows: Flow[]): { left: string; right: string; flows: Flow[] }[] {
+  const groups: { left: string; right: string; flows: Flow[] }[] = [];
+  const byPair = new Map<string, { left: string; right: string; flows: Flow[] }>();
+  for (const flow of flows) {
+    const key = [flow.from, flow.to].sort().join('|');
+    let group = byPair.get(key);
+    if (!group) {
+      group = { left: flow.from, right: flow.to, flows: [] };
+      byPair.set(key, group);
+      groups.push(group);
+    }
+    group.flows.push(flow);
+  }
+  return groups;
+}
+
 export default function MoneyFlow({ flows, names, signers }: { flows: Flow[]; names: Record<string, string>; signers: string[] }) {
   if (flows.length === 0) return null;
   const node = (address: string) => (
@@ -20,28 +37,33 @@ export default function MoneyFlow({ flows, names, signers }: { flows: Flow[]; na
         Money flow
       </h2>
       <ul className="flows">
-        {flows.map((flow, i) => {
-          const symbol = flow.mint === WSOL ? 'SOL' : (flow.token.known && flow.token.symbol) || 'tokens';
-          const logo = flow.mint === WSOL ? '/explorer/assets/logos/sol.svg' : flow.token.logo;
-          return (
-            <li key={i}>
-              {node(flow.from)}
-              <div className="flow-path">
-                <div className="flow-track" aria-hidden="true">
-                  <span className="flow-coin" style={{ animationDelay: `${i * -0.7}s` }}>
-                    {logo ? <img src={logo} alt="" width={28} height={28} /> : <Monogram text={symbol} seed={flow.mint} size={28} />}
-                  </span>
-                </div>
-                <Link to={`/token/${flow.mint}`} className="hl amount small">
-                  <span className="sr-only">sends </span>
-                  {flow.amount} {symbol}
-                  <span className="sr-only"> to</span>
-                </Link>
-              </div>
-              {node(flow.to)}
-            </li>
-          );
-        })}
+        {pairUp(flows).map((group, i) => (
+          <li key={i}>
+            {node(group.left)}
+            <div className="flow-paths">
+              {group.flows.map((flow, j) => {
+                const reverse = flow.from !== group.left;
+                const symbol = flow.mint === WSOL ? 'SOL' : (flow.token.known && flow.token.symbol) || 'tokens';
+                const logo = flow.mint === WSOL ? '/explorer/assets/logos/sol.svg' : flow.token.logo;
+                return (
+                  <div className="flow-path" key={j}>
+                    <div className={reverse ? 'flow-track reverse' : 'flow-track'} aria-hidden="true">
+                      <span className="flow-coin" style={{ animationDelay: `${(i + j) * -0.7}s` }}>
+                        {logo ? <img src={logo} alt="" width={28} height={28} /> : <Monogram text={symbol} seed={flow.mint} size={28} />}
+                      </span>
+                    </div>
+                    <Link to={`/token/${flow.mint}`} className="hl amount small">
+                      <span className="sr-only">{names[flow.from] ?? shortId(flow.from)} sends </span>
+                      {flow.amount} {symbol}
+                      <span className="sr-only"> to {names[flow.to] ?? shortId(flow.to)}</span>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+            {node(group.right)}
+          </li>
+        ))}
       </ul>
       <p className="muted small">Worked out from balance changes: who lost and who gained.</p>
     </section>
