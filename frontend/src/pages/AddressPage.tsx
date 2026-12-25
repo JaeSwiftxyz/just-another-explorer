@@ -63,7 +63,7 @@ function Facts({ address }: { address: AddressResponse }) {
         <WatchButton kind="address" id={address.id} label={`${address.executable ? 'Program' : 'Wallet'} ${shortId(address.id)}`} />
       </h1>
       {!address.executable && <TrailBar address={address.id} label={label} />}
-      <div className="stats">
+      <div className="stats wallet-stats">
         {portfolio !== null && (
           <StatCard
             label="Portfolio"

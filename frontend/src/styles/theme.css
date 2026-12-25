@@ -1149,3 +1149,6 @@ body { overflow-x: clip; }
 .wallet-glance p { margin: 0; }
 .glance-perps { display: flex; flex-direction: column; gap: 4px; }
 .home-health { margin: -4px 0 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+
+/* wallet page: keep the portfolio cards clear of the panels below */
+.wallet-stats { margin-bottom: 20px; }
