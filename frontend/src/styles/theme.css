@@ -1111,7 +1111,10 @@ body { overflow-x: clip; }
 }
 
 /* network page: health strip, slot bars, leaders, client split */
-.health-strip { margin: 0 0 14px; }
+.health-strip { margin: 0 0 18px; }
+.block > .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 18px; }
+.block > .stats .stat { padding: 14px 12px 18px; }
+.block > .stats .stat-value { font-size: clamp(1rem, 1.55vw, 1.3rem); white-space: nowrap; }
 .health-strip p { margin: 0; }
 .health-strip p + p { margin-top: 8px; }
 .health-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--muted); }
