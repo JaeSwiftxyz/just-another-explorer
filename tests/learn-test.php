@@ -36,6 +36,8 @@ test('every learn link in the app still lands on an article', function (): void 
 test('the learn hub and articles get their own titles', function (): void {
     $hub = og_meta_tags(['type' => 'learn', 'id' => ''], ['HTTP_HOST' => 'jaeswift.xyz', 'REQUEST_URI' => '/explorer/learn']);
     assert_contains('<title>Learn Solana', $hub);
+    $www = og_meta_tags(['type' => 'learn', 'id' => ''], ['HTTP_HOST' => 'www.justanotherexplorer.com', 'REQUEST_URI' => '/learn?x=1']);
+    assert_contains('<link rel="canonical" href="https://justanotherexplorer.com/learn">', $www);
     $a = og_meta_tags(['type' => 'learn', 'id' => 'what-is-solana'], ['HTTP_HOST' => 'jaeswift.xyz', 'REQUEST_URI' => '/explorer/learn/what-is-solana']);
     assert_contains('<title>What is Solana?', $a);
 });
@@ -74,3 +76,24 @@ test('new guides cover nfts, stocks, bridges, moving SOL and drained wallets', f
     }
 });
 
+
+test('the history guide has its photos with credits, dated events in order and a source for each', function (): void {
+    $root = dirname(__DIR__);
+    $history = json_decode((string) file_get_contents($root . '/lib/history.json'), true);
+    foreach ($history['photos'] as $id => $photo) {
+        assert_true(is_file($root . '/frontend/public/' . $photo['src']), 'missing photo ' . $id);
+        foreach (['alt', 'caption', 'by', 'licence', 'licence_url', 'page'] as $field) assert_not_empty($photo[$field], $id . ' ' . $field);
+    }
+    $dates = array_column($history['events'], 'date');
+    $sorted = $dates;
+    sort($sorted);
+    assert_same($sorted, $dates);
+    foreach ([...$history['events'], ...$history['people'], ...$history['holders']] as $row) {
+        assert_same('https://', substr($row['source'], 0, 8));
+        assert_true(!isset($row['photo']) || isset($history['photos'][$row['photo']]));
+        assert_true(!isset($row['face']) || is_file(dirname(__DIR__) . '/frontend/public/' . $row['face']['src']));
+        assert_true(!isset($row['kind']) || in_array($row['kind'], ['build', 'growth', 'setback'], true));
+    }
+    assert_same(true, learn_articles()['history-of-solana']['history']);
+    assert_same(6, count(learn_articles()['history-of-solana']['sections']));
+});

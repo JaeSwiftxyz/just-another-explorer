@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import FlagList from '../components/FlagList';
 import MoneyFlow, { symbolOf } from '../components/MoneyFlow';
 import PageTransition from '../components/PageTransition';
 import { ApiRequestError, apiErrorMessage, precheck, type PrecheckResponse } from '../lib/api';
@@ -14,8 +15,6 @@ const EXAMPLES = [
   ['An ordinary payment', 'AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEDfowIh2C/3h3dzzLBfyCbgkLuUqrxMfrNiNDqLG0LBvJIwBtQWQBUVdncsMa87Ny0+1suq8GpqCtXOSuqpA8E5gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcBAgIAAQwCAAAAAC9oWQAAAAA='],
   ['A wallet-stealing trick', 'AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAECfowIh2C/3h3dzzLBfyCbgkLuUqrxMfrNiNDqLG0LBvIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHAQEBACQBAAAAIkt04QiqvUD0A6qS3jvDIzFUkCZZSJDSdtVXlYbjwYU='],
 ] as const;
-
-const MARK = { bad: '!', warn: '!', info: 'i' } as const;
 
 export function CheckResult({ result }: { result: PrecheckResponse }) {
   const names = { ...result.names, ...useNicknames() };
@@ -49,24 +48,7 @@ export function CheckResult({ result }: { result: PrecheckResponse }) {
           <h2 id="flags-heading" className="label">
             What to look at
           </h2>
-          <ul className="flag-list">
-            {result.flags.map((f) => (
-              <li key={f.title + f.address} className={f.level}>
-                <span className={`check-mark ${f.level}`} aria-hidden="true">
-                  {MARK[f.level]}
-                </span>
-                <span>
-                  <strong>{f.title}</strong>
-                  <span className="muted">{f.detail}</span>
-                  {f.address && (
-                    <Link to={`/address/${f.address}`} className="hl address mono alert-address">
-                      {f.address}
-                    </Link>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <FlagList flags={result.flags} />
         </motion.section>
       )}
       <MoneyFlow flows={result.flows} names={names} signers={result.wallets} prices={result.prices} />

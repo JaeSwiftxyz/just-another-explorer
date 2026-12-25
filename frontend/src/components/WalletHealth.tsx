@@ -53,7 +53,17 @@ export default function WalletHealth({ address, names }: { address: AddressRespo
         </p>
       )}
       <p className="muted small">
-        Just Another Explorer only reads and never asks you to sign. <Link to="/learn/reclaim-locked-sol">How to get it back safely</Link>
+        <Link to="/learn/reclaim-locked-sol">How it works</Link>
+      </p>
+      <p className="health-actions">
+        {(empty.count > 0 || permissions.length > 0) && (
+          <Link to={`/clean/${address.id}`} className="button primary">
+            Clean this wallet
+          </Link>
+        )}
+        <Link to={`/hacked/${address.id}`} className="button">
+          Money missing?
+        </Link>
       </p>
     </section>
   );

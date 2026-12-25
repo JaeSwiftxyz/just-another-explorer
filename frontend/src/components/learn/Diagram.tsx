@@ -42,25 +42,25 @@ const DIAGRAMS: Record<string, { label: string; body: ReactNode }> = {
     ),
   },
   blocks: {
-    label: 'Blocks arrive about every 0.4 seconds and each one points back to the one before it.',
+    label: 'Blocks arrive about every 0.2 seconds and each one points back to the one before it.',
     body: (
       <span className="d-row">
-        <Box head="Block 104" sub="≈ 0.4 s" />
+        <Box head="Block 104" sub="≈ 0.2 s" />
         <A>→</A>
-        <Box head="Block 105" sub="≈ 0.4 s" tone="accent" />
+        <Box head="Block 105" sub="≈ 0.2 s" tone="accent" />
         <A>→</A>
-        <Box head="Block 106" sub="≈ 0.4 s" />
+        <Box head="Block 106" sub="≈ 0.2 s" />
       </span>
     ),
   },
   epoch: {
-    label: 'An epoch is 432,000 slots, about two days. At each boundary, validator schedules, staking changes and rewards are settled.',
+    label: 'An epoch is 432,000 slots, about a day. At each boundary, validator schedules, staking changes and rewards are settled.',
     body: (
       <>
         <span className="d-row">
           <Box head="Epoch begins" sub="Stakes and leader schedule update" />
           <A>→</A>
-          <Box head="432,000 slots" sub="about two days" tone="accent" />
+          <Box head="432,000 slots" sub="about a day" tone="accent" />
           <A>→</A>
           <Box head="Next epoch" sub="Rewards paid, changes take effect" />
         </span>

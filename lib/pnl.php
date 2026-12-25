@@ -140,6 +140,31 @@ function pnl_book(array $trades, array $prices): array
     return $book;
 }
 
+/** What each sold token fetched on the day. Sales with no known price are left out rather than counted as free. */
+function pnl_sold(array $trades, array $prices): array
+{
+    $quote = fn($mint) => $mint === SOL_MINT || in_array($mint, PNL_DOLLARS, true);
+    $sold = [];
+    foreach ($trades as $trade) {
+        $tokens = array_filter($trade['out'], fn($mint) => !$quote($mint), ARRAY_FILTER_USE_KEY);
+        if ($trade['in'] === [] || count($trade['out']) !== 1 || $tokens === []) {
+            continue;
+        }
+        $mint = (string) array_key_first($tokens);
+        $got = 0.0;
+        foreach ($trade['in'] as $in => $amount) {
+            $price = price_near($prices, (string) $in, $trade['t']);
+            $got = $price === null || $got === null ? null : $got + $amount * $price;
+        }
+        $got ??= ($price = price_near($prices, $mint, $trade['t'])) === null ? null : $tokens[$mint] * $price;
+        if ($got !== null) {
+            $sold[$mint] ??= ['units' => 0.0, 'got' => 0.0, 'sales' => 0];
+            $sold[$mint] = ['units' => $sold[$mint]['units'] + $tokens[$mint], 'got' => $sold[$mint]['got'] + $got, 'sales' => $sold[$mint]['sales'] + 1];
+        }
+    }
+    return $sold;
+}
+
 /** Which past prices the trades need: SOL when it changed hands, and both tokens when neither side was SOL or dollars. */
 function pnl_needs(array $trades): array
 {
@@ -197,7 +222,8 @@ function api_pnl(string $id, string $ip, ?callable $rpc = null, ?callable $histo
     }
 
     $trades = wallet_trades($txs, $id);
-    $book = array_filter(pnl_book($trades, prices_at_times(pnl_needs($trades), $past)), fn($row) => $row['trades'] > 0);
+    $then = prices_at_times(pnl_needs($trades), $past);
+    $book = array_filter(pnl_book($trades, $then), fn($row) => $row['trades'] > 0);
     $unverified = count(array_filter(array_keys($book), fn($mint) => token_meta((string) $mint) === null));
     $book = array_filter($book, fn($mint) => token_meta((string) $mint) !== null, ARRAY_FILTER_USE_KEY);
     $priceMap = api_prices(array_map('strval', array_keys($book)), $prices);
@@ -222,8 +248,17 @@ function api_pnl(string $id, string $ip, ?callable $rpc = null, ?callable $histo
         ];
     }
     usort($rows, fn($a, $b) => abs($b['total']) <=> abs($a['total']));
+    $sold = [];
+    foreach (pnl_sold($trades, $then) as $mint => $row) {
+        $today = isset($book[$mint]) ? api_usd($row['units'], $priceMap[$mint] ?? null) : null;
+        if ($today !== null) {
+            $sold[] = ['token' => token_view((string) $mint), 'amount' => sol_decimal($row['units'], 9), 'sales' => $row['sales'], 'got' => round($row['got'], 2), 'now' => $today, 'diff' => round($today - $row['got'], 2)];
+        }
+    }
+    usort($sold, fn($a, $b) => abs($b['diff']) <=> abs($a['diff']));
     $body = [
         'tokens' => array_slice($rows, 0, 30),
+        'sold' => array_slice($sold, 0, 20),
         'total' => round(array_sum(array_column($rows, 'total')), 2),
         'sampled' => count($txs),
         'since' => $trades[0]['t'] ?? null,

@@ -178,6 +178,16 @@ function og_meta_tags(array $route, array $server): string
     if ($type === 'compare') {
         $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Just Another Explorer'];
     }
+    $tools = [
+        'scam-check' => ['Scam check', 'Paste a token, wallet or transaction and see every warning sign in one place.'],
+        'clean' => ['Clean my wallet', 'Get back SOL locked in empty token accounts and remove old spending permissions.'],
+        'hacked' => ['I’ve been hacked', 'What to do first, where the money went, and a report for exchanges and the police.'],
+        'whales' => ['Whale feed', 'The biggest Solana transfers as they happen, in plain English.'],
+        'receipt' => ['Payment receipt', 'A printable receipt for a Solana payment, checked against the blockchain.'],
+    ];
+    if (isset($tools[$type])) {
+        $card = ['label' => $tools[$type][0], 'title' => $tools[$type][0], 'subtitle' => $tools[$type][1], 'share' => $tools[$type][0] . ' — Just Another Explorer'];
+    }
     $host = (string) ($server['HTTP_HOST'] ?? 'justanotherexplorer.com');
     $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
     $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';
@@ -188,6 +198,8 @@ function og_meta_tags(array $route, array $server): string
     $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     return '<title>' . $e($title) . '</title>' . "\n"
         . '<meta name="description" content="' . $e($desc) . '">' . "\n"
+        // the site answers with and without www, so search engines need to know which address counts
+        . '<link rel="canonical" href="' . $e('https://justanotherexplorer.com' . strtok($path, '?')) . '">' . "\n"
         . '<meta property="og:site_name" content="Just Another Explorer">' . "\n"
         . '<meta property="og:type" content="website">' . "\n"
         . '<meta property="og:title" content="' . $e($title) . '">' . "\n"

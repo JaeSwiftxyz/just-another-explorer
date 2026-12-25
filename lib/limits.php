@@ -17,6 +17,10 @@ const LIMITS = [
     'trail' => ['rate' => 30.0, 'burst' => 30, 'window' => 3600],
     'recap' => ['rate' => 6.0, 'burst' => 6, 'window' => 3600],
     'explain' => ['rate' => 12.0, 'burst' => 12, 'window' => 3600],
+    'ask' => ['rate' => 40.0, 'burst' => 12, 'window' => 3600],
+    'at' => ['rate' => 40.0, 'burst' => 15, 'window' => 3600],
+    'trace' => ['rate' => 12.0, 'burst' => 8, 'window' => 3600],
+    'life' => ['rate' => 30.0, 'burst' => 15, 'window' => 3600],
     'portfolio' => ['rate' => 30.0, 'burst' => 20, 'window' => 3600],
 ];
 

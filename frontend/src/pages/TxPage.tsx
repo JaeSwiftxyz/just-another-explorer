@@ -51,6 +51,9 @@ function Facts({ raw }: { raw: TxResponse }) {
       <h1 className="row">
         {shortId(tx.id)}
         <ShareButton text={tx.sentence.text || `Solana transaction ${shortId(tx.id)}, explained`} />
+        <Link to={`/receipt/${tx.id}`} className="button share-button">
+          Receipt
+        </Link>
       </h1>
       <SentenceCard sentence={tx.sentence} id={tx.id} kind="tx" context={sentenceContext(tx)} gist={tx.gist} checks={tx.checks} />
       <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} prices={tx.prices} viewed={viewed} />

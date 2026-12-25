@@ -9,7 +9,7 @@ const VOTE_PROGRAM = 'Vote111111111111111111111111111111111111111';
 function token_health(array $accounts, string $owner): array
 {
     $permissions = [];
-    $count = 0;
+    $closable = [];
     $lamports = 0;
     foreach ($accounts as $entry) {
         $info = $entry['account']['data']['parsed']['info'] ?? [];
@@ -26,11 +26,11 @@ function token_health(array $accounts, string $owner): array
         // frozen accounts, another close authority or withheld fees all stop the owner closing it
         $withheld = array_filter($info['extensions'] ?? [], fn($x) => (int) ($x['state']['withheldAmount'] ?? 0) > 0);
         if ($amount === '0' && ($info['state'] ?? '') !== 'frozen' && ($info['closeAuthority'] ?? $owner) === $owner && $withheld === []) {
-            $count++;
+            $closable[] = (string) ($entry['pubkey'] ?? '');
             $lamports += (int) ($entry['account']['lamports'] ?? 0);
         }
     }
-    return ['permissions' => $permissions, 'empty' => ['count' => $count, 'sol' => sol_sol($lamports)]];
+    return ['permissions' => $permissions, 'empty' => ['count' => count($closable), 'sol' => sol_sol($lamports)], 'closable' => $closable];
 }
 
 function api_latest(string $id, string $ip, ?callable $rpc = null): array

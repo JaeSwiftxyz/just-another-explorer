@@ -21,6 +21,10 @@ export interface Article {
   diagram?: string;
   live?: { href: string; label: string };
   calculator?: CalculatorKind;
+  /** the long history guide, with its own photos, timeline and charts */
+  history?: boolean;
+  /** reading time, for a guide whose words are not all in its sections */
+  minutes?: number;
 }
 export interface Category {
   category: string;
@@ -35,6 +39,7 @@ export const CATEGORY_OF = new Map<string, Category>(CATEGORIES.flatMap((c) => c
 
 /** About 200 words a minute, never less than one. */
 export function readingMinutes(article: Article): number {
+  if (article.minutes) return article.minutes;
   const words = article.sections.reduce((n, [h, b]) => n + `${h} ${b}`.split(/\s+/).length, 0);
   return Math.max(1, Math.round(words / 200));
 }

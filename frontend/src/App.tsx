@@ -6,14 +6,19 @@ import PageTransition from './components/PageTransition';
 import AddressPage from './pages/AddressPage';
 import BlockPage from './pages/BlockPage';
 import CheckPage from './pages/CheckPage';
+import CleanPage from './pages/CleanPage';
 import ComparePage from './pages/ComparePage';
+import HackedPage from './pages/HackedPage';
 import HomePage from './pages/HomePage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
+import ReceiptPage from './pages/ReceiptPage';
+import ScamPage from './pages/ScamPage';
 import SearchPage from './pages/SearchPage';
 import SwapPage from './pages/SwapPage';
 import ValidatorPage from './pages/ValidatorPage';
 import WatchlistPage from './pages/WatchlistPage';
+import WhalesPage from './pages/WhalesPage';
 import TokenPage from './pages/TokenPage';
 import TxPage from './pages/TxPage';
 import { ThemeProvider } from './theme';
@@ -48,6 +53,11 @@ function AppRoutes() {
         <Route path="/watchlist" element={<WatchlistPage />} />
         <Route path="/check" element={<CheckPage />} />
         <Route path="/compare/:a?/:b?" element={<ComparePage />} />
+        <Route path="/scam-check/:id?" element={<ScamPage />} />
+        <Route path="/clean/:id?" element={<CleanPage />} />
+        <Route path="/hacked/:id?" element={<HackedPage />} />
+        <Route path="/whales" element={<WhalesPage />} />
+        <Route path="/receipt/:id" element={<ReceiptPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -68,11 +78,15 @@ export default function App() {
           </main>
           <footer className="foot">
             <nav className="foot-links" aria-label="Tools">
+              <Link to="/scam-check">Scam check</Link>
               <Link to="/check">Check before you sign</Link>
+              <Link to="/clean">Clean my wallet</Link>
+              <Link to="/hacked">I’ve been hacked</Link>
+              <Link to="/whales">Whale feed</Link>
               <Link to="/compare">Compare wallets</Link>
               <Link to="/watchlist">Alerts</Link>
             </nav>
-            Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="https://jaeswift.xyz/">jaeswift.xyz</a>
+            Free, no account. Uses an RPC aggregator to find the fastest node at the time. <a href="https://justanotherexplorer.com/">justanotherexplorer.com</a>
           </footer>
         </BrowserRouter>
       </MotionConfig>

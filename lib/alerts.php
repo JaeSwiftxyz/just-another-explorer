@@ -264,5 +264,8 @@ function alerts_round(callable $rpc, callable $positions, callable $wake, int $n
 
 function api_price_text(float $price): string
 {
-    return '$' . ($price >= 1 ? number_format($price, 2) : sol_decimal($price, 8));
+    if ($price >= 1) {
+        return '$' . number_format($price, 2);
+    }
+    return $price <= 0 ? '$0' : '$' . rtrim(number_format($price, 3 - (int) floor(log10($price))), '0');
 }

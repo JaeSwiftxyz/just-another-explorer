@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import glossary from '../../../lib/glossary.json';
 import PageTransition from '../components/PageTransition';
@@ -12,6 +12,8 @@ import { CATEGORIES, CATEGORY_OF, ALL, nextArticle, readingMinutes, searchGuides
 import { markRead, readDone } from '../lib/learnProgress';
 import { localStore } from '../lib/recent';
 import { usePageMeta } from '../lib/usePageMeta';
+
+const History = lazy(() => import('../components/learn/History'));
 
 /** One guide button: title, summary, reading time and a tick if it has been read. */
 function GuideLink({ article, done }: { article: Article; done?: boolean }) {
@@ -62,6 +64,10 @@ function Hub() {
         )
       ) : (
         <>
+          <Link to="/learn/history-of-solana" className="neu-raised neu-press button learn-glossary-link learn-story-link">
+            <strong>The history of Solana</strong>
+            <span className="muted small">The people, the whitepaper, every big moment since 2017, and the numbers behind it</span>
+          </Link>
           <ul className="learn-cats">
             {CATEGORIES.map((cat) => {
               const shown = open === cat.slug;
@@ -129,7 +135,7 @@ function ArticleView({ article, category }: { article: Article; category: Catego
   }, [article.slug]);
 
   return (
-    <article className="neu-raised card article">
+    <article className={`neu-raised card article${article.history ? ' article-wide' : ''}`}>
       <p className="label">
         <Link to="/learn">Learn</Link> · {category.category}
       </p>
@@ -145,14 +151,20 @@ function ArticleView({ article, category }: { article: Article; category: Catego
         mark += figure.marks?.length ?? 0;
         return <LearnFigure key={i} figure={figure} start={start} />;
       })}
-      {article.sections.map(([heading, body]) => (
-        <section key={heading}>
-          <h2>{heading}</h2>
-          <p>
-            <GlossaryText text={body} />
-          </p>
-        </section>
-      ))}
+      {article.history ? (
+        <Suspense fallback={<p className="muted">Loading the story…</p>}>
+          <History sections={article.sections} />
+        </Suspense>
+      ) : (
+        article.sections.map(([heading, body]) => (
+          <section key={heading}>
+            <h2>{heading}</h2>
+            <p>
+              <GlossaryText text={body} />
+            </p>
+          </section>
+        ))
+      )}
       {article.live && (
         <Link to={article.live.href} className="neu-raised neu-press button article-live">
           <span className="muted small">See it live</span>

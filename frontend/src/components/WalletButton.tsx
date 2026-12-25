@@ -106,7 +106,7 @@ export default function WalletButton() {
                 ))}
               </div>
             )}
-            <p className="muted small">Read-only connection: Just Another Explorer never asks for a signature or a transaction.</p>
+            <p className="muted small">Connecting only shares your address. Nothing moves unless you press a button on Swap or Clean my wallet and approve it in your wallet.</p>
           </div>
         </div>
       )}

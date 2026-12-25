@@ -20,6 +20,18 @@ export function apiErrorMessage(code: string, status: number): string {
       return 'That is not a complete Solana transaction. Copy the whole thing and paste it again.';
     case 'cannot-preview':
       return 'A Solana node refused to preview this transaction. Treat that as a reason not to sign it.';
+    case 'bad-question':
+      return 'Ask a short question about this wallet, up to 200 characters.';
+    case 'cannot-read-question':
+      return 'I cannot read questions right now. Try again in a few minutes.';
+    case 'bad-date':
+      return 'Pick a day between March 2020 and today.';
+    case 'nothing-left':
+      return 'No money left this wallet in that transaction.';
+    case 'nothing-to-clean':
+      return 'Those accounts are already clean. Reload the list.';
+    case 'clean-refused':
+      return 'A Solana node refused this clean-up, so we did not send it to your wallet. The usual reason is too little SOL for the fee. Add a little, or pick fewer items.';
     case 'unknown':
       return 'Paste a transaction signature, an address, a token mint or a slot number.';
     default:
@@ -580,8 +592,17 @@ export interface PnlRow {
   trades: number;
   partial: boolean;
 }
+export interface SoldRow {
+  token: TokenView;
+  amount: string;
+  sales: number;
+  got: number;
+  now: number;
+  diff: number;
+}
 export interface PnlResponse {
   ok: true;
+  sold?: SoldRow[];
   tokens: PnlRow[];
   total: number;
   sampled: number;
@@ -627,6 +648,12 @@ export interface CompareResponse {
 }
 export const fetchCompare = (a: string, b: string) => request<CompareResponse>(`/api/compare/${encodeURIComponent(a)}/${encodeURIComponent(b)}`);
 
+export interface Flag {
+  level: 'bad' | 'warn' | 'info';
+  title: string;
+  detail: string;
+  address: string;
+}
 export interface PrecheckResponse {
   ok: true;
   verdict: 'danger' | 'unknown' | 'fails' | 'preview';
@@ -635,7 +662,7 @@ export interface PrecheckResponse {
   fee_sol: string | null;
   wallets: string[];
   changes: (Move & { wallet: string })[];
-  flags: { level: 'bad' | 'warn' | 'info'; title: string; detail: string; address: string }[];
+  flags: Flag[];
   flows: Flow[];
   programs: { id: string; name: string }[];
   names: Record<string, string>;
@@ -645,3 +672,139 @@ export const precheck = (tx: string) => post<PrecheckResponse>('/api/precheck', 
 
 export const fetchAlertKey = () => request<{ ok: true; key: string }>('/api/alerts');
 export const saveAlerts = (endpoint: string, wallets: string[]) => post<{ ok: true; wallets: number }>('/api/alerts', { endpoint, wallets });
+
+export interface AskResponse {
+  ok: true;
+  answer: string;
+  read: { find: string; action: string; token: string | null; who: string | null; since: string | null; until: string | null } | null;
+  note: string;
+  evidence: { signature: string; time: number; text: string }[];
+}
+export const askWallet = (id: string, q: string) => post<AskResponse>(`/api/address/${encodeURIComponent(id)}/ask`, { q });
+
+export interface AtResponse {
+  ok: true;
+  date: string;
+  t: number;
+  born: number | null;
+  used: boolean;
+  complete: boolean;
+  holdings: { token: TokenView; amount: number; then_usd: number | null; now_usd: number | null }[];
+  then_usd: number;
+  now_usd: number;
+  unpriced: number;
+  hidden: number;
+}
+export const fetchAt = (id: string, date: string) => request<AtResponse>(`/api/address/${encodeURIComponent(id)}/at?date=${date}`);
+
+export interface WeekSide {
+  token: TokenView;
+  amount: string;
+  usd: number | null;
+}
+export interface WeekResponse {
+  ok: true;
+  since: number;
+  tx_count: number;
+  more: boolean;
+  read_from: number;
+  swaps: number;
+  fees_sol: string;
+  in: WeekSide[];
+  out: WeekSide[];
+  in_usd: number;
+  out_usd: number;
+  days: { in: number; out: number; count: number }[];
+  odd: { level: Flag['level']; title: string; detail: string; signature: string }[];
+}
+export const fetchWeek = (id: string) => request<WeekResponse>(`/api/address/${encodeURIComponent(id)}/week`);
+
+export interface Sent {
+  signature: string;
+  time: number;
+  to: string;
+  recipients: number;
+  text: string;
+  usd: number | null;
+}
+export const fetchSent = (id: string) => request<{ ok: true; sends: Sent[]; names: Record<string, string>; more: boolean }>(`/api/address/${encodeURIComponent(id)}/sent`);
+
+export interface Hop extends Flow {
+  time: number;
+  signature: string;
+  depth: number;
+  swap: { mint: string; token: TokenView; amount: string } | null;
+}
+export interface TraceEnd {
+  address: string;
+  reason: 'exchange' | 'busy' | 'held' | 'stopped' | 'seen' | 'unread';
+  mint: string;
+  token: TokenView;
+  amount: string;
+  time: number;
+}
+export interface TraceResponse {
+  ok: true;
+  signature: string;
+  time: number;
+  hops: Hop[];
+  ends: TraceEnd[];
+  names: Record<string, string>;
+  flagged: string[];
+  checked: number;
+}
+export const fetchTrace = (id: string, signature: string) => request<TraceResponse>(`/api/trace/${encodeURIComponent(id)}/${encodeURIComponent(signature)}`);
+
+export interface CleanItem {
+  account: string;
+  do: 'close' | 'revoke';
+  token: TokenView;
+  delegate: string;
+  delegate_name: string;
+  sol: string;
+}
+export const fetchClean = (id: string) => request<{ ok: true; items: CleanItem[]; total: number; sol: string; batch: number }>(`/api/address/${encodeURIComponent(id)}/clean`);
+export const buildClean = (owner: string, accounts: string[]) => post<{ ok: true; transaction: string; accounts: string[]; sol: string }>('/api/clean', { owner, accounts });
+
+export interface ScamResponse {
+  ok: true;
+  id: string;
+  verdict: 'danger' | 'careful' | 'none';
+  bad: number;
+  warn: number;
+  kind: 'token' | 'wallet' | 'transaction';
+  token: TokenView | null;
+  name: string;
+  flags: Flag[];
+  checked: string[];
+  missed: string[];
+}
+export const fetchScam = (id: string) => request<ScamResponse>(`/api/scam/${encodeURIComponent(id)}`);
+
+export interface WhaleEnd {
+  address: string;
+  name: string;
+  exchange: boolean;
+}
+export interface Whale {
+  signature: string;
+  time: number;
+  amount: number;
+  usd: number;
+  symbol: string;
+  mint: string;
+  token: TokenView;
+  from: WhaleEnd;
+  to: WhaleEnd;
+}
+export const fetchWhales = (min: number) => request<{ ok: true; moves: Whale[] }>(`/api/whales?min=${min}`);
+
+export interface LifeResponse {
+  ok: true;
+  creator: string;
+  born: number | null;
+  chapters: { kind: 'born' | 'buyers' | 'start' | 'peak' | 'crash' | 'now'; t: number; title: string; text: string }[];
+  buyers: { owner: string; time: number; amount: string; signature: string; holds: boolean | null }[];
+  points: { t: number; c: number }[];
+}
+export const fetchLife = (mint: string) => request<LifeResponse>(`/api/life/${encodeURIComponent(mint)}`);

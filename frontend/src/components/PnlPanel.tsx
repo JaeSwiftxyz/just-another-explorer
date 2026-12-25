@@ -1,9 +1,10 @@
 import { motion, useInView } from 'motion/react';
 import { useRef } from 'react';
-import { fetchPnl, type PnlRow } from '../lib/api';
+import { fetchPnl, type PnlRow, type SoldRow } from '../lib/api';
 import { flowAmount } from '../lib/flow';
 import { formatUsd, utcTime } from '../lib/format';
 import { useFetch } from '../lib/useFetch';
+import CountUp from './CountUp';
 import Skeleton from './Skeleton';
 import TokenBadge from './TokenBadge';
 
@@ -32,6 +33,39 @@ function Row({ row, max, i }: { row: PnlRow; max: number; i: number }) {
         {row.partial && ' · part of it was bought earlier or sent here, so its cost is unknown and left out'}
       </span>
     </li>
+  );
+}
+
+/** What the wallet sold, against what the same tokens would fetch today. */
+function Held({ rows }: { rows: SoldRow[] }) {
+  const missed = rows.reduce((n, r) => n + r.diff, 0);
+  const max = Math.max(0.01, ...rows.flatMap((r) => [r.got, r.now]));
+  return (
+    <div className="held">
+      <h3>What if it had held?</h3>
+      <p className="held-sum">
+        {missed >= 0 ? 'Holding would have made ' : 'Selling saved '}
+        <strong className={missed >= 0 ? 'perp-down' : 'perp-up'}>
+          <CountUp value={Math.abs(missed) < 0.005 ? '$0.00' : formatUsd(Math.abs(missed))} />
+        </strong>
+        {missed >= 0 ? ' more than selling did.' : ' compared with holding.'}
+      </p>
+      <ul className="held-list">
+        {rows.map((r, i) => (
+          <li key={r.token.mint}>
+            <TokenBadge token={r.token} />
+            <span className="held-bars" aria-hidden="true">
+              <motion.i initial={{ width: 0 }} whileInView={{ width: `${Math.max(1, (r.got / max) * 100)}%` }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.05 }} />
+              <motion.i className="now" initial={{ width: 0 }} whileInView={{ width: `${Math.max(1, (r.now / max) * 100)}%` }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.15 + i * 0.05 }} />
+            </span>
+            <span className="small">
+              Sold {flowAmount(Number(r.amount))} for {formatUsd(r.got)}. Worth {formatUsd(r.now)} now.
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">Top bar: what the sale brought in that day. Bottom bar: the same tokens at today’s price. It does not count what was done with the money afterwards.</p>
+    </div>
   );
 }
 
@@ -66,6 +100,7 @@ function Loaded({ address }: { address: string }) {
         {data.more && ', not the wallet’s whole history'}. Average cost, valued at the price when each trade happened. Perps trades and SOL itself are not included
         {data.unverified > 0 && `, nor ${data.unverified} unverified token${data.unverified === 1 ? '' : 's'}`}. Not tax advice.
       </p>
+      {data.sold && data.sold.length > 0 && <Held rows={data.sold} />}
     </>
   );
 }

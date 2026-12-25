@@ -75,6 +75,21 @@ function route_for(string $uri): array
     if (preg_match('#^/api/address/([^/]+)/(live|pnl|year)$#', $path, $match)) {
         return ['type' => 'api_' . $match[2], 'id' => $match[1]];
     }
+    if (preg_match('#^/api/address/([^/]+)/(ask|at|week|sent|clean)$#', $path, $match)) {
+        return ['type' => 'api_' . $match[2], 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/trace/([^/]+/[^/]+)$#', $path, $match)) {
+        return ['type' => 'api_trace', 'id' => $match[1]];
+    }
+    if (preg_match('#^/api/(scam|life)/([^/]+)$#', $path, $match)) {
+        return ['type' => 'api_' . $match[1], 'id' => $match[2]];
+    }
+    if ($path === '/api/clean') {
+        return ['type' => 'api_clean_build', 'id' => ''];
+    }
+    if ($path === '/api/whales') {
+        return ['type' => 'api_whales', 'id' => ''];
+    }
     if (preg_match('#^/api/token/([^/]+)/links$#', $path, $match)) {
         return ['type' => 'api_links', 'id' => $match[1]];
     }
@@ -124,6 +139,12 @@ function route_for(string $uri): array
     }
     if ($path === '/check') {
         return ['type' => 'check', 'id' => ''];
+    }
+    if (preg_match('#^/(scam-check|clean|hacked|whales)(/|$)#', $path, $match)) {
+        return ['type' => $match[1], 'id' => ''];
+    }
+    if (preg_match('#^/receipt/([^/]+)$#', $path, $match) && sol_detect($match[1])['type'] === 'tx') {
+        return ['type' => 'receipt', 'id' => $match[1]];
     }
     if (preg_match('#^/compare(/|$)#', $path)) {
         return ['type' => 'compare', 'id' => ''];

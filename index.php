@@ -31,6 +31,9 @@ require_once __DIR__ . '/lib/live.php';
 require_once __DIR__ . '/lib/pnl.php';
 require_once __DIR__ . '/lib/precheck.php';
 require_once __DIR__ . '/lib/alerts.php';
+require_once __DIR__ . '/lib/ledger.php';
+require_once __DIR__ . '/lib/clean.php';
+require_once __DIR__ . '/lib/market.php';
 
 function client_ip(): string
 {
@@ -123,12 +126,37 @@ switch ($route['type']) {
         json_out($res['body'], $res['status']);
         break;
 
+    case 'api_at':
+    case 'api_week':
+    case 'api_sent':
+    case 'api_clean':
+    case 'api_trace':
+    case 'api_scam':
+    case 'api_life':
+    case 'api_whales':
+        $res = match ($route['type']) {
+            'api_at' => api_at($route['id'], (string) ($_GET['date'] ?? ''), client_ip()),
+            'api_week' => api_week($route['id'], client_ip()),
+            'api_sent' => api_sent($route['id'], client_ip()),
+            'api_clean' => api_clean_list($route['id'], client_ip()),
+            'api_trace' => api_trace(...explode('/', $route['id'], 2), ip: client_ip()),
+            'api_scam' => api_scam($route['id'], client_ip()),
+            'api_life' => api_life($route['id'], client_ip()),
+            default => api_whales((int) ($_GET['min'] ?? WHALE_FLOORS[0])),
+        };
+        json_out($res['body'], $res['status']);
+        break;
+
+    case 'api_ask':
+    case 'api_clean_build':
     case 'api_precheck':
     case 'api_alerts':
     case 'api_alert_news':
         $payload = json_decode((string) file_get_contents('php://input', length: 20000), true);
         $payload = is_array($payload) ? $payload : null;
         $res = match ($route['type']) {
+            'api_ask' => api_ask($route['id'], is_string($payload['q'] ?? null) ? $payload['q'] : '', client_ip()),
+            'api_clean_build' => api_clean($payload ?? [], client_ip()),
             'api_precheck' => api_precheck(is_string($payload['tx'] ?? null) ? $payload['tx'] : '', client_ip()),
             'api_alerts' => api_alerts($_SERVER['REQUEST_METHOD'] === 'POST' ? $payload ?? [] : null, client_ip()),
             default => api_alert_news($payload ?? [], client_ip()),

@@ -1,4 +1,4 @@
-import { getWalletAccountFeature, useWallets } from '@wallet-standard/react';
+import { useWallets } from '@wallet-standard/react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,9 +8,9 @@ import Skeleton from '../components/Skeleton';
 import WalletButton from '../components/WalletButton';
 import { ApiRequestError, buildSwap, fetchAddress, fetchSwapFee, fetchSwapQuote, fetchToken, searchTokens, type SwapFee, type SwapQuote } from '../lib/api';
 import { formatUsd, shortId } from '../lib/format';
-import { base58, base64ToBytes, fromRawAmount, maxSwapAmount, toRawAmount } from '../lib/swap';
+import { fromRawAmount, maxSwapAmount, toRawAmount } from '../lib/swap';
 import { usePageMeta } from '../lib/usePageMeta';
-import { solanaWallets } from '../lib/wallets';
+import { canSign as walletCanSign, signAndSend, solanaWallets, walletRefused } from '../lib/wallets';
 
 const WSOL = 'So11111111111111111111111111111111111111112';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
@@ -99,16 +99,12 @@ function TokenPicker({ onPick, onClose }: { onPick: (t: Pick) => void; onClose: 
   );
 }
 
-type SignAndSend = {
-  signAndSendTransaction: (input: { account: unknown; chain: string; transaction: Uint8Array }) => Promise<{ signature: Uint8Array }[]>;
-};
-
 export default function SwapPage() {
   usePageMeta('Swap · Just Another Explorer', 'Swap one Solana token for another. Your wallet signs; we never hold your funds.');
   const wallets = solanaWallets(useWallets());
   const wallet = wallets.find((w) => w.accounts.length > 0) ?? null;
   const account = wallet?.accounts[0] ?? null;
-  const canSign = !!account && account.features.includes('solana:signAndSendTransaction');
+  const canSign = walletCanSign(account);
 
   const [pay, setPay] = useState<Pick>(SOL);
   const [get, setGet] = useState<Pick>(USD_COIN);
@@ -205,9 +201,7 @@ export default function SwapPage() {
     setSignature('');
     try {
       const built = await buildSwap(shown.quoteId, account.address);
-      const feature = getWalletAccountFeature(account, 'solana:signAndSendTransaction') as unknown as SignAndSend;
-      const out = await feature.signAndSendTransaction({ account, chain: 'solana:mainnet', transaction: base64ToBytes(built.transaction) });
-      setSignature(base58(out[0].signature));
+      setSignature(await signAndSend(account, built.transaction));
       setBalTick((n) => n + 1);
     } catch (e) {
       if (e instanceof ApiRequestError) {
@@ -218,7 +212,7 @@ export default function SwapPage() {
           setError(e.code === 'rate-limited' ? 'Too many requests. Wait a moment and try again.' : 'The swap could not be prepared right now. Try again.');
         }
       } else {
-        setError(e instanceof Error && /reject|denied|cancel/i.test(e.message) ? 'You cancelled the request in your wallet.' : 'The wallet did not complete the swap.');
+        setError(walletRefused(e) ? 'You cancelled the request in your wallet.' : 'The wallet did not complete the swap.');
       }
     }
     setPending(false);

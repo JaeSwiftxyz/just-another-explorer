@@ -19,7 +19,7 @@
      ],
      [
       "Where it came from",
-      "Solana was started in 2020 by Anatoly Yakovenko and co-founders. Its native coin is SOL. The software is open source, and the people who keep it running are called validators."
+      "Solana began as a paper by Anatoly Yakovenko in 2017, and the network went live in March 2020. Its native coin is SOL. The software is open source, and the people who keep it running are called validators."
      ],
      [
       "What it is not",
@@ -28,13 +28,46 @@
     ]
    },
    {
-    "slug": "how-does-solana-work",
-    "title": "How does Solana work?",
-    "summary": "Proof of History, validators and parallel processing, without the jargon.",
+    "slug": "history-of-solana",
+    "title": "The history of Solana",
+    "summary": "How a late-night idea became one of the busiest blockchains: the people, the whitepaper, the crashes and the numbers.",
+    "history": true,
+    "minutes": 8,
     "sections": [
      [
-      "Proof of History",
-      "Ordinary blockchains ask computers to agree on the order of events, which is slow. Solana keeps its own clock, called Proof of History: a continuous chain of hashes that proves how much time has passed and puts every transaction in a fixed order before validators ever see it."
+      "One late night in 2017",
+      "Anatoly Yakovenko had spent nearly 13 years at the chip maker Qualcomm, working on systems where many machines have to act as one. In 2017 he and a friend were building hardware for artificial intelligence, and mining crypto to help pay for it. One night, after two coffees and a beer, he was still awake at 4am when the idea arrived. If a computer could prove that time had passed, a blockchain would not have to stop and argue about what happened first."
+     ],
+     [
+      "The whitepaper",
+      "In November 2017 he published a draft paper describing the idea, which he called Proof of History. A computer feeds each result back into the same calculation, again and again. Nobody can skip ahead, so a long chain of results proves that time has passed. Put a message into the chain, and everyone can see that it existed before the next step was made."
+     ],
+     [
+      "From Loom to Solana",
+      "The first code was private and written in a language called C. Greg Fitzgerald, who had worked with Anatoly at Qualcomm, talked him into trying a newer one called Rust, and two weeks later everything had been moved across. The project was called Loom at first, until a different crypto project named Loom Network appeared and people kept mixing them up. The new name came from Solana Beach, a small town north of San Diego where Anatoly, Greg and Stephen Akridge had lived and surfed for three years while they worked at Qualcomm."
+     ],
+     [
+      "Boom and collapse",
+      "SOL was first sold to the public at 22 cents in March 2020. By November 2021 it was close to $260. A year later FTX, the exchange that had been one of Solana’s biggest backers, went bankrupt. By 29 December 2022 SOL had fallen to about $8, roughly 97% below its high, and plenty of people said Solana was finished."
+     ],
+     [
+      "The comeback, and another fall",
+      "Developers kept building, and people came back for the low fees, the memecoins and the digital dollars. In January 2025 SOL reached a record $293.31. The price has since dropped a long way again, to about $61 on 25 December 2026, but the digital dollars held on Solana have fallen far less from their peak."
+     ],
+     [
+      "What happens next",
+      "In October 2026 an upgrade called Alpenglow replaced the voting system Solana had used since launch. It also retired the clock from the original whitepaper: Proof of History no longer sets the pace of the network. The next big job is protecting wallets against future quantum computers, which could one day break today’s signatures. Solana’s developers are aiming for February 2027. That is a plan, not a promise."
+     ]
+    ]
+   },
+   {
+    "slug": "how-does-solana-work",
+    "title": "How does Solana work?",
+    "summary": "Validators, fast voting and parallel processing, without the jargon.",
+    "sections": [
+     [
+      "Agreeing quickly",
+      "A blockchain is only as fast as its computers can agree on what happened. On Solana one validator at a time puts transactions in order, and the others vote on its block straight away. Until October 2026 this relied on a built-in clock called Proof of History. An upgrade called Alpenglow replaced it with faster, direct voting."
      ],
      [
       "Validators and stake",
@@ -146,8 +179,8 @@
     "summary": "A batch of transactions and the chain’s history at one moment.",
     "sections": [
      [
-      "Every 400 milliseconds",
-      "Solana aims to produce a new block every 0.4 seconds. Each one has a number, called a slot, and points back to the one before it, which is what makes the whole history a chain. Occasionally a slot is skipped and has no block."
+      "Five a second",
+      "Solana aims to produce a new block every 0.2 seconds. Each one has a number, called a slot, and points back to the one before it, which is what makes the whole history a chain. Occasionally a slot is skipped and has no block."
      ],
      [
       "What is inside",
@@ -198,7 +231,7 @@
      ],
      [
       "Changing your mind",
-      "You can ask to unstake at any time, but the change takes effect at the boundary between epochs, which is about two days. Until then the SOL is still staked."
+      "You can ask to unstake at any time, but the change takes effect at the boundary between epochs, which come roughly once a day. Until then the SOL is still staked."
      ],
      [
       "Liquid staking",
@@ -210,11 +243,11 @@
    {
     "slug": "what-is-an-epoch",
     "title": "What is an epoch?",
-    "summary": "Solana’s calendar: about two days between each change.",
+    "summary": "Solana’s calendar: about a day between each change.",
     "sections": [
      [
-      "About two days",
-      "An epoch is a fixed stretch of 432,000 slots. At about 0.4 seconds a slot, that is roughly two days. The number of the current epoch and how much of it is left are shown on Just Another Explorer’s network page."
+      "About a day",
+      "An epoch is a fixed stretch of 432,000 slots. At a little over 0.2 seconds a slot, that is roughly a day. The number of the current epoch and how much of it is left are shown on Just Another Explorer’s network page."
      ],
      [
       "Why it exists",
@@ -233,8 +266,8 @@
     "summary": "Slots, transactions per second and how long confirmation takes.",
     "sections": [
      [
-      "Blocks every 0.4 seconds",
-      "Solana produces a block every 400 milliseconds or so. That rapid rhythm is why trades and payments feel instant. When more work arrives than expected, blocks can take a little longer."
+      "Blocks every 0.2 seconds",
+      "Solana produces a block every 200 milliseconds or so, twice as often as before October 2026. That rapid rhythm is why trades and payments feel instant. When more work arrives than expected, blocks can take a little longer."
      ],
      [
       "Transactions per second",
@@ -242,7 +275,7 @@
      ],
      [
       "How long until it is final",
-      "Most wallets and apps count a transaction as confirmed within a second or two. Full finality takes a little longer, as enough validators must vote on the block. In practice, if a transaction shows as succeeded on an explorer, it is done."
+      "Most wallets and apps count a transaction as confirmed within a second or two. Full finality used to take about 13 seconds. Since October 2026 it follows almost at once, because validators vote on each block directly. In practice, if a transaction shows as succeeded on an explorer, it is done."
      ]
     ]
    },

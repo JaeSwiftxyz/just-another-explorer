@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import HoldersPanel from '../components/HoldersPanel';
 import PageTransition from '../components/PageTransition';
@@ -8,6 +8,7 @@ import PriceChart from '../components/PriceChart';
 import Skeleton from '../components/Skeleton';
 import StatCard from '../components/StatCard';
 import TokenBadge from '../components/TokenBadge';
+import TokenLife from '../components/TokenLife';
 import WatchButton from '../components/WatchButton';
 import { fetchToken, type TokenResponse } from '../lib/api';
 import { formatCompact, formatPrice, formatUsd, pct, shortId } from '../lib/format';
@@ -37,6 +38,9 @@ function Facts({ data }: { data: TokenResponse }) {
       </h1>
       <div className="token-actions">
         <WatchButton kind="token" id={data.mint} label={data.token.known ? `${data.token.symbol} — ${data.token.name}` : shortId(data.mint)} />
+        <Link to={`/scam-check/${data.mint}`} className="button watch-button">
+          Scam check
+        </Link>
       </div>
       {!data.token.known && <p className="muted">Not in Jupiter's verified list — showing on-chain data only.</p>}
 
@@ -49,6 +53,7 @@ function Facts({ data }: { data: TokenResponse }) {
       </motion.div>
       <SafetyPanel safety={data.safety} />
       <PriceChart mint={data.mint} />
+      <TokenLife mint={data.mint} />
       <HoldersPanel mint={data.mint} />
     </>
   );

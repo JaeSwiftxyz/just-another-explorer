@@ -7,7 +7,7 @@
  {
   "slug": "block",
   "term": "Block",
-  "definition": "A batch of transactions, plus a record of rewards, produced roughly every 0.4 seconds."
+  "definition": "A batch of transactions, plus a record of rewards, produced roughly every 0.2 seconds."
  },
  {
   "slug": "delegate",
@@ -17,7 +17,7 @@
  {
   "slug": "epoch",
   "term": "Epoch",
-  "definition": "A stretch of 432,000 slots, about two days. Staking changes and rewards happen at epoch boundaries."
+  "definition": "A stretch of 432,000 slots, about a day. Staking changes and rewards happen at epoch boundaries."
  },
  {
   "slug": "fdv",

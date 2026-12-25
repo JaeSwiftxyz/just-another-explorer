@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import AskWallet from '../components/AskWallet';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
 import LiveWallet from '../components/LiveWallet';
@@ -8,6 +9,7 @@ import MoneyTrail from '../components/MoneyTrail';
 import Counterparties from '../components/Counterparties';
 import PnlPanel from '../components/PnlPanel';
 import PortfolioHistory from '../components/PortfolioHistory';
+import TimeMachine from '../components/TimeMachine';
 import TradingForm from '../components/TradingForm';
 import NicknameButton from '../components/NicknameButton';
 import TrailBar from '../components/TrailBar';
@@ -24,6 +26,7 @@ import WalletNfts from '../components/WalletNfts';
 import WalletPositions from '../components/WalletPositions';
 import WalletStory from '../components/WalletStory';
 import WatchButton from '../components/WatchButton';
+import WeekPanel from '../components/WeekPanel';
 import { fetchAddress, fetchHistory, fetchPositions, type AddressResponse, type PerpPosition } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
@@ -98,8 +101,11 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
       )}
 
       <Warnings warnings={[...(address.risk ? [address.risk] : []), ...(history.data?.warnings ?? [])]} />
+      {!address.executable && <AskWallet key={`ask-${address.id}`} address={address.id} token={verified.find((h) => h.usd !== null)?.token.symbol ?? 'BONK'} />}
+      {!address.executable && <WeekPanel address={address.id} />}
       <WalletPositions positions={perpList} />
       {!address.executable && <PortfolioHistory address={address.id} />}
+      {!address.executable && <TimeMachine address={address.id} />}
       {ready && !address.executable && (
         <WalletMix
           parts={[

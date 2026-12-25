@@ -56,3 +56,7 @@ export function formatPrice(n: number | null | undefined): string {
   const digits = n >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 };
   return `$${n.toLocaleString('en-US', digits)}`;
 }
+
+/** 3 May 2026, in UTC like every other time here. */
+export const niceDay = (unixSeconds: number): string =>
+  new Date(unixSeconds * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
