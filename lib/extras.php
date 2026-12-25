@@ -26,7 +26,7 @@ function api_labels(array $addresses, ?callable $sw = null): array
     $out = [];
     foreach (array_unique($addresses) as $address) {
         $program = sol_program_name($address);
-        $label = $program !== sol_short($address) ? $program : (token_meta($address)['symbol'] ?? $validators[$address] ?? '');
+        $label = $program !== sol_short($address) ? $program : (known_name($address) ?: (token_meta($address)['symbol'] ?? $validators[$address] ?? ''));
         if ($label !== '') {
             $out[$address] = $label;
         }

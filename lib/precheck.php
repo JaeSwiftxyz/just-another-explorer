@@ -254,6 +254,11 @@ function api_precheck(string $input, string $ip, ?callable $rpc = null, ?callabl
         }
     }
     $flags = precheck_flags($actions, $wallets, $mine, $name);
+    foreach ($keys as $address) {
+        if (($risk = known_risk($address)) !== null) {
+            $flags[] = ['level' => 'bad', 'title' => $risk['title'], 'detail' => $risk['detail'], 'address' => $address];
+        }
+    }
 
     $changes = [];
     $mints = [SOL_MINT];

@@ -3,22 +3,12 @@ declare(strict_types=1);
 
 /**
  * Share previews: per-route meta tags for crawlers and 1200x630 PNG cards
- * rendered with GD into the normal cache directory. No LLM calls here.
+ * kept in the normal cache directory (cards.php draws them). No LLM calls here.
  */
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const OG_FALLBACK_TTL = 3600;
-
-function og_font(string $name): string
-{
-    $map = [
-        'ui' => __DIR__ . '/../assets/og/Inter.ttf',
-        'mono' => __DIR__ . '/../assets/og/IBMPlexMono-Medium.ttf',
-        'mono-regular' => __DIR__ . '/../assets/og/IBMPlexMono-Regular.ttf',
-    ];
-    return $map[$name] ?? $map['ui'];
-}
 
 function og_clean(string $text): string
 {
@@ -139,81 +129,6 @@ function og_card_data(string $kind, string $id): array
     return og_default_card();
 }
 
-function og_wrap_lines(string $text, string $font, int $size, int $maxWidth, int $maxLines): array
-{
-    $lines = [];
-    $line = '';
-    foreach (preg_split('/\s+/', $text) ?: [] as $word) {
-        $try = $line === '' ? $word : $line . ' ' . $word;
-        $box = imagettfbbox($size, 0, $font, $try);
-        $width = abs($box[2] - $box[0]);
-        if ($width <= $maxWidth || $line === '') {
-            $line = $try;
-        } else {
-            $lines[] = $line;
-            $line = $word;
-        }
-    }
-    if ($line !== '') {
-        $lines[] = $line;
-    }
-    if (count($lines) > $maxLines) {
-        $lines = array_slice($lines, 0, $maxLines);
-        $last = $lines[$maxLines - 1];
-        while ($last !== '' && abs(imagettfbbox($size, 0, $font, $last . '…')[2] - imagettfbbox($size, 0, $font, $last . '…')[0]) > $maxWidth) {
-            $last = substr($last, 0, -1);
-        }
-        $lines[$maxLines - 1] = rtrim($last) . '…';
-    }
-    return $lines;
-}
-
-/** Render one card to PNG bytes. */
-function og_render_png(array $card): string
-{
-    $img = imagecreatetruecolor(OG_WIDTH, OG_HEIGHT);
-    $bg = imagecolorallocate($img, 29, 33, 40);
-    $ink = imagecolorallocate($img, 238, 241, 246);
-    $muted = imagecolorallocate($img, 148, 158, 176);
-    $accent = imagecolorallocate($img, 52, 211, 153);
-    $dark = imagecolorallocate($img, 4, 35, 26);
-    $line = imagecolorallocate($img, 52, 58, 69);
-    imagefilledrectangle($img, 0, 0, OG_WIDTH, OG_HEIGHT, $bg);
-
-    $ui = og_font('ui');
-    $mono = og_font('mono');
-    $monoRegular = og_font('mono-regular');
-
-    // brand mark + wordmark
-    imagefilledrectangle($img, 70, 58, 122, 110, $accent);
-    imagettftext($img, 26, 0, 82, 96, $dark, $mono, 'S');
-    imagettftext($img, 26, 0, 140, 96, $ink, $ui, 'Swift Explorer');
-    $right = 'jaeswift.xyz/explorer';
-    $box = imagettfbbox(15, 0, $monoRegular, $right);
-    imagettftext($img, 15, 0, OG_WIDTH - 70 - abs($box[2] - $box[0]), 94, $muted, $monoRegular, $right);
-    imageline($img, 70, 146, OG_WIDTH - 70, 146, $line);
-
-    imagettftext($img, 17, 0, 70, 206, $accent, $mono, strtoupper(og_clean((string) ($card['label'] ?? 'Solana explorer'))));
-
-    $titleSize = 54;
-    $titleLines = og_wrap_lines((string) $card['title'], $ui, $titleSize, OG_WIDTH - 140, 3);
-    $y = 286;
-    foreach ($titleLines as $titleLine) {
-        imagettftext($img, $titleSize, 0, 70, $y, $ink, $ui, $titleLine);
-        $y += 66;
-    }
-
-    $y += 10;
-    foreach (og_wrap_lines((string) $card['subtitle'], $monoRegular, 23, OG_WIDTH - 140, 2) as $subLine) {
-        imagettftext($img, 23, 0, 70, $y, $muted, $monoRegular, $subLine);
-        $y += 34;
-    }
-
-    ob_start();
-    imagepng($img, null, 6);
-    return (string) ob_get_clean();
-}
-
 /** @return array{type:string,body:string,max_age:int} */
 function og_image(string $kind, string $id): array
 {
@@ -226,7 +141,7 @@ function og_image(string $kind, string $id): array
         return ['type' => 'image/png', 'body' => (string) file_get_contents($file), 'max_age' => $ttl];
     }
     $card = $kind === 'home' ? og_default_card() : og_card_data($kind, $id);
-    $bytes = og_render_png($card);
+    $bytes = card_draw(card_for($kind, $id, $card))->png();
     if (!is_dir($dir)) {
         @mkdir($dir, 0775, true);
     }

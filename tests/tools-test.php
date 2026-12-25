@@ -306,3 +306,45 @@ test('prices are shared between pages and survive a short outage', function (): 
     assert_same([], price_book(['priceA'], $down, 3000), 'but not a very old one');
     assert_same(['priceC' => null], price_book(['priceC'], $up, 3000), 'no price is an answer too');
 });
+
+test('known wallets: every address is real, on one list only, and named the same everywhere', function (): void {
+    $known = known_wallets();
+    $all = [...array_keys($known['exchanges']), ...array_keys($known['hacks']), ...$known['sanctioned']];
+    assert_same(count($all), count(array_unique($all)));
+    foreach ($all as $address) {
+        assert_same(32, strlen((string) precheck_b58($address)), $address);
+        assert_same('', token_meta($address)['symbol'] ?? '', $address);
+    }
+    $binance = '5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9';
+    assert_same([$binance => 'Binance'], api_labels([$binance], fn() => []));
+    assert_same(null, known_risk($binance), 'an exchange is a name, never a warning');
+    assert_same(null, known_risk(I_ME));
+});
+
+test('a flagged wallet warns in a transaction, but not twice on its own page', function (): void {
+    $thief = (string) array_key_first(known_wallets()['hacks']);
+    $raw = ['result' => ['meta' => [], 'transaction' => ['message' => ['accountKeys' => [['pubkey' => I_ME, 'signer' => true], ['pubkey' => $thief, 'signer' => false]], 'instructions' => []]]]];
+    $flags = scam_flags([$raw], I_ME);
+    assert_same(['Named in a hack report', [$thief]], [$flags[0]['title'], $flags[0]['addresses']]);
+    assert_same([], scam_flags([$raw], $thief));
+});
+
+test('share cards say what happened and always fit', function (): void {
+    t_tokens();
+    $facts = ['success' => true, 'signers' => [I_ME], 'fee' => '0.000005', 'time' => 1767000000, 'instructions' => [], 'flows' => [
+        ['from' => I_ME, 'to' => I_OTHER, 'mint' => SOL_MINT, 'amount' => '1.5'], ['from' => I_OTHER, 'to' => I_ME, 'mint' => T_BONK, 'amount' => '1234567.891'],
+    ]];
+    $GLOBALS['sx_price_fetcher'] = fn() => [SOL_MINT => ['usdPrice' => 100.0]];
+    $swap = card_tx('x', $facts);
+    assert_same(['Swapped 1.5 SOL for 1.23M BONK', '$150.00', false], [$swap['title'], $swap['stats']['Value today'], $swap['app']]);
+    assert_same('Sent 1.5 SOL to ' . sol_short(I_OTHER), card_tx('x', ['flows' => [$facts['flows'][0]]] + $facts)['title']);
+    $failed = card_tx('x', ['success' => false, 'flows' => [], 'why' => null] + $facts);
+    assert_same([true, []], [$failed['bad'], $failed['lanes']]);
+    foreach ([$swap, $failed] as $card) {
+        assert_same([1200, 630], array_slice(getimagesizefromstring(card_draw($card)->png()), 0, 2));
+    }
+    unset($GLOBALS['sx_price_fetcher']);
+    assert_same(['0.00001234', '0.05', '999.5', '12,346', '2.5M', '0'], array_map('card_number', [0.00001234, 0.05, 999.5, 12345.6, 2.5e6, 0]));
+    assert_true(card_width(card_fit(str_repeat('wide words ', 40), 34, 700), 34) <= 700);
+    assert_same(2, count(card_lines(str_repeat('word ', 60), 23, 400, 2, 'text')));
+});

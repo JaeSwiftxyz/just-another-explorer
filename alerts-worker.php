@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 putenv('SX_PUBLIC_FIRST=1');
-foreach (['solana', 'routes', 'rpc', 'facts', 'explain', 'limits', 'meta', 'logo', 'logos', 'validators', 'api', 'share', 'extras', 'insight', 'care', 'perps', 'pnl', 'alerts'] as $file) {
+foreach (['solana', 'routes', 'rpc', 'facts', 'explain', 'limits', 'meta', 'logo', 'logos', 'validators', 'api', 'share', 'known', 'extras', 'insight', 'care', 'perps', 'pnl', 'alerts'] as $file) {
     require_once __DIR__ . '/lib/' . $file . '.php';
 }
 alerts_round(

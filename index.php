@@ -18,6 +18,8 @@ require_once __DIR__ . '/lib/logos.php';
 require_once __DIR__ . '/lib/validators.php';
 require_once __DIR__ . '/lib/api.php';
 require_once __DIR__ . '/lib/share.php';
+require_once __DIR__ . '/lib/cards.php';
+require_once __DIR__ . '/lib/known.php';
 require_once __DIR__ . '/lib/extras.php';
 require_once __DIR__ . '/lib/home.php';
 require_once __DIR__ . '/lib/insight.php';

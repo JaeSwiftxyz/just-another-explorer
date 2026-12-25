@@ -169,7 +169,7 @@ test('block api returns signatures and neighbour slots', function (): void {
 });
 
 test('share cards render PNG bytes and meta tags point at the card', function (): void {
-    $png = og_render_png(og_default_card());
+    $png = card_draw(card_for('home', '', og_default_card()))->png();
     assert_same("\x89PNG\r\n\x1a\n", substr($png, 0, 8));
     $img = og_image('home', '');
     assert_same('image/png', $img['type']);

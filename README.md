@@ -45,6 +45,8 @@ Swift Explorer is free and there's no account to create. Your nicknames, watchli
 - Portfolio total (SOL, verified tokens and perps account value: margin plus open P&L), refreshed while the page is open and token holdings, with unverified spam tokens hidden
 - Checks for token delegates and SOL locked in empty accounts
 - A wallet story: age, transaction count, active days, busiest day, fees, swaps and biggest moves
+- Names for about 360 exchange wallets, and a warning on wallets named in published hack reports or on the US sanctions list
+- Who first sent a wallet its SOL, in its story
 - Follow the money: tap any connected wallet to open it and keep following, with a trail of where you have been
 - A 30-day recap you can download as an image, and a map of wallet connections
 - Live mode: new transactions and coins appear as they happen
@@ -126,6 +128,18 @@ The model name is set in `lib/explain.php`. Keep keys out of the web root and ou
 php tests/run.php
 cd frontend && npm test
 ```
+
+## Known wallets
+
+`lib/known-wallets.json` is a checked copy, taken on 25 December 2026, of public data:
+
+- Exchange wallets the exchanges publish themselves, collected by [crypttrace](https://github.com/bobslayerX/crypttrace) (MIT, © 2026 samsepiol09) and by [DefiLlama](https://github.com/DefiLlama/DefiLlama-Adapters) through [wallet-attribution](https://github.com/prettydeath/wallet-attribution)
+- Wallets that received stolen funds, from [tayvano's hack research](https://github.com/tayvano/lazarus-bluenoroff-research) (CC0)
+- Solana addresses on the US Treasury's sanctions list
+
+A wallet that is not in it is unknown, not safe. If a label is wrong, open an issue.
+
+The share cards use [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) under the SIL Open Font License, included in `assets/og`.
 
 ## Good to know
 

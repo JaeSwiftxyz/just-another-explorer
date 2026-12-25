@@ -40,6 +40,15 @@ function Story({ data }: { data: StoryResponse }) {
             <span className="muted small">{days!.toLocaleString('en-US')} days</span>
           </li>
         )}
+        {data.funder && (
+          <li>
+            <span className="muted small">First funded by</span>
+            <strong>
+              <Link to={`/address/${data.funder.address}`}>{data.funder.name || shortId(data.funder.address)}</Link>
+            </strong>
+            <span className="muted small">{Number(data.funder.sol).toLocaleString('en-US', { maximumFractionDigits: 4 })} SOL in its first transaction</span>
+          </li>
+        )}
         <li>
           <span className="muted small">Transactions</span>
           <strong>

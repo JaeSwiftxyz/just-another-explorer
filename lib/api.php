@@ -352,6 +352,7 @@ function api_address(string $id, string $ip, ?callable $rpc = null, ?callable $p
     $facts['total_usd'] = $facts['sol_usd'] === null ? null : round($facts['sol_usd'] + $sum, 2);
     $facts['unpriced'] = $unpriced;
     $facts['name'] = api_labels([$id], $sw)[$id] ?? '';
+    $facts['risk'] = known_risk($id);
     $health = token_health($accounts, $id);
     foreach ($health['permissions'] as &$permission) {
         $permission['token'] = token_view($permission['mint']);

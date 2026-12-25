@@ -188,6 +188,10 @@ function scam_flags(array $raws, ?string $viewer = null): array
     $groups = [];
     foreach (array_keys($seen) as $address) {
         $address = (string) $address;
+        // the wallet being viewed gets its own warning at the top of its page
+        if ($address !== $viewer && ($risk = known_risk($address)) !== null) {
+            $flags[$risk['title']] ??= $risk;
+        }
         // Solana's own sysvar accounts all start and end the same
         if (strlen($address) >= 32 && !(str_starts_with($address, 'Sysvar') && str_ends_with($address, '1111111'))) {
             $groups[substr($address, 0, 3) . substr($address, -3)][] = $address;
@@ -471,13 +475,24 @@ function api_story(string $id, string $ip, ?callable $rpc = null, ?callable $pri
             $biggestOut = $candidate;
         }
     }
+    // whoever sent the first SOL is often the owner's other wallet or their exchange
+    $funder = null;
+    if ($complete && $firstSig !== null) {
+        $raw = $rpc('getTransaction', [$firstSig, ['maxSupportedTransactionVersion' => 1, 'encoding' => 'jsonParsed']], TTL_TX);
+        foreach (($raw['error'] ?? null) === null ? tx_flows($raw) : [] as $flow) {
+            if ($flow['to'] === $id && $flow['mint'] === SOL_MINT && (float) $flow['amount'] >= SOL_DUST_LAMPORTS / 1e9) {
+                $funder = ['address' => $flow['from'], 'name' => api_labels([$flow['from']], $sw)[$flow['from']] ?? '', 'sol' => $flow['amount']];
+                break;
+            }
+        }
+    }
     arsort($programs);
     $feeSol = sol_sol($fees);
     $body = [
         'since' => $oldest, 'last' => $latest, 'tx_count' => $scanned, 'complete' => $complete, 'failed' => $failed,
         'failed_pct' => $scanned > 0 ? round(100 * $failed / $scanned, 1) : 0.0,
         'active_days' => count($days), 'busiest' => $busiest,
-        'first_signature' => $firstSig, 'last_signature' => $lastSig,
+        'funder' => $funder, 'first_signature' => $firstSig, 'last_signature' => $lastSig,
         'sampled' => count($raws), 'fees_sol' => $feeSol, 'fees_usd' => api_usd((float) $feeSol, $priceMap[SOL_MINT] ?? null),
         'swaps' => $swaps, 'top_program' => $programs === [] ? null : (string) array_key_first($programs), 'tokens_traded' => count($tokens),
         'biggest' => $biggest, 'biggest_out' => $biggestOut,
@@ -635,7 +650,7 @@ function token_holders(string $mint, ?callable $http = null, ?callable $rpc = nu
     $source = 'RugCheck';
     foreach ($report['topHolders'] ?? [] as $holder) {
         $label = $known[$holder['owner'] ?? ''] ?? $known[$holder['address'] ?? ''] ?? null;
-        $rows[] = ['owner' => (string) ($holder['owner'] ?? ''), 'pct' => (float) ($holder['pct'] ?? 0), 'label' => (string) ($label['name'] ?? ''), 'pool' => ($label['type'] ?? '') === 'AMM'];
+        $rows[] = ['owner' => (string) ($holder['owner'] ?? ''), 'pct' => (float) ($holder['pct'] ?? 0), 'label' => (string) ($label['name'] ?? '') ?: known_name((string) ($holder['owner'] ?? '')), 'pool' => ($label['type'] ?? '') === 'AMM'];
     }
     if ($rows === []) {
         $source = 'the chain';
@@ -651,7 +666,7 @@ function token_holders(string $mint, ?callable $http = null, ?callable $rpc = nu
         foreach ($list as $i => $entry) {
             $owner = (string) ($accounts['result']['value'][$i]['data']['parsed']['info']['owner'] ?? '');
             if ($owner !== '') {
-                $rows[] = ['owner' => $owner, 'pct' => (float) $entry['amount'] / $total * 100, 'label' => '', 'pool' => false];
+                $rows[] = ['owner' => $owner, 'pct' => (float) $entry['amount'] / $total * 100, 'label' => known_name($owner), 'pool' => false];
             }
         }
     }

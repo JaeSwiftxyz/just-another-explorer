@@ -1682,3 +1682,6 @@ a.compare-name:hover { text-decoration: underline; }
   .bubbles a, .spark, .full[open], .year-wait { animation: none; }
   .replay-open:hover .replay-play, .tools .tile:hover svg { transform: none; }
 }
+
+/* a named wallet still shows which address it is */
+.full-address { margin: -4px 0 16px; overflow-wrap: anywhere; user-select: all; }

@@ -115,7 +115,7 @@ function slides(data: YearResponse, address: string): ReactNode[] {
       </p>
       <p className="muted small">
         {!data.complete && `This wallet is so busy that only its newest ${data.tx_count.toLocaleString('en-US')} transactions of the year were counted. `}
-        Top token and biggest move come from its newest {plural(data.sampled, 'transaction')}.
+        {data.sampled > 0 ? `Top token and biggest move come from its newest ${plural(data.sampled, 'transaction')}.` : 'Its tokens and biggest move could not be read just now.'}
       </p>
     </>,
   ].filter(Boolean) as ReactNode[];

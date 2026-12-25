@@ -70,6 +70,7 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
           </Link>
         )}
       </h1>
+      {label !== shortId(address.id) && <p className="mono small muted full-address">{address.id}</p>}
       {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats wallet-stats">
         {portfolio !== null && (
@@ -96,7 +97,7 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
         />
       )}
 
-      <Warnings warnings={history.data?.warnings ?? []} />
+      <Warnings warnings={[...(address.risk ? [address.risk] : []), ...(history.data?.warnings ?? [])]} />
       <WalletPositions positions={perpList} />
       {!address.executable && <PortfolioHistory address={address.id} />}
       {ready && !address.executable && (

@@ -125,6 +125,7 @@ export interface StoryMove {
 }
 
 export interface StoryResponse {
+  funder?: { address: string; name: string; sol: string } | null;
   ok: true;
   since: number | null;
   last: number | null;
@@ -267,6 +268,8 @@ export interface Permission {
 }
 
 export interface AddressResponse {
+  /** set when the wallet is on the sanctions list or in a hack report */
+  risk?: Warning | null;
   permissions: Permission[];
   empty_accounts: { count: number; sol: string };
   ok: true;

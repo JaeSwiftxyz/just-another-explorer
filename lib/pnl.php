@@ -227,7 +227,8 @@ function api_pnl(string $id, string $ip, ?callable $rpc = null, ?callable $histo
         'total' => round(array_sum(array_column($rows, 'total')), 2),
         'sampled' => count($txs),
         'since' => $trades[0]['t'] ?? null,
-        'more' => count($txs) >= PNL_PAGES * 100,
+        // full pages all the way down mean there was more, or that the node stopped answering
+        'more' => $txs !== [] && count($txs) % 100 === 0,
         'unverified' => $unverified,
     ];
     // a missing price is usually a passing outage, so that answer is not kept
@@ -303,7 +304,8 @@ function api_year(string $id, string $ip, ?callable $rpc = null, ?callable $hist
     }
     arsort($days);
 
-    $txs = array_values(array_filter(($history ?? fn() => helius_history($id, YEAR_PAGES, $start))() ?? [], fn($tx) => (int) ($tx['timestamp'] ?? 0) >= $start && (int) ($tx['timestamp'] ?? 0) < $end));
+    $rows = ($history ?? fn() => helius_history($id, YEAR_PAGES, $start))();
+    $txs = array_values(array_filter($rows ?? [], fn($tx) => (int) ($tx['timestamp'] ?? 0) >= $start && (int) ($tx['timestamp'] ?? 0) < $end));
     $fees = array_sum(array_map(fn($tx) => ($tx['feePayer'] ?? '') === $id ? (int) ($tx['fee'] ?? 0) : 0, $txs));
     $swaps = 0;
     $traded = [];
@@ -337,7 +339,7 @@ function api_year(string $id, string $ip, ?callable $rpc = null, ?callable $hist
         'tokens' => array_map(fn($mint, $count) => ['token' => token_view((string) $mint), 'count' => $count], array_slice(array_keys($traded), 0, 3), array_slice(array_values($traded), 0, 3)),
         'biggest' => $biggest,
     ];
-    if ($now === null && ($biggest !== null || $moves === [])) {
+    if ($now === null && $rows !== null && ($biggest !== null || $moves === [])) {
         file_put_contents($file, json_encode($body));
     }
     return api_ok_body($body);
