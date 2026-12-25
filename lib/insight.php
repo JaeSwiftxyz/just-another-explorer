@@ -188,7 +188,8 @@ function scam_flags(array $raws, ?string $viewer = null): array
     $groups = [];
     foreach (array_keys($seen) as $address) {
         $address = (string) $address;
-        if (strlen($address) >= 32) {
+        // Solana's own sysvar accounts all start and end the same
+        if (strlen($address) >= 32 && !(str_starts_with($address, 'Sysvar') && str_ends_with($address, '1111111'))) {
             $groups[substr($address, 0, 3) . substr($address, -3)][] = $address;
         }
     }
@@ -257,7 +258,7 @@ function tx_flows(array $raw): array
     usort($flows, fn($a, $b) => $rank($a) <=> $rank($b));
     return array_map(
         fn($f) => ['from' => $f['from'], 'to' => $f['to'], 'mint' => $f['mint'], 'amount' => sol_decimal($f['value'], 9)],
-        array_slice($flows, 0, 6)
+        array_slice($flows, 0, 12)
     );
 }
 

@@ -31,6 +31,7 @@ export default function BlockTicker() {
   }, []);
 
   if (blocks.length === 0) return null;
+  const busiest = Math.max(1, ...blocks.map((b) => b.tx_count));
   return (
     <section className="home-section" aria-labelledby="ticker-heading">
       <h2 id="ticker-heading" className="label live">
@@ -45,6 +46,9 @@ export default function BlockTicker() {
                 <span className="muted small mono">{block.slot.toLocaleString('en-US')}</span>
                 <strong className="tile-value">{block.tx_count.toLocaleString('en-US')}</strong>
                 <span className="muted small">transactions</span>
+                <span className="tile-meter" aria-hidden="true">
+                  <span style={{ width: `${(block.tx_count / busiest) * 100}%` }} />
+                </span>
               </Link>
             </motion.li>
           ))}

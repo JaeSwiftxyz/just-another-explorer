@@ -1,20 +1,19 @@
+import { useState } from 'react';
 import { fetchPortfolioHistory } from '../lib/api';
-import { chartPath } from '../lib/chart';
 import { formatUsd, utcTime } from '../lib/format';
 import { useFetch } from '../lib/useFetch';
-
-const W = 600;
-const H = 140;
-const PAD = 8;
+import LineChart from './LineChart';
 
 /** Rough portfolio value over the recent indexed transactions, valued at today's prices. */
 export default function PortfolioHistory({ address }: { address: string }) {
   const { data, error, reload } = useFetch(() => fetchPortfolioHistory(address), [address]);
+  const [at, setAt] = useState<number | null>(null);
   const points = data?.points ?? [];
   const closes = points.map((p) => p.usd);
   const latest = closes[closes.length - 1];
   const first = closes[0];
   const change = latest !== undefined && first !== undefined && closes.length > 1 ? latest - first : null;
+  const hovered = at === null ? undefined : points[at];
   return (
     <section className="neu-raised card portfolio-history" aria-labelledby="portfolio-history-heading">
       <h2 id="portfolio-history-heading" className="label">
@@ -30,21 +29,17 @@ export default function PortfolioHistory({ address }: { address: string }) {
         <p className="muted small">Not enough recent transfers to draw a chart yet.</p>
       ) : (
         <>
-          <p className="chart-readout">
-            <strong>{formatUsd(latest)}</strong>{' '}
-            {change !== null && (
+          <p className="chart-readout" aria-live="polite">
+            <strong>{formatUsd(hovered ? hovered.usd : latest)}</strong>{' '}
+            {!hovered && change !== null && (
               <span className={change >= 0 ? 'perp-up' : 'perp-down'}>
                 {change >= 0 ? '+' : '−'}
                 {formatUsd(Math.abs(change))}
               </span>
             )}{' '}
-            <span className="muted small">
-              {utcTime(points[0].t).slice(0, 10)} → now
-            </span>
+            <span className="muted small">{hovered ? utcTime(hovered.t) : `${utcTime(points[0].t).slice(0, 10)} → now`}</span>
           </p>
-          <svg className="chart-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Portfolio value over recent transactions">
-            <path d={chartPath(closes, W, H, PAD)} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
+          <LineChart values={closes} at={at} onAt={setAt} label="Portfolio value over recent transactions" />
           <div className="chart-axis muted small">
             <span>{utcTime(points[0].t).slice(0, 10)}</span>
             <span>{points.length - 1} recent transactions</span>

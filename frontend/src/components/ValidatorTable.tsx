@@ -12,7 +12,8 @@ const COLUMNS: [SortKey, string][] = [
   ['commission', 'Commission'],
   ['uptime', 'Uptime'],
 ];
-const PAGE = 100;
+const PAGE = 25;
+const MORE = 100;
 
 export default function ValidatorTable({ validators }: { validators: ValidatorInfo[] }) {
   const [view, setView] = useState<ValidatorView>({ query: '', status: 'all', jito: false, sort: 'stake_sol', desc: true });
@@ -103,8 +104,8 @@ export default function ValidatorTable({ validators }: { validators: ValidatorIn
         </table>
       </div>
       {rows.length > limit && (
-        <button type="button" className="button" onClick={() => setLimit(limit + PAGE)}>
-          Show more
+        <button type="button" className="button" onClick={() => setLimit(limit + MORE)}>
+          Show {Math.min(MORE, rows.length - limit)} more
         </button>
       )}
     </>

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
 import Monogram from '../components/Monogram';
@@ -43,6 +43,7 @@ function Facts({ raw }: { raw: TxResponse }) {
   // replies saved before the tick list existed have neither field
   const tx = { ...raw, gist: raw.gist ?? '', checks: raw.checks ?? [], story: raw.story ?? [] };
   const names = { ...tx.names, ...useNicknames() };
+  const viewed = (useLocation().state as { wallet?: string } | null)?.wallet;
   const named = (address: string) => names[address] ?? shortId(address);
   return (
     <>
@@ -52,9 +53,9 @@ function Facts({ raw }: { raw: TxResponse }) {
         <ShareButton text={tx.sentence.text || `Solana transaction ${shortId(tx.id)}, explained`} />
       </h1>
       <SentenceCard sentence={tx.sentence} id={tx.id} kind="tx" context={sentenceContext(tx)} gist={tx.gist} checks={tx.checks} />
+      <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} prices={tx.prices} viewed={viewed} />
       <ValuePanels values={tx.values} time={tx.time} />
       <TxStory steps={tx.story} names={names} fee={tx.fee} />
-      <MoneyFlow flows={tx.flows} names={names} signers={tx.signers} />
       {tx.net_changes && tx.net_changes.length > 0 && (
         <section className="neu-raised card net-changes" aria-label="Wallet net change">
           <h2 className="label">Wallet net change</h2>
@@ -66,13 +67,14 @@ function Facts({ raw }: { raw: TxResponse }) {
                 </Link>
                 <span className="amount">
                   {change.sol_delta !== '0' && `${change.sol_delta} SOL`}
-                  {change.usd !== null && (
-                    <span className={change.usd >= 0 ? 'usd perp-up' : 'usd perp-down'}>
+                  {change.usd !== null && change.usd !== 0 && (
+                    <span className={change.usd > 0 ? 'usd perp-up' : 'usd perp-down'}>
                       {' '}
-                      {change.usd >= 0 ? '+' : '−'}
-                      {formatUsd(Math.abs(change.usd))}
+                      {change.usd > 0 ? '+' : '−'}
+                      {formatUsd(Math.abs(change.usd))} with tokens
                     </span>
                   )}
+                  {change.sol_delta === '0' && !change.usd && <span className="muted">no change</span>}
                 </span>
               </li>
             ))}

@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { fetchHolders } from '../lib/api';
-import { formatCompact, shortId } from '../lib/format';
+import { shortId } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { useFetch } from '../lib/useFetch';
 import Skeleton from './Skeleton';
@@ -23,7 +23,6 @@ export default function HoldersPanel({ mint }: { mint: string }) {
         <>
           <p>
             Together they hold <strong>{data.top10_pct}%</strong>, or <strong>{data.top10_wallets_pct}%</strong> leaving out trading pools.
-            {data.total_holders !== null && ` ${formatCompact(data.total_holders)} holders in all.`}
           </p>
           <ol className="holders">
             {data.holders.map((h, i) => (

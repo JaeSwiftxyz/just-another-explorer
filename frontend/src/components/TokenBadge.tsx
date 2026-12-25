@@ -17,7 +17,7 @@ export default function TokenBadge({ token, amount, size = 20 }: { token: TokenV
       {token.known && (
         <>
           <strong>{token.symbol}</strong>
-          <span className="muted">{token.name}</span>
+          {token.name.toLowerCase() !== token.symbol.toLowerCase() && <span className="muted">{token.name}</span>}
         </>
       )}
       <span className="muted mono">{shortId(token.mint)}</span>

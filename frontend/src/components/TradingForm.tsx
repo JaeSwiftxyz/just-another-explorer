@@ -39,7 +39,7 @@ export default function TradingForm({ trading }: { trading?: Trading }) {
           </li>
         )}
       </ul>
-      <p className="muted small">Based on the same recent history as the list below. Spot-token profit is not included.</p>
+      <p className="muted small">Based on the same recent history as the list above. Spot-token profit is not included.</p>
     </section>
   );
 }

@@ -119,7 +119,8 @@ export default function ValidatorGlobe({ validators }: { validators: ValidatorIn
           <p className="muted small">Share of stake by country</p>
           <ul className="rows">
             {countries.map(([name, share]) => (
-              <li key={name} className="row">
+              <li key={name} className="row country">
+                <span className="meter" style={{ width: `${(share / countries[0][1]) * 100}%` }} aria-hidden="true" />
                 <span>{name}</span>
                 <span className="amount">{share.toFixed(1)}%</span>
               </li>

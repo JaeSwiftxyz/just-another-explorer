@@ -1,17 +1,22 @@
-import { motion } from 'motion/react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Connection } from '../lib/api';
 import { useNicknames } from '../lib/nicknames';
 import { shortId } from '../lib/format';
 
-const tone = (c: Connection) => (c.sent && c.received ? 'var(--accent)' : c.sent ? 'var(--down)' : 'var(--up)');
+const tone = (c: Connection) => (c.sent && c.received ? 'var(--wallet)' : c.sent ? 'var(--down)' : 'var(--up)');
 
 export default function Connections({ peers }: { peers: Connection[] }) {
   const nicknames = useNicknames();
+  const ref = useRef<SVGSVGElement>(null);
+  const inView = useInView(ref);
+  const still = useReducedMotion();
+  const moving = inView && !still;
   if (peers.length === 0) return <p className="muted small">No transfers with other wallets in these transactions.</p>;
   return (
     <>
-      <svg className="connections" viewBox="0 0 600 340" role="group" aria-label="Wallets this one sends to and receives from">
+      <svg ref={ref} className="connections" viewBox="0 0 600 340" role="group" aria-label="Wallets this one sends to and receives from">
         {peers.map((peer, i) => {
           const angle = (i / peers.length) * Math.PI * 2 - Math.PI / 2;
           const x = 300 + Math.cos(angle) * 220;
@@ -30,6 +35,21 @@ export default function Connections({ peers }: { peers: Connection[] }) {
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.6, delay: i * 0.08 }}
               />
+              {moving &&
+                [peer.sent > 0 && 'sent', peer.received > 0 && 'received'].map(
+                  (way) =>
+                    way && (
+                      <motion.circle
+                        key={way}
+                        r={6}
+                        className="connection-coin"
+                        fill={way === 'sent' ? 'var(--down)' : 'var(--up)'}
+                        initial={{ opacity: 0 }}
+                        animate={{ cx: way === 'sent' ? [300, x] : [x, 300], cy: way === 'sent' ? [170, y] : [y, 170], opacity: [0, 1, 1, 0] }}
+                        transition={{ duration: 2.2, delay: 0.7 + i * 0.23 + (way === 'sent' ? 0 : 1.1), repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' }}
+                      />
+                    ),
+                )}
               <Link to={`/address/${peer.address}`}>
                 <title>{`${label}: sent ${peer.sent} times, received ${peer.received} times`}</title>
                 <circle cx={x} cy={y} r={14} fill={tone(peer)} />
@@ -47,7 +67,7 @@ export default function Connections({ peers }: { peers: Connection[] }) {
       </svg>
       <p className="muted small">
         <span style={{ color: 'var(--down)' }}>●</span> sent to <span style={{ color: 'var(--up)' }}>●</span> received from{' '}
-        <span style={{ color: 'var(--accent)' }}>●</span> both. Thicker lines mean more transfers.
+        <span style={{ color: 'var(--wallet)' }}>●</span> both. The dots travel the way the money went. Thicker lines mean more transfers.
       </p>
     </>
   );

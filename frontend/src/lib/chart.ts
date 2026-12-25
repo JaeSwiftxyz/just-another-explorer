@@ -1,6 +1,5 @@
-/** SVG path for a simple sparkline: values mapped into width x height with padding. */
-export function chartPath(values: number[], width: number, height: number, pad = 8): string {
-  if (values.length === 0) return '';
+/** Values mapped into width x height with padding. */
+export function chartPoints(values: number[], width: number, height: number, pad = 8): [number, number][] {
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min;
@@ -11,7 +10,14 @@ export function chartPath(values: number[], width: number, height: number, pad =
     const y = span === 0 ? height / 2 : height - pad - ((v - min) / span) * innerH;
     return [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
   };
-  return values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${point(v, i).join(' ')}`).join(' ');
+  return values.map(point);
+}
+
+/** The same points as an SVG path. */
+export function chartPath(values: number[], width: number, height: number, pad = 8): string {
+  return chartPoints(values, width, height, pad)
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.join(' ')}`)
+    .join(' ');
 }
 
 /** Which point sits under an x position, for a chart drawn by chartPath. */

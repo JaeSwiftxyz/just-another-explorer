@@ -59,3 +59,10 @@ test('validator locations are kept for the globe', function (): void {
     $parsed = validators_parse((string) json_encode([['vote_identity' => 'v', 'ip_latitude' => '40.85', 'ip_longitude' => '-74.12'], ['vote_identity' => 'w']]));
     assert_same([40.85, -74.12, null], [$parsed['v']['lat'], $parsed['v']['lon'], $parsed['w']['lat']]);
 });
+
+test('system accounts that look alike are not reported, real look-alikes are', function (): void {
+    $tx = fn(array $keys) => ['a' => ['result' => ['transaction' => ['message' => ['accountKeys' => $keys]], 'meta' => []]]];
+    assert_same([], scam_flags($tx(['Sysvar1nstructions1111111111111111111111111', 'SysvarC1ock11111111111111111111111111111111'])));
+    $flags = scam_flags($tx(['9NuiHh5wgRPx69BFGP1ZR8kHiBENGoJrXs5GpZzKAyn8', '9NuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyn8']));
+    assert_same('Look-alike addresses', $flags[0]['title']);
+});

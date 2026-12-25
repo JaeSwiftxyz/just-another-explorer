@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BlockTicker from '../components/home/BlockTicker';
@@ -124,8 +124,8 @@ function SlotHealth({ network }: { network: NetworkResponse }) {
       {bars.length > 1 && (
         <ul className="slot-bars" aria-label="Skipped slot share per minute, oldest first">
           {bars.map((value, i) => (
-            <li key={i} title={`${value}% skipped`}>
-              <span style={{ height: `${Math.max(4, Math.min(100, value * 3))}%` }} />
+            <li key={i} data-tip={`${value}% skipped`}>
+              <span style={{ animationDelay: `${i * 25}ms`, height: `${Math.max(4, Math.min(100, (value / Math.max(20, ...bars)) * 100))}%` }} />
             </li>
           ))}
         </ul>
@@ -146,8 +146,18 @@ function LeaderSchedule() {
     <section className="neu-raised card leaders" aria-label="Block producers in line">
       <h2 className="label">Producing blocks now</h2>
       <ol className="leader-list">
+        <AnimatePresence initial={false} mode="popLayout">
         {data.leaders.map((leader, i) => (
-          <li key={leader.identity + i}>
+          // the last slot of a turn never changes, so each row keeps its place in line and moves up
+          <motion.li
+            key={data.slot + data.leaders.slice(0, i + 1).reduce((n, l) => n + l.slots, 0)}
+            layout
+            className={i === 0 ? 'now' : undefined}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, x: 24 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
             <span className="leader-rank">{i === 0 ? 'now' : `+${data.leaders.slice(0, i).reduce((n, l) => n + l.slots, 0)}`}</span>
             {leader.logo && <img src={leader.logo} alt="" width={20} height={20} className="token-logo" />}
             {leader.vote ? (
@@ -160,8 +170,9 @@ function LeaderSchedule() {
             <span className="muted small">
               {leader.slots} slot{leader.slots === 1 ? '' : 's'}
             </span>
-          </li>
+          </motion.li>
         ))}
+        </AnimatePresence>
       </ol>
       <p className="muted small">The next validators scheduled to produce blocks, in order.</p>
     </section>
@@ -206,7 +217,20 @@ function ClientSplit({ data }: { data: ValidatorsResponse }) {
   return (
     <section className="neu-raised card" aria-label="Validator clients">
       <h2 className="label">Validator clients</h2>
-      {history.length > 0 && (
+      <div className="share-bar" aria-hidden="true">
+        {clients.map((client, i) => (
+          <motion.span
+            key={client.name}
+            data-tip={`${client.name} ${client.share_pct}%`}
+            style={{ background: CLIENT_COLORS[client.name] ?? 'var(--muted)' }}
+            initial={{ flexGrow: 0 }}
+            whileInView={{ flexGrow: client.share_pct }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+          />
+        ))}
+      </div>
+      {history.length > 1 && (
         <div className="client-bars" aria-label="Stake share by client over time, oldest first">
           {history.map((snap) => (
             <div key={snap.time} className="client-bar" title={utcTime(snap.time)}>
@@ -234,18 +258,45 @@ function ClientSplit({ data }: { data: ValidatorsResponse }) {
   );
 }
 
+/** The few biggest validators that could stop the chain, drawn against everyone else's stake. */
+function HaltBar({ data }: { data: ValidatorsResponse }) {
+  if (data.halt_count === null) return null;
+  const biggest = [...data.validators].sort((a, b) => b.share_pct - a.share_pct).slice(0, data.halt_count);
+  const held = biggest.reduce((sum, v) => sum + v.share_pct, 0);
+  return (
+    <section className="neu-raised card" aria-label="How spread out the stake is">
+      <h2 className="label">Who could stop Solana</h2>
+      <p>
+        <strong>{data.halt_count} validators</strong> together hold {held.toFixed(1)}% of all stake, more than a third. If they all stopped,
+        so would Solana. Higher is better.
+      </p>
+      <div className="share-bar halt">
+        {biggest.map((v, i) => (
+          <motion.span
+            key={v.vote}
+            data-tip={`${v.name || shortId(v.vote)} ${v.share_pct.toFixed(2)}%`}
+            initial={{ flexGrow: 0 }}
+            whileInView={{ flexGrow: v.share_pct }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: i * 0.03, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <Link to={`/validator/${v.vote}`} aria-label={`${v.name || shortId(v.vote)}, ${v.share_pct.toFixed(2)}% of stake`} />
+          </motion.span>
+        ))}
+        <span className="everyone" style={{ flexGrow: 100 - held }} data-tip={`Everyone else ${(100 - held).toFixed(1)}%`} />
+      </div>
+      <p className="muted small">Each block is one validator, sized by its stake. The grey part is the other {(data.total - data.halt_count).toLocaleString('en-US')}.</p>
+    </section>
+  );
+}
+
 function Validators({ data }: { data: ValidatorsResponse }) {
   return (
     <>
       <p className="muted">
         {data.total} validators · {formatCompact(Number(data.total_stake))} SOL staked
       </p>
-      {data.halt_count !== null && (
-        <p className="neu-raised card">
-          <strong>{data.halt_count} validators</strong> together hold over a third of all stake. If they all stopped, so would
-          Solana. Higher is better.
-        </p>
-      )}
+      <HaltBar data={data} />
       <ClientSplit data={data} />
       <ValidatorGlobe validators={data.validators} />
       <ValidatorTable validators={data.validators} />

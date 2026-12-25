@@ -10,6 +10,7 @@ import TradingForm from '../components/TradingForm';
 import NicknameButton from '../components/NicknameButton';
 import TrailBar from '../components/TrailBar';
 import WalletHealth from '../components/WalletHealth';
+import WalletMix from '../components/WalletMix';
 import { applyNicknames, useNicknames } from '../lib/nicknames';
 import PageTransition from '../components/PageTransition';
 import RecapCard from '../components/RecapCard';
@@ -78,24 +79,18 @@ function Facts({ address }: { address: AddressResponse }) {
         />
       </div>
 
-      {!address.executable && <WalletStory address={address.id} />}
+      <Warnings warnings={history.data?.warnings ?? []} />
       <WalletPositions positions={perpList} />
       {!address.executable && <PortfolioHistory address={address.id} />}
-      <Warnings warnings={history.data?.warnings ?? []} />
-      {!address.executable && <WalletHealth address={address} names={nicknames} />}
-      {!address.executable && <MoneyTrail address={address.id} />}
-      {!address.executable && <RecapCard address={address.id} />}
-      {!address.executable && <TradingForm trading={history.data?.trading} />}
-      {!address.executable && <Counterparties list={history.data?.counterparties ?? []} names={nicknames} />}
-
-      <h2 className="label">Account</h2>
-      <Fields
-        fields={[
-          address.owner !== '' && ['Owner program', <span className="mono">{shortId(address.owner)}</span>],
-          ['Executable', address.executable ? 'yes, a program' : 'no'],
-          ['Data size', `${address.data_len} bytes`],
-        ]}
-      />
+      {ready && !address.executable && (
+        <WalletMix
+          parts={[
+            { name: 'SOL', usd: address.sol_usd ?? 0 },
+            { name: 'Perps accounts', usd: perpValue },
+            ...verified.map((h) => ({ name: h.token.symbol, usd: h.usd ?? 0 })),
+          ]}
+        />
+      )}
 
       <h2 className="label">Token holdings</h2>
       {address.holdings.length === 0 ? (
@@ -139,8 +134,6 @@ function Facts({ address }: { address: AddressResponse }) {
         </details>
       )}
       {address.holding_count > 50 && <p className="muted small">Showing 50 of {address.holding_count} holdings.</p>}
-      {!address.executable && <WalletNfts address={address.id} />}
-
       <h2 className="label">Recent transactions</h2>
       {address.recent.length === 0 ? (
         <p className="muted">No recent transactions.</p>
@@ -148,7 +141,7 @@ function Facts({ address }: { address: AddressResponse }) {
         <motion.ul className="neu-raised card rows" {...stagger}>
           {address.recent.map((tx) => (
             <motion.li key={tx.signature} variants={item}>
-              <Link to={`/tx/${tx.signature}`} className="row">
+              <Link to={`/tx/${tx.signature}`} state={{ wallet: address.id }} className="row tx-row">
                 <span className="dot" style={{ background: tx.err ? 'var(--down)' : 'var(--up)' }} aria-hidden="true" />
                 <span className="sr-only">{tx.err ? 'Failed' : 'Succeeded'}</span>
                 {summaries[tx.signature] && <strong>{applyNicknames(summaries[tx.signature], nicknames)}</strong>}
@@ -167,6 +160,23 @@ function Facts({ address }: { address: AddressResponse }) {
           ))}
         </motion.ul>
       )}
+
+      {!address.executable && <MoneyTrail address={address.id} />}
+      {!address.executable && <Counterparties list={history.data?.counterparties ?? []} names={nicknames} />}
+      {!address.executable && <TradingForm trading={history.data?.trading} />}
+      {!address.executable && <WalletStory address={address.id} />}
+      {!address.executable && <RecapCard address={address.id} />}
+      {!address.executable && <WalletNfts address={address.id} />}
+      {!address.executable && <WalletHealth address={address} names={nicknames} />}
+
+      <h2 className="label">Account</h2>
+      <Fields
+        fields={[
+          address.owner !== '' && ['Owner program', <span className="mono">{shortId(address.owner)}</span>],
+          ['Executable', address.executable ? 'yes, a program' : 'no'],
+          ['Data size', `${address.data_len} bytes`],
+        ]}
+      />
     </>
   );
 }

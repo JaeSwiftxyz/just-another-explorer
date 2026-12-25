@@ -172,12 +172,12 @@ function og_wrap_lines(string $text, string $font, int $size, int $maxWidth, int
 function og_render_png(array $card): string
 {
     $img = imagecreatetruecolor(OG_WIDTH, OG_HEIGHT);
-    $bg = imagecolorallocate($img, 13, 15, 18);
-    $ink = imagecolorallocate($img, 241, 239, 233);
-    $muted = imagecolorallocate($img, 143, 140, 133);
-    $accent = imagecolorallocate($img, 242, 184, 75);
-    $dark = imagecolorallocate($img, 13, 15, 18);
-    $line = imagecolorallocate($img, 38, 41, 47);
+    $bg = imagecolorallocate($img, 29, 33, 40);
+    $ink = imagecolorallocate($img, 238, 241, 246);
+    $muted = imagecolorallocate($img, 148, 158, 176);
+    $accent = imagecolorallocate($img, 52, 211, 153);
+    $dark = imagecolorallocate($img, 4, 35, 26);
+    $line = imagecolorallocate($img, 52, 58, 69);
     imagefilledrectangle($img, 0, 0, OG_WIDTH, OG_HEIGHT, $bg);
 
     $ui = og_font('ui');

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchDaily } from '../../lib/api';
@@ -41,19 +42,39 @@ export default function Examples() {
     ...STATIC,
   ];
   const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const still = useReducedMotion();
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (slides.length < 2 || paused || still) return;
     const timer = window.setInterval(() => setAt((i) => (i + 1) % slides.length), 4500);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, paused, still]);
   const slide = slides[at % slides.length];
   return (
-    <div className="example-carousel" aria-label="Start with an example">
+    <div
+      className="example-carousel"
+      aria-label="Start with an example"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <span className="muted small">Start with an example</span>
       <Link to={slide.to} className="neu-raised neu-press example-slide">
-        <span className="label">{slide.label}</span>
-        <strong>{slide.title}</strong>
-        <span className="muted small">{slide.sub}</span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={slide.to}
+            className="example-copy"
+            initial={{ opacity: 0, x: still ? 0 : 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: still ? 0 : -18 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <span className="label">{slide.label}</span>
+            <strong>{slide.title}</strong>
+            <span className="muted small">{slide.sub}</span>
+          </motion.span>
+        </AnimatePresence>
       </Link>
       <div className="example-dots" role="group" aria-label="Choose an example">
         {slides.map((s, i) => (
