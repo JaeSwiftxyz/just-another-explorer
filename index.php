@@ -40,6 +40,7 @@ require_once __DIR__ . '/lib/stake.php';
 require_once __DIR__ . '/lib/lap.php';
 require_once __DIR__ . '/lib/stocks.php';
 require_once __DIR__ . '/lib/city.php';
+require_once __DIR__ . '/lib/seo.php';
 
 function client_ip(): string
 {
@@ -51,6 +52,7 @@ function json_out(array $payload, int $status = 200): void
     http_response_code($status);
     header('content-type: application/json');
     header('cache-control: no-store');
+    header('x-robots-tag: noindex');
     echo json_encode($payload);
 }
 
@@ -267,6 +269,16 @@ switch ($route['type']) {
         json_out(['ok' => false, 'error' => 'not-found'], 404);
         break;
 
+    case 'robots.txt':
+        header('content-type: text/plain; charset=utf-8');
+        echo seo_robots();
+        break;
+
+    case 'sitemap.xml':
+        header('content-type: application/xml; charset=utf-8');
+        echo seo_sitemap();
+        break;
+
     default:
         $shell = __DIR__ . '/app/index.html';
         if (!is_file($shell)) {
@@ -277,8 +289,10 @@ switch ($route['type']) {
         }
         $html = (string) file_get_contents($shell);
         $html = preg_replace('#<title>.*?</title>\s*#s', '', $html, 1) ?? $html;
-        $html = str_replace('<!--OG-->', og_meta_tags($route, $_SERVER), $html);
+        $path = seo_path($_SERVER['REQUEST_URI'] ?? '/');
+        $html = str_replace(['<!--OG-->', '<div id="root"></div>'], [og_meta_tags($route, $_SERVER) . seo_schema($route, $path), '<div id="root">' . seo_body($route, $path, og_card_data($route['type'], $route['id'])) . '</div>'], $html);
+        http_response_code(seo_status($route, $path));
         header('content-type: text/html; charset=utf-8');
-        header('cache-control: no-store');
+        header('cache-control: no-cache');
         echo $html;
 }

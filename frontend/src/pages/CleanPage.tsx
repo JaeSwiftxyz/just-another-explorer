@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CountUp from '../components/CountUp';
 import ErrorPanel from '../components/ErrorPanel';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import TokenBadge from '../components/TokenBadge';
@@ -12,7 +13,7 @@ import { ApiRequestError, apiErrorMessage, buildClean, fetchClean, type CleanIte
 import { shortId } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { canSign, signAndSend, solanaWallets, walletRefused } from '../lib/wallets';
 
 function Pickable({ item, on, toggle, names }: { item: CleanItem; on: boolean; toggle: () => void; names: Record<string, string> }) {
@@ -145,7 +146,7 @@ function Cleaner({ owner }: { owner: string }) {
 }
 
 export default function CleanPage() {
-  usePageMeta('Clean my wallet · Just Another Explorer', 'Get rent refunds and SOL locked in empty token accounts, and remove old spending permissions. You sign, our fee is 0.');
+  usePage('/clean');
   const { id } = useParams();
   const connected = solanaWallets(useWallets()).find((w) => w.accounts.length > 0)?.accounts[0]?.address;
   const owner = id ?? connected;
@@ -161,6 +162,7 @@ export default function CleanPage() {
           <WalletButton />
         </section>
       )}
+      <PageNotes path="/clean" />
     </PageTransition>
   );
 }

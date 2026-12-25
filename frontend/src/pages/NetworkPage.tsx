@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BlockTicker from '../components/home/BlockTicker';
 import ErrorPanel from '../components/ErrorPanel';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import PriceChart from '../components/PriceChart';
 import Skeleton from '../components/Skeleton';
@@ -20,7 +21,7 @@ import {
 import { duration, formatCompact, formatUsd, pct, shortId, utcTime } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 const POLL_MS = 15_000;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
@@ -305,7 +306,7 @@ function Validators({ data }: { data: ValidatorsResponse }) {
 }
 
 export default function NetworkPage() {
-  usePageMeta('Network · Just Another Explorer', 'Solana network stats, health, slot time, staking, epoch progress and top validators.');
+  usePage('/network');
   const network = useFetch(fetchNetwork, []);
   const validators = useFetch(fetchValidators, []);
   const { loading, reload } = network;
@@ -353,6 +354,7 @@ export default function NetworkPage() {
           <Skeleton lines={6} />
         )}
       </section>
+      <PageNotes path="/network" />
     </PageTransition>
   );
 }

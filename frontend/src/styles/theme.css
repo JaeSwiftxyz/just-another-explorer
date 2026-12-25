@@ -2157,3 +2157,12 @@ a.compare-name:hover { text-decoration: underline; }
 .city-key dd { margin: 3px 0 16px; color: var(--muted); }
 .city-key dd:last-child { margin-bottom: 0; }
 @media (max-width: 600px) { .city-hint { bottom: auto; top: 14px; } }
+
+/* questions at the bottom of a page, and the plain version sent before the app starts */
+.page-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 26px 40px; margin-top: 56px; padding-top: 34px; border-top: 1px solid var(--line); }
+.page-notes h2 { margin: 0 0 7px; font-size: 1.050rem; line-height: 1.350; }
+.page-notes p { margin: 0; color: var(--muted); }
+.boot { padding-top: 120px; animation: boot-in .2s .7s both; }
+@keyframes boot-in { from { opacity: 0; } }
+.boot h2 { margin: 30px 0 6px; font-size: 1.050rem; }
+.boot p, .boot dd { max-width: 68ch; color: var(--muted); }

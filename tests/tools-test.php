@@ -271,7 +271,7 @@ test('the new addresses are routed', function (): void {
     foreach (['/api/address/' . I_ME . '/live?after=x' => 'api_live', '/api/address/' . I_ME . '/pnl' => 'api_pnl', '/api/address/' . I_ME . '/year' => 'api_year', '/api/token/' . T_BONK . '/links' => 'api_links', '/api/compare/a/b' => 'api_compare', '/api/precheck' => 'api_precheck', '/api/alerts' => 'api_alerts', '/api/alerts/news' => 'api_alert_news', '/check' => 'check', '/compare' => 'compare', '/compare/a/b' => 'compare'] as $path => $type) {
         assert_same($type, route_for('/explorer' . $path)['type'], $path);
     }
-    assert_contains('Check before you sign', og_meta_tags(['type' => 'check', 'id' => ''], []));
+    assert_contains('Before You Sign', og_meta_tags(['type' => 'check', 'id' => ''], []));
 });
 
 test('every theme sets the same variables in light and dark', function (): void {

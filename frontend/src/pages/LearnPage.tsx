@@ -11,7 +11,7 @@ import GlossaryText from '../components/learn/GlossaryText';
 import { CATEGORIES, CATEGORY_OF, ALL, nextArticle, readingMinutes, searchGuides, type Article, type Category } from '../lib/learn';
 import { markRead, readDone } from '../lib/learnProgress';
 import { localStore } from '../lib/recent';
-import { usePageMeta } from '../lib/usePageMeta';
+import { PAGES, usePageMeta } from '../lib/usePageMeta';
 
 const History = lazy(() => import('../components/learn/History'));
 
@@ -223,8 +223,8 @@ export default function LearnPage() {
   const article = slug ? ALL.find((a) => a.slug === slug) : undefined;
   const category = slug ? CATEGORY_OF.get(slug) : undefined;
   usePageMeta(
-    slug === 'glossary' ? 'Solana glossary · Just Another Explorer' : article ? `${article.title} · Just Another Explorer` : 'Learn Solana · Just Another Explorer',
-    article?.summary ?? (slug === 'glossary' ? 'The words used across the Just Another Explorer guides, in plain English.' : 'Plain-language guides to how Solana works, how to trade, how to stay safe, and how to read the explorer.'),
+    article ? `${article.title} | Just Another Explorer` : PAGES[slug === 'glossary' ? '/learn/glossary' : '/learn'].title,
+    article ? `${article.summary} A short guide in plain English.` : PAGES[slug === 'glossary' ? '/learn/glossary' : '/learn'].description,
   );
 
   return (

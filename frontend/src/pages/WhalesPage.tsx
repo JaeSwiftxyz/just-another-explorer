@@ -4,13 +4,14 @@ import { Link } from 'react-router-dom';
 import CountUp from '../components/CountUp';
 import ErrorPanel from '../components/ErrorPanel';
 import { Coin } from '../components/MoneyFlow';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { fetchWhales, type Whale, type WhaleEnd } from '../lib/api';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { tide, TIDE_LABEL, tideOf, whaleLine } from '../lib/whales';
 
 const FLOORS = [
@@ -47,7 +48,7 @@ function Move({ move, names }: { move: Whale; names: Record<string, string> }) {
 }
 
 export default function WhalesPage() {
-  usePageMeta('Whale feed · Just Another Explorer', 'The biggest Solana transfers as they happen, in plain English.');
+  usePage('/whales');
   const [floor, setFloor] = useState<number>(FLOORS[0][0]);
   const { data, error, loading, reload } = useFetch(() => fetchWhales(floor), [floor]);
   const names = useNicknames();
@@ -106,6 +107,7 @@ export default function WhalesPage() {
           <p className="muted small">From Farbeam’s public feed, which watches exchange wallets and samples a block every 30 seconds. It finds many large transfers, not every one. Wallets with no name are simply unknown.</p>
         </>
       )}
+      <PageNotes path="/whales" />
     </PageTransition>
   );
 }

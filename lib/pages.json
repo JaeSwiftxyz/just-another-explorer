@@ -1,0 +1,139 @@
+{
+ "/": {
+  "title": "Solana Explorer in Plain English | Just Another Explorer",
+  "description": "Look up any Solana transaction, wallet, token or block and read what happened in normal sentences. Free, no account, with the on-chain evidence underneath.",
+  "heading": "A Solana explorer, with plain-English explanations",
+  "about": [
+   ["What is a Solana explorer?", "Every transaction on Solana is public. An explorer lets you look one up: who sent what, who received it, what it cost and whether it worked. Paste a transaction, a wallet address, a token or a block number to start."],
+   ["What makes this one different?", "Most explorers show you codes and raw instructions. This one writes out what happened in normal sentences, says why a transaction failed and points out warning signs. The full on-chain details are underneath, so you can check everything yourself."],
+   ["Do I need an account or a wallet?", "No. It is free, there is nothing to sign up for, and looking things up never asks you to connect a wallet."]
+  ]
+ },
+ "/network": {
+  "title": "Solana Network Status: Live TPS, Epoch and Validators | Just Another Explorer",
+  "description": "Is Solana up? Live transactions per second, block time, epoch progress, skipped blocks, fees and every validator, explained in plain English.",
+  "heading": "Solana network",
+  "about": [
+   ["How do I know if Solana is down?", "Look at how long ago the last block arrived and how many transactions a second are going through. New blocks normally land several times a second, so a gap of even a minute would be unusual."],
+   ["What is an epoch?", "A stretch of 432,000 slots. Staking changes take effect, and staking rewards are paid, when one epoch ends and the next begins."],
+   ["What does a validator do?", "Validators are the computers that keep Solana running. They check transactions, take turns to make blocks, and earn rewards that they share with the people who stake SOL with them."]
+  ]
+ },
+ "/swap": {
+  "title": "Swap Solana Tokens | Just Another Explorer",
+  "description": "Swap one Solana token for another with a live quote, the least you will receive, price impact and a warning for unverified tokens. Your wallet signs, and we never hold your funds.",
+  "heading": "Swap",
+  "about": [
+   ["Who holds my tokens during a swap?", "You do. The swap is prepared here, but only your own wallet can sign and send it. We never hold your funds or your keys."],
+   ["What is slippage?", "The price can move between the quote and the swap landing. Slippage is how much movement you will accept. If the price moves further than that, the swap fails instead of giving you a bad deal."],
+   ["Why did my swap fail?", "Usually because the price moved past your slippage, or there was not enough SOL left for the network fee. Paste the transaction into the search box and it tells you which."]
+  ]
+ },
+ "/scam-check": {
+  "title": "Solana Scam Checker for Tokens and Wallets | Just Another Explorer",
+  "description": "Paste a Solana token, wallet or transaction and see every warning sign in one place: copied names, freezing, hidden powers, sanctions and hack reports. Free.",
+  "heading": "Is this a scam?",
+  "about": [
+   ["What does the scam check look for?", "For a token: whether more can be created, whether yours can be frozen or taken, whether transfers carry a hidden charge, and whether it copies the name of a verified token. For a wallet: the US sanctions list and published hack reports. For a transaction: control handed over, look-alike addresses, dust and links in memos."],
+   ["If it finds nothing, is it safe?", "No. It means none of these signs were found. New scams appear all the time, so be careful with anything a stranger sends you."],
+   ["Will anyone real ever ask for my recovery phrase?", "Never. Not a wallet, not an exchange, not support staff. Anybody who asks is trying to rob you."]
+  ]
+ },
+ "/check": {
+  "title": "Preview a Solana Transaction Before You Sign | Just Another Explorer",
+  "description": "Paste an unsigned Solana transaction and see in plain English what would leave your wallet, what would arrive, and what to be wary of. Nothing is sent.",
+  "heading": "Check before you sign",
+  "about": [
+   ["What does the preview do?", "It runs the transaction without sending it, then lists what would leave your wallet, what would arrive, and anything that hands over control of your account or lets somebody else spend your tokens."],
+   ["Can I trust the result?", "Treat it as a second opinion. A preview can differ from the real thing if something changes before you sign, so it never calls a transaction safe."]
+  ]
+ },
+ "/clean": {
+  "title": "Reclaim SOL Rent With 0 Fee: Close Empty Accounts | Just Another Explorer",
+  "description": "Get back the SOL locked in empty Solana token accounts, refund old rent on the ones you keep, and remove old spending permissions. Our fee is 0.",
+  "heading": "Clean my wallet",
+  "about": [
+   ["Why is SOL locked in my wallet?", "Every token you hold needs its own small account on Solana, and each account holds a deposit, often called rent. When you sell or send the whole amount, the empty account and its deposit stay behind until you close it."],
+   ["What is a rent refund?", "Solana has lowered the deposit each account needs. Accounts opened before that still hold the old, larger amount. The extra can be sent back to you while the account stays open and your tokens stay where they are."],
+   ["How much could I get back?", "A normal token account opened under the old rules holds about 0.002 SOL, and a new one needs about 0.00075 SOL. The page reads the exact figure for your wallet from the blockchain before you sign anything."],
+   ["What does it cost?", "Our fee is 0. You only pay the Solana network fee, which your wallet shows you before you sign."],
+   ["What happens if I get that token again?", "A new account is opened for it, with a new deposit. Closing an empty account does not touch your other tokens."]
+  ]
+ },
+ "/hacked": {
+  "title": "Solana Wallet Hacked? What to Do First | Just Another Explorer",
+  "description": "What to do in the first few minutes after a Solana wallet is drained, how to see where the money went, and a report to send to exchanges and the police.",
+  "heading": "I’ve been hacked",
+  "about": [
+   ["Can stolen crypto be sent back?", "Nobody can reverse a Solana transaction. If the money reaches an exchange, that exchange may be able to freeze it, so report it quickly."],
+   ["Someone says they can recover it for a fee. Should I pay?", "No. That is a second scam aimed at people who have just been robbed. Never pay a recovery service that contacts you, and never share your recovery phrase."],
+   ["Is my old wallet still usable?", "If somebody has your recovery phrase, treat that wallet as theirs for good. Move whatever is left to a brand new wallet with a new phrase."]
+  ]
+ },
+ "/whales": {
+  "title": "Solana Whale Tracker: Live Big Transfers | Just Another Explorer",
+  "description": "Watch Solana transfers of $100,000, $1 million or $10 million and up as they happen, with exchanges named and every move described in plain English.",
+  "heading": "Whale feed",
+  "about": [
+   ["What counts as a whale?", "Here it means a single transfer of at least $100,000. You can raise that to $1 million or $10 million."],
+   ["Does money moving to an exchange mean somebody is selling?", "Not always. People do move coins to an exchange to sell them, but exchanges also shuffle money between their own wallets, and some people just keep coins there."]
+  ]
+ },
+ "/stocks": {
+  "title": "Stock Tokens on Solana: xStocks, Ondo, Backpack Compared | Just Another Explorer",
+  "description": "Compare tokenized stocks on Solana. See what you really own with xStocks, Ondo, Backpack, Tessera and PreStocks, and how far each token is from the real share price.",
+  "heading": "Stock tokens, explained",
+  "about": [
+   ["Are stock tokens real shares?", "Mostly not. Some can be swapped for the real share if you pass the issuer’s checks. Others are notes or certificates that follow the price, with no vote and no place on the company’s list of shareholders. It depends on who issued the token."],
+   ["Why is the token price different from the share price?", "Tokens trade all day, every day, and the stock market does not. While the market is shut, people guess where the price will open, so the two can drift apart."]
+  ]
+ },
+ "/card": {
+  "title": "Turn a Solana Wallet Into a Trading Card | Just Another Explorer",
+  "description": "Just Another Trading Card: six real numbers from any Solana wallet and an animal that matches how it behaves. Download it, or play it against another wallet.",
+  "heading": "Just Another Trading Card",
+  "about": [
+   ["Where do the numbers come from?", "From the wallet’s public history: what it holds, how many transactions it has made, how old it is, its longest run of active days, how many coins it has traded and how often its transactions work."],
+   ["How is the animal chosen?", "By habit. A cat has been liquidated again and again, an owl has been around for years, a magpie collects coins, a robot never seems to rest, and a chick is brand new."]
+  ]
+ },
+ "/city": {
+  "title": "Solana City: Watch Live Transactions as People and Buses | Just Another Explorer",
+  "description": "Just Another Solana City turns the live network into a street. Every bus is a real block, every person is a real transaction, and whales go by in limos.",
+  "heading": "Just Another Solana City",
+  "about": [
+   ["Is this live?", "Yes. The buses are blocks that were made seconds ago. Tap a person to open the real transaction, or a bus to open the real block."],
+   ["Why do so many transactions fail on Solana?", "Many come from trading bots racing for the same deal. Only the first one gets it and the rest fail, but a failed transaction still pays its small fee."]
+  ]
+ },
+ "/compare": {
+  "title": "Compare Two Solana Wallets Side by Side | Just Another Explorer",
+  "description": "Put two Solana wallets next to each other: what each one holds, the tokens they have in common, and whether they have paid each other.",
+  "heading": "Compare two wallets",
+  "about": [
+   ["What can I find out?", "What each wallet is worth, which tokens both of them hold, and whether money has gone between them in their recent transactions."],
+   ["Do the owners know I looked?", "No. Everything here is already public on the blockchain, and looking leaves no trace on it."]
+  ]
+ },
+ "/watchlist": {
+  "title": "Solana Wallet Alerts and Watchlist | Just Another Explorer",
+  "description": "Get a browser alert when a Solana wallet you watch moves money or a perps trade nears liquidation. Save wallets, tokens and validators. Free, no account.",
+  "heading": "Watchlist",
+  "about": [
+   ["How do wallet alerts work?", "Watch a wallet, turn alerts on, and your browser tells you when that wallet moves money. You do not need to own the wallet or connect one."],
+   ["What do you store about me?", "Your watchlist is saved in your own browser. If you turn alerts on, the addresses you watch are also kept on our server so it can check them. Turning alerts off deletes them."]
+  ]
+ },
+ "/learn": {
+  "title": "Learn Solana: Short Guides in Plain English | Just Another Explorer",
+  "description": "Short, plain-English guides to how Solana works, how to trade, what fees are, how to stay safe and how to read a transaction. With diagrams and a glossary.",
+  "heading": "Learn Solana",
+  "about": []
+ },
+ "/learn/glossary": {
+  "title": "Solana Glossary: Every Term in Plain English | Just Another Explorer",
+  "description": "What slot, epoch, lamport, rent, validator, slippage and other Solana words mean, in one or two plain sentences each.",
+  "heading": "Solana glossary",
+  "about": []
+ }
+}

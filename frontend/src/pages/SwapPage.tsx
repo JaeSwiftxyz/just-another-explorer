@@ -3,13 +3,14 @@ import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Monogram from '../components/Monogram';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import WalletButton from '../components/WalletButton';
 import { ApiRequestError, buildSwap, fetchAddress, fetchSwapFee, fetchSwapQuote, fetchToken, searchTokens, type SwapFee, type SwapQuote } from '../lib/api';
 import { formatUsd, shortId } from '../lib/format';
 import { fromRawAmount, maxSwapAmount, toRawAmount } from '../lib/swap';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { canSign as walletCanSign, signAndSend, solanaWallets, walletRefused } from '../lib/wallets';
 
 const WSOL = 'So11111111111111111111111111111111111111112';
@@ -100,7 +101,7 @@ function TokenPicker({ onPick, onClose }: { onPick: (t: Pick) => void; onClose: 
 }
 
 export default function SwapPage() {
-  usePageMeta('Swap · Just Another Explorer', 'Swap one Solana token for another. Your wallet signs; we never hold your funds.');
+  usePage('/swap');
   const wallets = solanaWallets(useWallets());
   const wallet = wallets.find((w) => w.accounts.length > 0) ?? null;
   const account = wallet?.accounts[0] ?? null;
@@ -405,6 +406,7 @@ export default function SwapPage() {
       </div>
       {!shown && raw && quoting && <Skeleton lines={2} />}
       <p className="swap-fee-note">Just Another Explorer charges 0% fees on swaps.</p>
+      <PageNotes path="/swap" />
     </PageTransition>
   );
 }

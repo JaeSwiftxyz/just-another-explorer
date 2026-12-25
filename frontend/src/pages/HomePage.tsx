@@ -9,6 +9,7 @@ import RecentSearches from '../components/home/RecentSearches';
 import Tools from '../components/home/Tools';
 import YourStuff from '../components/home/YourStuff';
 import TpsChart from '../components/TpsChart';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import SearchBox from '../components/SearchBox';
 import StatCard from '../components/StatCard';
@@ -16,12 +17,12 @@ import { fetchNetwork } from '../lib/api';
 import { duration, formatUsd, pct } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 const POLL_MS = 15_000;
 
 export default function HomePage() {
-  usePageMeta('Just Another Explorer — Solana explorer', 'Explore Solana: transactions, wallets, tokens, blocks, validators, swaps and network stats, with plain-English explanations.');
+  usePage('/');
   const { data, error, loading, reload } = useFetch(fetchNetwork, []);
 
   // the next poll is timed from the last answer, so a slow node never stacks requests
@@ -95,6 +96,7 @@ export default function HomePage() {
       <BlockTicker />
       <Discover />
       <HowItWorks />
+      <PageNotes path="/" />
     </PageTransition>
   );
 }

@@ -64,5 +64,5 @@ test('the new pages and answers have addresses', function (): void {
     foreach (['/api/address/' . ADDR . '/ask' => 'api_ask', '/api/address/' . ADDR . '/at?date=2026-01-01' => 'api_at', '/api/address/' . ADDR . '/week' => 'api_week', '/api/address/' . ADDR . '/clean' => 'api_clean', '/api/clean' => 'api_clean_build', '/api/trace/' . ADDR . '/' . SIG => 'api_trace', '/api/scam/' . ADDR => 'api_scam', '/api/life/' . ADDR => 'api_life', '/api/whales' => 'api_whales', '/hacked/' . ADDR => 'hacked', '/clean' => 'clean', '/scam-check' => 'scam-check', '/whales' => 'whales', '/receipt/' . SIG => 'receipt'] as $path => $type) {
         assert_same($type, route_for($path)['type'], $path);
     }
-    assert_contains('<title>Whale feed — Just Another Explorer', og_meta_tags(['type' => 'whales', 'id' => ''], ['REQUEST_URI' => '/whales']));
+    assert_contains('<title>Solana Whale Tracker', og_meta_tags(['type' => 'whales', 'id' => ''], ['REQUEST_URI' => '/whales']));
 });

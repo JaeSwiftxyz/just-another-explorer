@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import { Coin } from '../components/MoneyFlow';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { GapBar, IssuerFacts } from '../components/StockPanel';
@@ -10,7 +11,7 @@ import { fetchStocks, type Stock, type StockIssuer } from '../lib/api';
 import { formatCompact, formatPrice, formatUsd } from '../lib/format';
 import { gapLine, ISSUERS } from '../lib/stocks';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 const SORTS = [
   ['volume', 'Most traded'],
@@ -48,7 +49,7 @@ function Row({ stock }: { stock: Stock }) {
 }
 
 export default function StocksPage() {
-  usePageMeta('Stock tokens, explained · Just Another Explorer', 'What you really own when you buy a stock on Solana, and how far its price is from the real share.');
+  usePage('/stocks');
   const { data, error, reload } = useFetch(fetchStocks, []);
   const [issuer, setIssuer] = useState<StockIssuer | ''>('');
   const [sort, setSort] = useState<Sort>('volume');
@@ -103,6 +104,7 @@ export default function StocksPage() {
         </>
       )}
       <p className="muted small">The 100 most traded verified stock tokens of the last day, updated every minute. Many issuers do not sell to people in the US or some other countries. Not financial advice.</p>
+      <PageNotes path="/stocks" />
     </PageTransition>
   );
 }

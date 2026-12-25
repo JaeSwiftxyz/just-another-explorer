@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import TradingCard from '../components/TradingCard';
 import { fetchAddress } from '../lib/api';
@@ -11,7 +12,7 @@ import { shareUrl } from '../lib/share';
 import { downloadCard, downloadDuel, makeCard, playRounds, verdict, type Round, type TradeCard } from '../lib/tradeCard';
 import { useFetch } from '../lib/useFetch';
 import { useLap } from '../lib/useLap';
-import { usePageMeta } from '../lib/usePageMeta';
+import { PAGES, usePageMeta } from '../lib/usePageMeta';
 
 function useCard(id: string) {
   const lap = useLap(id);
@@ -85,7 +86,7 @@ export default function CardPage() {
   const second = useCard(first.card ? b : '');
   const [copied, setCopied] = useState('');
   const rounds = useMemo(() => (first.card && second.card ? playRounds(first.card, second.card) : null), [first.card, second.card]);
-  usePageMeta(`${a ? `${first.card?.name ?? shortId(a)} trading card` : 'Just Another Trading Card'} · Just Another Explorer`, 'Turn any Solana wallet into a trading card made from its real history, then play it against another.');
+  usePageMeta(a ? `${first.card?.name ?? shortId(a)} trading card | Just Another Explorer` : PAGES['/card'].title, PAGES['/card'].description);
   const link = window.location.origin + window.location.pathname;
   const shared = rounds ? `${verdict(first.card!, second.card!, rounds)}. Solana wallets as trading cards:` : first.card ? `${first.card.name} is the ${first.card.animal}. ${first.card.rarity}. What’s your Solana wallet?` : '';
   const error = first.error ?? second.error;
@@ -136,6 +137,7 @@ export default function CardPage() {
           </>
         )
       )}
+      <PageNotes path="/card" />
     </PageTransition>
   );
 }

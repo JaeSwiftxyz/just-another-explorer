@@ -26,7 +26,7 @@ function route_for(string $uri): array
     if ($path === '/og/home.png') {
         return ['type' => 'og', 'id' => 'home'];
     }
-    if (preg_match('#^/og/(tx|address|token|validator|block)/([^/]+)\.png$#', $path, $match)) {
+    if (preg_match('#^/og/(tx|address|token|validator|block|page)/([^/]+)\.png$#', $path, $match)) {
         return ['type' => 'og', 'id' => $match[1] . '/' . $match[2]];
     }
 
@@ -149,11 +149,11 @@ function route_for(string $uri): array
     if (preg_match('#^/address/([^/]+)/(victory-lap|walk-of-shame)$#', $path, $match) && sol_detect($match[1])['type'] === 'address') {
         return ['type' => $match[2], 'id' => $match[1]];
     }
-    if ($path === '/network') {
-        return ['type' => 'network', 'id' => ''];
+    if (in_array($path, ['/network', '/check', '/swap', '/watchlist'], true)) {
+        return ['type' => substr($path, 1), 'id' => ''];
     }
-    if ($path === '/check') {
-        return ['type' => 'check', 'id' => ''];
+    if ($path === '/robots.txt' || $path === '/sitemap.xml') {
+        return ['type' => substr($path, 1), 'id' => ''];
     }
     if (preg_match('#^/(scam-check|clean|hacked|whales|stocks|card|city)(/|$)#', $path, $match)) {
         return ['type' => $match[1], 'id' => ''];
@@ -164,16 +164,13 @@ function route_for(string $uri): array
     if (preg_match('#^/compare(/|$)#', $path)) {
         return ['type' => 'compare', 'id' => ''];
     }
-    if ($path === '/watchlist') {
-        return ['type' => 'watchlist', 'id' => ''];
-    }
 
     $segments = array_values(array_filter(explode('/', trim($path, '/')), fn($s) => $s !== ''));
     $route = $segments[0] ?? '';
     $rest = implode('/', array_slice($segments, 1));
 
-    if ($route === 'validator' && sol_detect($rest)['type'] === 'address') {
-        return ['type' => 'validator', 'id' => $rest];
+    if (in_array($route, ['validator', 'token'], true) && sol_detect($rest)['type'] === 'address') {
+        return ['type' => $route, 'id' => $rest];
     }
 
     if ($route === 'search') {

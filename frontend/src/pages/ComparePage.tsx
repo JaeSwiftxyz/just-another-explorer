@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import CountUp from '../components/CountUp';
 import ErrorPanel from '../components/ErrorPanel';
 import MoneyFlow from '../components/MoneyFlow';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { fetchAddress, fetchCompare, fetchPositions, type AddressResponse } from '../lib/api';
@@ -12,7 +13,7 @@ import { findId } from '../lib/names';
 import { formatUsd, shortId, timeAgo } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 const SHOWN = 14;
 
@@ -164,13 +165,14 @@ function Compared({ a, b }: { a: string; b: string }) {
 
 export default function ComparePage() {
   const { a = '', b = '' } = useParams();
-  usePageMeta('Compare two wallets · Just Another Explorer', 'Two Solana wallets side by side: balances, tokens in common and money sent between them.');
+  usePage('/compare');
   return (
     <PageTransition>
       <h1>Compare two wallets</h1>
       <p className="muted swap-intro">What each one holds, what they have in common, and whether they have ever paid each other.</p>
       <Pick key={a + b} a={a} b={b} />
       {a && b && <Compared a={a} b={b} />}
+      <PageNotes path="/compare" />
     </PageTransition>
   );
 }

@@ -3,13 +3,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import FlagList from '../components/FlagList';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import { ApiRequestError, apiErrorMessage, fetchScam, precheck, type PrecheckResponse, type ScamResponse } from '../lib/api';
 import { findId } from '../lib/names';
 import { shortId } from '../lib/format';
 import { item, stagger } from '../lib/stagger';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { CheckResult } from './CheckPage';
 
 const PATH = { token: '/token/', wallet: '/address/', transaction: '/tx/' };
@@ -65,7 +66,7 @@ function Looked({ id }: { id: string }) {
 }
 
 export default function ScamPage() {
-  usePageMeta('Scam check · Just Another Explorer', 'Paste a Solana token, wallet or transaction and see every warning sign in one place.');
+  usePage('/scam-check');
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const [text, setText] = useState(id);
@@ -114,6 +115,7 @@ export default function ScamPage() {
       <p className="muted small">
         Already lost something? <Link to="/hacked">Start here</Link>.
       </p>
+      <PageNotes path="/scam-check" />
     </PageTransition>
   );
 }

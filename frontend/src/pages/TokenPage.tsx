@@ -65,8 +65,8 @@ export default function TokenPage() {
   const { mint = '' } = useParams();
   const { data, error, reload } = useFetch(() => fetchToken(mint), [mint]);
   usePageMeta(
-    data ? `${data.token.known ? `${data.token.symbol} — ${data.token.name}` : `Token ${shortId(data.mint)}`} · Just Another Explorer` : 'Token · Just Another Explorer',
-    data ? `${formatUsd(data.price_usd)} · market cap ${formatUsd(data.mcap)} · ${formatCompact(Number(data.supply))} supply.` : undefined,
+    data ? `${data.token.known ? `${data.token.symbol.toLowerCase() === data.token.name.toLowerCase() ? data.token.name : `${data.token.symbol} (${data.token.name})`} Price, Chart and Safety Check` : `Token ${shortId(data.mint)}`} | Just Another Explorer` : 'Token | Just Another Explorer',
+    data?.token.known ? `${data.token.name} on Solana: live price, chart, market cap, biggest holders and safety checks, explained in plain English.` : undefined,
   );
 
   return (

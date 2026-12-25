@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import AlertsPanel from '../components/AlertsPanel';
 import WatchNews from '../components/WatchNews';
 import { useNicknames } from '../lib/nicknames';
 import { shortId } from '../lib/format';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { readWatchlist, removeWatch, type WatchItem } from '../lib/watchlist';
 
 function storage(): Storage | null {
@@ -19,7 +20,7 @@ function storage(): Storage | null {
 const PATHS: Record<WatchItem['kind'], string> = { token: '/token/', address: '/address/', validator: '/validator/' };
 
 export default function WatchlistPage() {
-  usePageMeta('Watchlist · Just Another Explorer', 'Saved tokens, wallets and validators on this device.');
+  usePage('/watchlist');
   const [items, setItems] = useState(() => readWatchlist(storage()));
   const nicknames = useNicknames();
 
@@ -50,6 +51,7 @@ export default function WatchlistPage() {
         </ul>
       )}
       <AlertsPanel items={items} />
+      <PageNotes path="/watchlist" />
     </PageTransition>
   );
 }

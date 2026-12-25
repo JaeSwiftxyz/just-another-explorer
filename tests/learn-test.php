@@ -66,7 +66,7 @@ test('learn figures exist, live links are internal, and the glossary has entries
     assert_greater_than(3, $figures);
     assert_same(['blocks', 'epoch', 'swap', 'transaction', 'wallet'], (function () use ($diagrams) { sort($diagrams); return $diagrams; })());
     $meta = og_meta_tags(['type' => 'learn', 'id' => 'glossary'], ['HTTP_HOST' => 'jaeswift.xyz', 'REQUEST_URI' => '/explorer/learn/glossary']);
-    assert_contains('<title>Solana glossary', $meta);
+    assert_contains('<title>Solana Glossary', $meta);
 });
 
 test('new guides cover nfts, stocks, bridges, moving SOL and drained wallets', function (): void {

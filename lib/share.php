@@ -69,18 +69,18 @@ function og_card_data(string $kind, string $id): array
 
     if ($kind === 'token' && sol_detect($id)['type'] === 'address') {
         $view = token_view($id);
-        $title = $view['known'] && $view['name'] !== '' ? $view['symbol'] . ' — ' . $view['name'] : 'Token ' . sol_short($id);
+        $title = $view['known'] && $view['name'] !== '' ? token_title($view) : 'Token ' . sol_short($id);
         $supply = api_rpc(null)('getTokenSupply', [$id], TTL_TOKEN);
         $parts = [];
         $item = api_jup_get('https://lite-api.jup.ag/tokens/v2/search?query=' . rawurlencode($id), 60)[0] ?? null;
         if (is_array($item) && isset($item['usdPrice']) && is_numeric($item['usdPrice'])) {
-            $parts[] = 'Price $' . number_format((float) $item['usdPrice'], 4);
+            $parts[] = 'Price ' . card_usd((float) $item['usdPrice']);
         }
         if (is_array($item) && isset($item['mcap']) && is_numeric($item['mcap'])) {
-            $parts[] = 'Market cap $' . number_format((float) $item['mcap'] / 1e6, 1) . 'M';
+            $parts[] = 'Market cap ' . card_usd((float) $item['mcap']);
         }
-        if (($supply['error'] ?? null) === null && isset($supply['result']['value']['uiAmountString'])) {
-            $parts[] = 'Supply ' . number_format((float) $supply['result']['value']['uiAmountString'] / 1e6, 1) . 'M';
+        if (($supply['error'] ?? null) === null && (float) ($supply['result']['value']['uiAmountString'] ?? 0) > 0) {
+            $parts[] = 'Supply ' . card_number((float) $supply['result']['value']['uiAmountString']);
         }
         if ($parts === []) {
             $parts[] = 'Solana token · ' . sol_short($id);
@@ -115,6 +115,14 @@ function og_card_data(string $kind, string $id): array
         return ['label' => 'Validator', 'title' => og_clean($title), 'subtitle' => og_clean($subtitle), 'share' => og_clean($title . ' — ' . $subtitle)];
     }
 
+    if ($kind === 'page') {
+        $path = '/' . str_replace('.', '/', $id);
+        $page = seo_pages()[$path] ?? null;
+        $guide = learn_articles()[substr($path, 7)] ?? null;
+        return $page !== null ? ['label' => 'Tool', 'title' => $page['heading'], 'subtitle' => $page['description'], 'share' => $page['title']]
+            : ($guide !== null ? ['label' => 'Learn', 'title' => $guide['title'], 'subtitle' => $guide['summary'], 'share' => $guide['title']] : og_default_card());
+    }
+
     if ($kind === 'block' && ctype_digit($id)) {
         $found = api_facts('block', $id, api_rpc(null));
         if (!isset($found['facts'])) {
@@ -129,10 +137,20 @@ function og_card_data(string $kind, string $id): array
     return og_default_card();
 }
 
+/** "USDC (USD Coin)", or just "Bonk" when the name and the symbol are the same word. */
+function token_title(array $view): string
+{
+    return strcasecmp($view['symbol'], $view['name']) === 0 ? $view['name'] : "{$view['symbol']} ({$view['name']})";
+}
+
 /** @return array{type:string,body:string,max_age:int} */
 function og_image(string $kind, string $id): array
 {
-    $kind = in_array($kind, ['home', 'tx', 'address', 'token', 'validator', 'block'], true) ? $kind : 'home';
+    $kind = in_array($kind, ['home', 'tx', 'address', 'token', 'validator', 'block', 'page'], true) ? $kind : 'home';
+    $drawn = __DIR__ . '/../assets/share/' . basename($id) . '.png';
+    if ($kind === 'page' && is_file($drawn)) {
+        return ['type' => 'image/png', 'body' => (string) file_get_contents($drawn), 'max_age' => 86400];
+    }
     $key = $kind === 'home' ? 'home' : $kind . '-' . sha1($id);
     $ttl = $kind === 'address' ? OG_FALLBACK_TTL : 86400;
     $dir = rpc_cache_dir();
@@ -158,58 +176,46 @@ function og_meta_tags(array $route, array $server): string
     $type = (string) ($route['type'] ?? 'unknown');
     $id = (string) ($route['id'] ?? '');
     $kind = in_array($type, ['tx', 'address', 'token', 'validator', 'block'], true) ? $type : 'home';
-    $card = $kind === 'home' ? og_default_card() : og_card_data($kind, $id);
-    if ($type === 'network') {
-        $card = ['label' => 'Network', 'title' => 'Solana network', 'subtitle' => 'Validators, stake and live network stats.', 'share' => 'Solana network — Just Another Explorer'];
+    $path = seo_path((string) ($server['REQUEST_URI'] ?? '/'));
+    $key = seo_key(['type' => $type], $path);
+    $guide = $type === 'learn' ? learn_articles()[$id] ?? null : null;
+    $end = ' | ' . SEO_NAME;
+    if ($kind !== 'home') {
+        $card = og_card_data($kind, $id);
+        [$title, $desc] = [$card['share'] . $end, $card['title'] . '. ' . $card['subtitle'] . '.'];
+        if ($kind === 'token' && token_meta($id) !== null) {
+            // a price in the title would be out of date in every search result
+            $view = token_view($id);
+            [$title, $desc] = [token_title($view) . " Price, Chart and Safety Check$end", "{$view['name']} on Solana: live price, chart, market cap, biggest holders and safety checks, explained in plain English."];
+        }
+        if ($kind === 'validator' && seo_listed($route, $path)) {
+            [$title, $desc] = ["{$card['title']}: Solana Validator Stake and Commission$end", "{$card['title']} is a Solana validator. {$card['subtitle']}. See its uptime, software, location and share of the network."];
+        }
+    } elseif ($guide !== null) {
+        [$title, $desc] = [$guide['title'] . $end, $guide['summary'] . ' A short guide in plain English.'];
+    } elseif (isset(SEO_EXTRAS[$type])) {
+        [$title, $desc] = [SEO_EXTRAS[$type][0] . $end, SEO_EXTRAS[$type][1]];
+    } else {
+        $page = seo_status($route, $path) === 404 ? null : seo_pages()[$key ?? '/'];
+        [$title, $desc] = $page === null ? ["Page not found$end", 'There is nothing at this address.'] : [$page['title'], $page['description']];
     }
-    if ($type === 'learn' && $id === 'glossary') {
-        $card = ['label' => 'Glossary', 'title' => 'Solana glossary', 'subtitle' => 'The words used across the Just Another Explorer guides, in plain English.', 'share' => 'Solana glossary'];
-    }
-    if ($type === 'learn' && $id !== 'glossary') {
-        $article = learn_articles()[$id] ?? ['title' => 'Learn Solana', 'summary' => 'Short, plain answers about Solana.'];
-        $card = ['label' => 'Learn', 'title' => $article['title'], 'subtitle' => $article['summary'], 'share' => $article['title']];
-    }
-    if ($type === 'watchlist') {
-        $card = ['label' => 'Watchlist', 'title' => 'Watchlist', 'subtitle' => 'Saved tokens, wallets and validators.', 'share' => 'Watchlist — Just Another Explorer'];
-    }
-    if ($type === 'check') {
-        $card = ['label' => 'Check', 'title' => 'Check before you sign', 'subtitle' => 'Paste a Solana transaction and see what it would do before you approve it.', 'share' => 'Check before you sign — Just Another Explorer'];
-    }
-    if ($type === 'compare') {
-        $card = ['label' => 'Compare', 'title' => 'Compare two wallets', 'subtitle' => 'Balances side by side, tokens in common and money sent between them.', 'share' => 'Compare two wallets — Just Another Explorer'];
-    }
-    $tools = [
-        'scam-check' => ['Scam check', 'Paste a token, wallet or transaction and see every warning sign in one place.'],
-        'clean' => ['Clean my wallet', 'Get rent refunds and SOL locked in empty token accounts, and remove old spending permissions. 0 fee.'],
-        'hacked' => ['I’ve been hacked', 'What to do first, where the money went, and a report for exchanges and the police.'],
-        'whales' => ['Whale feed', 'The biggest Solana transfers as they happen, in plain English.'],
-        'stocks' => ['Stock tokens, explained', 'What you really own when you buy a stock on Solana, and how far its price is from the real share.'],
-        'city' => ['Just Another Solana City', 'Solana as a living street. Every bus is a real block, every person is a real transaction, and limos carry the whales.'],
-        'card' => ['Just Another Trading Card', 'Turn any Solana wallet into a trading card made from its real history, then play it against another.'],
-        'victory-lap' => ['Victory lap', 'The best moments of a Solana wallet, turned into a 15 second film.'],
-        'walk-of-shame' => ['Walk of shame', 'The worst moments of a Solana wallet, turned into a 15 second film.'],
-        'receipt' => ['Payment receipt', 'A printable receipt for a Solana payment, checked against the blockchain.'],
-    ];
-    if (isset($tools[$type])) {
-        $card = ['label' => $tools[$type][0], 'title' => $tools[$type][0], 'subtitle' => $tools[$type][1], 'share' => $tools[$type][0] . ' — Just Another Explorer'];
-    }
+    [$title, $desc] = [og_clean($title), og_clean($desc)];
     $host = (string) ($server['HTTP_HOST'] ?? 'justanotherexplorer.com');
-    $path = (string) ($server['REQUEST_URI'] ?? '/explorer/');
-    $scheme = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off') ? 'https' : 'https';
-    $origin = $scheme . '://' . $host;
-    $image = $kind === 'home' ? $origin . '/explorer/og/home.png' : $origin . '/explorer/og/' . $kind . '/' . rawurlencode($id) . '.png';
-    $title = $kind === 'home' ? (string) $card['share'] : (string) $card['share'] . ' · Just Another Explorer';
-    $desc = og_clean((string) $card['title'] . ' — ' . (string) $card['subtitle']);
+    $origin = 'https://' . $host;
+    // guides and tools have a card each, drawn from their title
+    $own = $guide !== null ? $path : ($key === '/' ? null : $key);
+    $image = $origin . '/explorer/og/' . ($kind !== 'home' ? $kind . '/' . rawurlencode($id) : ($own !== null ? 'page/' . str_replace('/', '.', substr($own, 1)) : 'home')) . '.png';
     $e = fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     return '<title>' . $e($title) . '</title>' . "\n"
         . '<meta name="description" content="' . $e($desc) . '">' . "\n"
         // the site answers with and without www, so search engines need to know which address counts
-        . '<link rel="canonical" href="' . $e('https://justanotherexplorer.com' . strtok($path, '?')) . '">' . "\n"
+        . '<link rel="canonical" href="' . $e(SEO_SITE . $path) . '">' . "\n"
+        . (seo_listed($route, $path) ? '' : '<meta name="robots" content="noindex">' . "\n")
         . '<meta property="og:site_name" content="Just Another Explorer">' . "\n"
         . '<meta property="og:type" content="website">' . "\n"
         . '<meta property="og:title" content="' . $e($title) . '">' . "\n"
         . '<meta property="og:description" content="' . $e($desc) . '">' . "\n"
-        . '<meta property="og:url" content="' . $e($origin . $path) . '">' . "\n"
+        . '<meta property="og:url" content="' . $e(SEO_SITE . $path) . '">' . "\n"
         . '<meta property="og:image" content="' . $e($image) . '">' . "\n"
         . '<meta property="og:image:width" content="1200">' . "\n"
         . '<meta property="og:image:height" content="630">' . "\n"

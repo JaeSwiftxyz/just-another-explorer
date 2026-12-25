@@ -336,7 +336,8 @@ function limo(ctx: Ctx, m: Limo, s: Scene, t: number): void {
   const { c, p } = pen(ctx, t);
   ctx.save();
   ctx.translate(m.x, 608 + Math.sin(t * 7) * 0.7);
-  // a whale standing up through the sunroof
+  // a whale standing up through the sunroof, in a spotlight after dark
+  if (s.night) c(134, -58, 30, '#8ec5ff');
   ctx.save();
   ctx.translate(134, -58);
   ctx.scale(0.17, 0.17);

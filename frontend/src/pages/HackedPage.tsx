@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import { Coin, symbolOf } from '../components/MoneyFlow';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import { ApiRequestError, apiErrorMessage, fetchSent, fetchTrace, type Sent, type TraceResponse } from '../lib/api';
@@ -12,7 +13,7 @@ import { formatUsd, niceDay, shortId, utcTime } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { endText, reportText } from '../lib/report';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 const MOST = 5;
 const FIRST = [
@@ -218,7 +219,7 @@ function Case({ wallet }: { wallet: string }) {
 }
 
 export default function HackedPage() {
-  usePageMeta('I’ve been hacked · Just Another Explorer', 'What to do first, where the money went, and a report for exchanges and the police.');
+  usePage('/hacked');
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const [text, setText] = useState(id);
@@ -268,6 +269,7 @@ export default function HackedPage() {
         </form>
       </div>
       {id && <Case key={id} wallet={id} />}
+      <PageNotes path="/hacked" />
     </PageTransition>
   );
 }

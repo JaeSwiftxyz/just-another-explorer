@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import { fetchCity, fetchNetwork, fetchWhales, type Whale } from '../lib/api';
 import { addBus, addLimo, HEIGHT, hit, newCity, PLACE_INFO, PLACES, skyFor, SKY_WORDS, step, WORLD, type CityBlock, type Hit, type Place } from '../lib/city';
@@ -9,7 +10,7 @@ import { formatCompact, formatUsd } from '../lib/format';
 import { stillMotion } from '../lib/motion';
 import { cardFonts } from '../lib/tradeCard';
 import { useFetch } from '../lib/useFetch';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 import { whaleLine } from '../lib/whales';
 
 const BUS_EVERY = 5000;
@@ -70,7 +71,7 @@ function Card({ found, whales, close }: { found: NonNullable<Hit>; whales: Whale
 }
 
 export default function CityPage() {
-  usePageMeta('Just Another Solana City · Just Another Explorer', 'Solana as a living street. Every bus is a real block, every person is a real transaction, and limos carry the whales.');
+  usePage('/city');
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const city = useRef(newCity());
@@ -262,6 +263,7 @@ export default function CityPage() {
           </dl>
         </section>
       </div>
+      <PageNotes path="/city" />
     </PageTransition>
   );
 }

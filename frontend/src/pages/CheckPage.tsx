@@ -3,12 +3,13 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import FlagList from '../components/FlagList';
 import MoneyFlow, { symbolOf } from '../components/MoneyFlow';
+import PageNotes from '../components/PageNotes';
 import PageTransition from '../components/PageTransition';
 import { ApiRequestError, apiErrorMessage, precheck, type PrecheckResponse } from '../lib/api';
 import { formatUsd, shortId } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { item, stagger } from '../lib/stagger';
-import { usePageMeta } from '../lib/usePageMeta';
+import { usePage } from '../lib/usePageMeta';
 
 // made-up and unsigned: they borrow a well-known exchange wallet so the preview has a real balance to work with
 const EXAMPLES = [
@@ -68,7 +69,7 @@ export function CheckResult({ result }: { result: PrecheckResponse }) {
 }
 
 export default function CheckPage() {
-  usePageMeta('Check before you sign · Just Another Explorer', 'Paste an unsigned Solana transaction and see in plain English what it would do.');
+  usePage('/check');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PrecheckResponse | null>(null);
@@ -129,6 +130,7 @@ export default function CheckPage() {
         </p>
       )}
       {result && <CheckResult result={result} />}
+      <PageNotes path="/check" />
     </PageTransition>
   );
 }
