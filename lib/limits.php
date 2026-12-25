@@ -24,6 +24,9 @@ const LIMITS = [
     'stake' => ['rate' => 120.0, 'burst' => 30, 'window' => 3600],
     'trace' => ['rate' => 12.0, 'burst' => 8, 'window' => 3600],
     'life' => ['rate' => 30.0, 'burst' => 15, 'window' => 3600],
+    // reading a whole wallet costs node credits, so there is also one shared bucket for everybody
+    'lap' => ['rate' => 10.0, 'burst' => 10, 'window' => 3600],
+    'lap-all' => ['rate' => 60.0, 'burst' => 60, 'window' => 3600],
     'portfolio' => ['rate' => 30.0, 'burst' => 20, 'window' => 3600],
 ];
 

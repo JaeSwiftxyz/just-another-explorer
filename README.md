@@ -7,13 +7,15 @@ Every transaction on Solana is public, but that doesn't mean you can read it. Op
 
 Transactions are the heart of it. Just Another Explorer writes a short explanation of who sent what, who received it and what it cost, with every wallet and token clickable. If you're new to crypto, press "Explain like I'm new" and it rewrites the explanation in everyday words, explaining terms as it goes. Below that, an animated money flow shows tokens moving from one wallet to another, so you can follow a swap at a glance. You can also see what the amounts were worth when the transaction happened, next to what they're worth today. Press replay to watch the whole transaction full screen, one transfer at a time, with the wallet's balance changing as the coins land.
 
-Need proof you paid? Every transaction has a paper-style receipt you can print or save as a PDF.
+Need proof you paid? Every transaction has a paper-style receipt you can print, save as a PDF or download as a GIF of it printing.
 
 You can also look before you sign. Paste an unsigned transaction and Just Another Explorer runs it without sending it, then tells you what would leave your wallet and what to be wary of, such as a request that hands over control of your account. It never calls a transaction safe, because a preview can't promise that.
 
 When a transaction fails, most explorers leave you with an error code. Just Another Explorer looks at the error and tells you the likely reason, such as the price moving too far or not having enough SOL, then suggests what to try next. It also points out common warning signs, including tiny "dust" transfers, links hidden in memos, unverified tokens and look-alike addresses designed to trick you into sending money to the wrong place.
 
 Look up any wallet and you'll see its SOL balance, its tokens, an estimated total value and its recent activity, described in plain English. The wallet check shows whether another address has permission to spend its tokens, and whether any SOL is locked up in empty token accounts that could be reclaimed. A wallet story shows how old it is, how many transactions it has made and its biggest recent receipt. You can also create a 30-day recap with activity, swaps, fees and biggest move, save it as an image to share, and see a map of the wallets it deals with. There's a year in review too.
+
+Every wallet also gets two 15 second films. Victory Lap shows its best moments and Walk of Shame shows its worst, with music and moving charts, all made from its real history. Your own browser draws the film and turns it into a video you can download and share.
 
 Full history goes back to a wallet's first day. Filter it by swaps, payments in, payments out or failures, by date, by token or by the other wallet, then download the result as a CSV for a spreadsheet. If a wallet has staked SOL, you can see which validators hold it, whether it's earning, and what it earned in recent epochs. Names ending in .sns work in search and the wallet tools too.
 
@@ -40,7 +42,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 - A 1000x badge and profit/loss on 1000x trades in wallet history
 - A full-screen replay, one real transfer at a time, with the wallet's balance changing as coins land
 - Check before you sign: paste an unsigned transaction and see what it would do
-- A paper-style receipt to print or save as a PDF
+- A paper-style receipt to print, save as a PDF or download as a GIF
 - A one-line summary, then a tick list of what the data confirms and flags, each with its own "Explain this" note
 - The full plain-English explanation, plus an "Explain like I'm new" version
 - An animated money flow showing who sent what to whom
@@ -64,6 +66,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 - Live mode: new transactions and coins appear as they happen
 - Profit and loss by token, from the newest 400 transactions
 - A year in review
+- Victory Lap and Walk of Shame: two 15 second films of a wallet's best and worst moments, to download as a video
 - Ask this wallet: questions in plain words, answered from its transactions
 - Time machine: what it held on any day
 - A weekly summary, with anything odd pointed out
@@ -143,7 +146,7 @@ All optional, set as environment variables for PHP.
 | `SX_ALERTS` | folder for alert subscriptions, writable by PHP and outside the web root |
 | `SX_CACHE` | cache folder, `data/cache` by default |
 
-Wallet alerts need `php alerts-worker.php` to run about every 30 seconds, as the same user as PHP, from a timer such as systemd. Full history, profit and loss, holder links, asking a wallet, the time machine, the weekly summary, following stolen money, token life stories and parts of the year in review need a [Helius](https://www.helius.dev) address in `SX_RPC_URL`.
+Wallet alerts need `php alerts-worker.php` to run about every 30 seconds, as the same user as PHP, from a timer such as systemd. Full history, profit and loss, holder links, asking a wallet, the time machine, the weekly summary, the wallet films, following stolen money, token life stories and parts of the year in review need a [Helius](https://www.helius.dev) address in `SX_RPC_URL`.
 
 The model name is set in `lib/explain.php`. Keep keys out of the web root and out of git.
 

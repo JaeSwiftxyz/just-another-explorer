@@ -14,6 +14,8 @@ export function apiErrorMessage(code: string, status: number): string {
   switch (code) {
     case 'rate-limited':
       return 'Too many lookups just now. Wait a minute and try again.';
+    case 'lap-busy':
+      return 'A lot of films are being made right now. Try again in a few minutes.';
     case 'not-found':
       return 'Nothing on Solana matches that. Check the id is complete.';
     case 'not-a-transaction':
@@ -640,6 +642,63 @@ export interface YearResponse {
   biggest: { signature: string; usd: number; amount: string; symbol: string; time: number } | null;
 }
 export const fetchYear = (id: string) => request<YearResponse>(`/api/address/${encodeURIComponent(id)}/year`);
+
+export interface LapFlip {
+  cost: number;
+  got: number;
+  from: number;
+  t: number;
+  line: [number, number][] | null;
+}
+interface PerpsDay {
+  day: number;
+  usd: number;
+  pnls: number[];
+}
+/** What a wallet's two films are made from. Days are counted from 1 January 1970, in UTC. */
+export interface LapFacts {
+  ok: true;
+  done: true;
+  name: string;
+  tx_count: number;
+  complete: boolean;
+  failed: number;
+  fees_sol: string;
+  first_day: number;
+  last_day: number;
+  active: number;
+  streak: number;
+  gap: number;
+  busiest: { day: number; count: number };
+  days_from: number;
+  days: number[];
+  swaps: number;
+  coins: number;
+  perps: {
+    closes: number;
+    wins: number;
+    volume: number;
+    fees: number;
+    win_run: number[];
+    loss_run: number[];
+    loss_day: boolean;
+    best_day: PerpsDay | null;
+    worst_day: PerpsDay | null;
+    liquidations: [string, string, number][];
+  } | null;
+  perps_read: boolean;
+  best: LapFlip | null;
+  worst: LapFlip | null;
+  early: { mint: string; symbol: string; sold: number; now: number; missed: number; t: number; line: [number, number][] | null } | null;
+  made: number;
+}
+export interface LapProgress {
+  ok: true;
+  done: false;
+  read: number;
+  stage: 'history' | 'perps' | 'prices';
+}
+export const fetchLap = (id: string) => request<LapFacts | LapProgress>(`/api/address/${encodeURIComponent(id)}/lap`);
 
 export interface HolderLink {
   a: string;

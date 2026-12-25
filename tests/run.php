@@ -89,7 +89,7 @@ $GLOBALS['sx_history_fetcher'] = static fn(string $url): ?array => [];
 const SIG = '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW';
 const ADDR = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
 
-foreach (['solana', 'rpc', 'facts', 'limits', 'explain', 'routes', 'meta', 'logo', 'logos', 'validators', 'api', 'share', 'cards', 'known', 'extras', 'home', 'app', 'insight', 'visual', 'care', 'checklist', 'learn', 'story', 'swap', 'nfts', 'perps', 'live', 'pnl', 'precheck', 'alerts', 'ledger', 'clean', 'market', 'past', 'names', 'stake'] as $module) {
+foreach (['solana', 'rpc', 'facts', 'limits', 'explain', 'routes', 'meta', 'logo', 'logos', 'validators', 'api', 'share', 'cards', 'known', 'extras', 'home', 'app', 'insight', 'visual', 'care', 'checklist', 'learn', 'story', 'swap', 'nfts', 'perps', 'live', 'pnl', 'precheck', 'alerts', 'ledger', 'clean', 'market', 'past', 'names', 'stake', 'lap'] as $module) {
     $file = __DIR__ . '/../lib/' . $module . '.php';
     if (is_file($file)) {
         require_once $file;

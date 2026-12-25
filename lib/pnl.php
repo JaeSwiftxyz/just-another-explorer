@@ -77,8 +77,9 @@ function price_near(array $prices, string $mint, int $time): ?float
 /**
  * Average-cost profit and loss per token. Only units bought in the trades we can see have a known cost;
  * anything sold beyond those, or received for nothing, is flagged instead of guessed.
+ * $sales collects every single sale, with the share of it whose cost is known.
  */
-function pnl_book(array $trades, array $prices): array
+function pnl_book(array $trades, array $prices, array &$sales = []): array
 {
     $quote = fn($mint) => $mint === SOL_MINT || in_array($mint, PNL_DOLLARS, true);
     $usd = function (array $side, int $t) use ($prices): ?float {
@@ -92,7 +93,7 @@ function pnl_book(array $trades, array $prices): array
         }
         return $sum;
     };
-    $book = [];
+    $book = $since = [];
     foreach ($trades as $trade) {
         $tokens = [];
         foreach (['in', 'out'] as $side) {
@@ -117,6 +118,8 @@ function pnl_book(array $trades, array $prices): array
                     if ($money === null) {
                         $row['partial'] = true;
                     } else {
+                        // a position starts when the first units arrive after it was empty
+                        $since[$mint] = $row['units'] > $amount * 1e-6 ? $since[$mint] : $trade['t'];
                         $row['units'] += $amount;
                         $row['cost'] += $money;
                         $row['spent'] += $money;
@@ -126,6 +129,7 @@ function pnl_book(array $trades, array $prices): array
                     $cost = $row['units'] > 0 ? $row['cost'] * $known / $row['units'] : 0.0;
                     if ($isTrade && $money !== null) {
                         $row['realized'] += $money * $known / $amount - $cost;
+                        $sales[] = ['mint' => (string) $mint, 't' => $trade['t'], 'from' => $since[$mint] ?? $trade['t'], 'amount' => $amount, 'got' => $money, 'cost' => $cost, 'known' => $known / $amount];
                     }
                     if ($isTrade && ($money === null || $known < $amount * 0.999)) {
                         $row['partial'] = true;

@@ -11,6 +11,7 @@ import ComparePage from './pages/ComparePage';
 import HackedPage from './pages/HackedPage';
 import HistoryPage from './pages/HistoryPage';
 import HomePage from './pages/HomePage';
+import LapPage from './pages/LapPage';
 import LearnPage from './pages/LearnPage';
 import NetworkPage from './pages/NetworkPage';
 import ReceiptPage from './pages/ReceiptPage';
@@ -46,6 +47,8 @@ function AppRoutes() {
         <Route path="/tx/:id" element={<TxPage />} />
         <Route path="/address/:id" element={<AddressPage />} />
         <Route path="/address/:id/history" element={<HistoryPage />} />
+        <Route path="/address/:id/victory-lap" element={<LapPage mode="hype" />} />
+        <Route path="/address/:id/walk-of-shame" element={<LapPage mode="roast" />} />
         <Route path="/block/:slot" element={<BlockPage />} />
         <Route path="/swap" element={<SwapPage />} />
         <Route path="/network" element={<NetworkPage />} />

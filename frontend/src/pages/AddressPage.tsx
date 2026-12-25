@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import AskWallet from '../components/AskWallet';
 import ErrorPanel from '../components/ErrorPanel';
 import Fields from '../components/Fields';
+import LapButtons from '../components/LapButtons';
 import LiveWallet from '../components/LiveWallet';
 import MoneyTrail from '../components/MoneyTrail';
 import Counterparties from '../components/Counterparties';
@@ -85,6 +86,7 @@ function Facts({ address, refresh }: { address: AddressResponse; refresh: () => 
         </p>
       )}
       {(label !== shortId(address.id) || !!ownName.data?.name) && <p className="mono small muted full-address">{address.id}</p>}
+      {!address.executable && <LapButtons address={address.id} />}
       {!address.executable && <TrailBar address={address.id} label={label} />}
       <div className="stats wallet-stats">
         {portfolio !== null && (

@@ -183,6 +183,8 @@ function og_meta_tags(array $route, array $server): string
         'clean' => ['Clean my wallet', 'Get back SOL locked in empty token accounts and remove old spending permissions.'],
         'hacked' => ['I’ve been hacked', 'What to do first, where the money went, and a report for exchanges and the police.'],
         'whales' => ['Whale feed', 'The biggest Solana transfers as they happen, in plain English.'],
+        'victory-lap' => ['Victory lap', 'The best moments of a Solana wallet, turned into a 15 second film.'],
+        'walk-of-shame' => ['Walk of shame', 'The worst moments of a Solana wallet, turned into a 15 second film.'],
         'receipt' => ['Payment receipt', 'A printable receipt for a Solana payment, checked against the blockchain.'],
     ];
     if (isset($tools[$type])) {

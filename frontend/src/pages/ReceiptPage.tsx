@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ErrorPanel from '../components/ErrorPanel';
 import PageTransition from '../components/PageTransition';
@@ -7,6 +7,7 @@ import { fetchTx, type TxResponse } from '../lib/api';
 import { shortId, utcTime } from '../lib/format';
 import { useNicknames } from '../lib/nicknames';
 import { bars, receiptOf, type ReceiptLine } from '../lib/receipt';
+import { receiptGif } from '../lib/receiptGif';
 import { useFetch } from '../lib/useFetch';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -91,11 +92,30 @@ function Paper({ tx }: { tx: TxResponse }) {
 function Printer({ tx }: { tx: TxResponse }) {
   const [run, setRun] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [gif, setGif] = useState<'idle' | 'making' | 'failed'>('idle');
+  const feed = useRef<HTMLDivElement>(null);
+  const saveGif = async () => {
+    setGif('making');
+    await new Promise((done) => setTimeout(done, 50)); // let the button say so before the work starts
+    try {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await receiptGif(feed.current!.querySelector<HTMLElement>('.paper')!));
+      link.download = `receipt-${tx.id.slice(0, 8)}.gif`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      setGif('idle');
+    } catch {
+      setGif('failed');
+    }
+  };
   return (
     <>
       <div className="receipt-tools no-print">
         <button type="button" className="button primary" onClick={() => window.print()}>
           Print or save as PDF
+        </button>
+        <button type="button" className="button" disabled={gif === 'making'} onClick={() => void saveGif()}>
+          {gif === 'making' ? 'Making the GIF…' : gif === 'failed' ? 'GIF failed, try again' : 'Download as GIF'}
         </button>
         <button type="button" className="button" onClick={() => void navigator.clipboard.writeText(window.location.href).then(() => setCopied(true))}>
           {copied ? 'Link copied' : 'Copy link'}
@@ -111,7 +131,7 @@ function Printer({ tx }: { tx: TxResponse }) {
         <div className="printer-slot no-print" aria-hidden="true">
           <span />
         </div>
-        <div className="printer-feed">
+        <div className="printer-feed" ref={feed}>
           <div key={run} className="printer-paper">
             <Paper tx={tx} />
           </div>

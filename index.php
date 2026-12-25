@@ -37,6 +37,7 @@ require_once __DIR__ . '/lib/market.php';
 require_once __DIR__ . '/lib/past.php';
 require_once __DIR__ . '/lib/names.php';
 require_once __DIR__ . '/lib/stake.php';
+require_once __DIR__ . '/lib/lap.php';
 
 function client_ip(): string
 {
@@ -140,6 +141,7 @@ switch ($route['type']) {
     case 'api_past':
     case 'api_stake':
     case 'api_name':
+    case 'api_lap':
     case 'api_resolve':
         $res = match ($route['type']) {
             'api_at' => api_at($route['id'], (string) ($_GET['date'] ?? ''), client_ip()),
@@ -152,6 +154,7 @@ switch ($route['type']) {
             'api_past' => api_past($route['id'], $_GET, client_ip()),
             'api_stake' => api_stake($route['id'], client_ip()),
             'api_name' => api_wallet_name($route['id'], client_ip()),
+            'api_lap' => api_lap($route['id'], client_ip()),
             'api_resolve' => api_name($route['id'], client_ip()),
             default => api_whales((int) ($_GET['min'] ?? WHALE_FLOORS[0])),
         };

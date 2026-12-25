@@ -15,6 +15,13 @@
 }
 
 @font-face {
+  font-family: "Archivo Black";
+  src: url("/fonts/archivo-black.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "IBM Plex Mono";
   src: url("/fonts/plex-mono-400.woff2") format("woff2");
   font-weight: 400;
@@ -613,6 +620,8 @@ body {
   filter: var(--glow-filter, none);
   animation: var(--glow-anim, none);
 }
+/* the beam is a box: fade its left and bottom sides so they never show as lines */
+[data-style="linear"] .bg-fx { mask-image: linear-gradient(#000 25%, transparent 57%), linear-gradient(90deg, transparent 34%, #000 60%); mask-composite: intersect; }
 @keyframes blob { to { transform: translate3d(-4%, 3%, 0) scale(1.06); } }
 
 h1, h2, h3 { line-height: 1.12; margin: 0 0 .5em; font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; }
@@ -2015,3 +2024,29 @@ a.compare-name:hover { text-decoration: underline; }
   .report-card { box-shadow: none !important; border: 0 !important; background: none !important; padding: 0; }
   .report { max-height: none; overflow: visible; background: none; color: #000; padding: 0; }
 }
+
+/* the two wallet films */
+.lap-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; }
+.lap-button { --tint: #10b981; --tint-ink: #a7f3d0; display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--tint-ink); background: color-mix(in srgb, var(--tint) 20%, var(--bg)); border: 1px solid color-mix(in srgb, var(--tint) 46%, transparent); }
+.lap-button.roast { --tint: #f43f5e; --tint-ink: #fecdd3; }
+[data-mode="light"] .lap-button { --tint-ink: #065f46; background: color-mix(in srgb, var(--tint) 16%, var(--bg)); }
+[data-mode="light"] .lap-button.roast { --tint-ink: #9f1239; }
+.lap-button svg { width: 11px; height: 12px; fill: currentColor; transition: transform .2s ease; }
+.lap-button:hover svg { transform: translateX(2px); }
+.lap-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+.lap-head h1, .lap-head p { margin: 0; }
+.lap-stage { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #08090d; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.lap-stage canvas { display: block; width: 100%; height: 100%; }
+.lap-play { position: absolute; inset: 0; width: 100%; display: grid; place-items: center; border: 0; background: rgba(8, 9, 13, .34); color: #fff; cursor: pointer; }
+.lap-play span { display: grid; place-items: center; width: clamp(64px, 11vw, 108px); aspect-ratio: 1; border-radius: 50%; background: var(--lap); color: #08090d; transition: transform .2s ease; }
+.lap-play:hover span { transform: scale(1.06); }
+.lap-play svg { width: 36%; fill: currentColor; margin-left: 8%; }
+.lap-play.on { background: none; } .lap-play.on span { visibility: hidden; }
+.lap-play:focus-visible { outline: 3px solid var(--lap); outline-offset: -6px; }
+.lap-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; color: #e6e9ef; }
+.lap-wait strong { font: 400 clamp(26px, 6vw, 60px)/1 "Archivo Black", var(--font-display); letter-spacing: -.035em; color: var(--lap); font-variant-numeric: tabular-nums; }
+.lap-wait p { margin: 0; }
+.lap-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 14px; }
+.lap-actions a, .lap-head a { text-decoration: none; }
+.lap-actions .button { font-size: 13.5px; }
+.lap-notes { max-width: 74ch; }

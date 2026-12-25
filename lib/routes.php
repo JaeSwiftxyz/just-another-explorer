@@ -75,7 +75,7 @@ function route_for(string $uri): array
     if (preg_match('#^/api/address/([^/]+)/(live|pnl|year)$#', $path, $match)) {
         return ['type' => 'api_' . $match[2], 'id' => $match[1]];
     }
-    if (preg_match('#^/api/address/([^/]+)/(ask|at|week|sent|clean|past|stake|name)$#', $path, $match)) {
+    if (preg_match('#^/api/address/([^/]+)/(ask|at|week|sent|clean|past|stake|name|lap)$#', $path, $match)) {
         return ['type' => 'api_' . $match[2], 'id' => $match[1]];
     }
     if (preg_match('#^/api/trace/([^/]+/[^/]+)$#', $path, $match)) {
@@ -139,6 +139,9 @@ function route_for(string $uri): array
     }
     if (preg_match('#^/address/([^/]+)/history$#', $path, $match) && sol_detect($match[1])['type'] === 'address') {
         return ['type' => 'address', 'id' => $match[1]];
+    }
+    if (preg_match('#^/address/([^/]+)/(victory-lap|walk-of-shame)$#', $path, $match) && sol_detect($match[1])['type'] === 'address') {
+        return ['type' => $match[2], 'id' => $match[1]];
     }
     if ($path === '/network') {
         return ['type' => 'network', 'id' => ''];
