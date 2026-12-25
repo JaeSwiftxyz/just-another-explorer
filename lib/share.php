@@ -184,6 +184,7 @@ function og_meta_tags(array $route, array $server): string
         'hacked' => ['I’ve been hacked', 'What to do first, where the money went, and a report for exchanges and the police.'],
         'whales' => ['Whale feed', 'The biggest Solana transfers as they happen, in plain English.'],
         'stocks' => ['Stock tokens, explained', 'What you really own when you buy a stock on Solana, and how far its price is from the real share.'],
+        'city' => ['Just Another Solana City', 'Solana as a living street. Every bus is a real block, every person is a real transaction, and limos carry the whales.'],
         'card' => ['Just Another Trading Card', 'Turn any Solana wallet into a trading card made from its real history, then play it against another.'],
         'victory-lap' => ['Victory lap', 'The best moments of a Solana wallet, turned into a 15 second film.'],
         'walk-of-shame' => ['Walk of shame', 'The worst moments of a Solana wallet, turned into a 15 second film.'],

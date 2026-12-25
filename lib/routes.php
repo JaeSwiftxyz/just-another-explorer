@@ -90,6 +90,9 @@ function route_for(string $uri): array
     if ($path === '/api/clean') {
         return ['type' => 'api_clean_build', 'id' => ''];
     }
+    if ($path === '/api/city') {
+        return ['type' => 'api_city', 'id' => ''];
+    }
     if ($path === '/api/stocks') {
         return ['type' => 'api_stocks', 'id' => ''];
     }
@@ -152,7 +155,7 @@ function route_for(string $uri): array
     if ($path === '/check') {
         return ['type' => 'check', 'id' => ''];
     }
-    if (preg_match('#^/(scam-check|clean|hacked|whales|stocks|card)(/|$)#', $path, $match)) {
+    if (preg_match('#^/(scam-check|clean|hacked|whales|stocks|card|city)(/|$)#', $path, $match)) {
         return ['type' => $match[1], 'id' => ''];
     }
     if (preg_match('#^/receipt/([^/]+)$#', $path, $match) && sol_detect($match[1])['type'] === 'tx') {

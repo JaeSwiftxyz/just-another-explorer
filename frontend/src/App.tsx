@@ -6,6 +6,7 @@ import PageTransition from './components/PageTransition';
 import AddressPage from './pages/AddressPage';
 import BlockPage from './pages/BlockPage';
 import CardPage from './pages/CardPage';
+import CityPage from './pages/CityPage';
 import CheckPage from './pages/CheckPage';
 import CleanPage from './pages/CleanPage';
 import ComparePage from './pages/ComparePage';
@@ -60,6 +61,7 @@ function AppRoutes() {
         <Route path="/watchlist" element={<WatchlistPage />} />
         <Route path="/check" element={<CheckPage />} />
         <Route path="/compare/:a?/:b?" element={<ComparePage />} />
+        <Route path="/city" element={<CityPage />} />
         <Route path="/card/:a?/:b?" element={<CardPage />} />
         <Route path="/scam-check/:id?" element={<ScamPage />} />
         <Route path="/clean/:id?" element={<CleanPage />} />
@@ -94,6 +96,7 @@ export default function App() {
               <Link to="/whales">Whale feed</Link>
               <Link to="/stocks">Stock tokens</Link>
               <Link to="/card">Trading cards</Link>
+              <Link to="/city">Solana City</Link>
               <Link to="/compare">Compare wallets</Link>
               <Link to="/watchlist">Alerts</Link>
             </nav>

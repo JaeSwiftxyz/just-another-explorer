@@ -31,6 +31,10 @@ If you're not sure about something, paste it into the scam check: a token, a wal
 
 Every token has its own page with its price, market cap, supply and holder count, plus charts running from the last 24 hours to the past year. Safety checks tell you whether more tokens can be created, whether your tokens could be frozen, and whether the token is on a verified list. If the token is a stock, such as Nvidia or SpaceX, it says who issued it, what you really own and how far the price is from the real share. You can also see how much the ten biggest holders own, which helps you judge how easily a few wallets could move the price. Its life story plays back the launch, first buyers, peak and worst fall. The holder map draws the biggest holders as bubbles and can link the ones that have paid each other.
 
+Just Another Solana City is the network as a living street. Every bus is a real block, every person is a real transaction, and they get off at the kind of app they used: the Meme Market, the Exchange, the Casino, the Post Office. Failed transactions get turned away at the door, whales go by in limos, and it rains when too much is failing. Tap anybody to open their transaction.
+
+![A cartoon street at night: red double-decker buses with Solana block numbers, people walking to the Exchange and the Casino, and a whale in a limo](media/solana-city.gif)
+
 Just Another Explorer also shows you Solana itself, live. Watch new blocks arrive, see how many transactions the network is handling each second, and check how long is left in the current epoch. Explore the validators that keep Solana running, sort and filter them, and spin a globe showing where they are in the world. The homepage also features trending verified tokens and a transaction of the day, and the whale feed describes the biggest transfers in plain English as they happen.
 
 You can make it your own, too. Give wallets private nicknames like "Trading Wallet" or "Cold wallet", and add wallets, tokens and validators to a watchlist that shows what's new with your wallets and tokens since your last visit. Turn on alerts and your browser tells you when a watched wallet moves money, or when one of its perps trades gets close to liquidation. There are five themes, each in light and dark, and a Learn hub with 40 short guides about Solana itself: how it works, its history, tokens and trading, fees, staying safe, and how to read the explorer. The guides have diagrams, labelled screenshots, small calculators, live examples, a glossary and search. You can also add it to your phone's home screen like an app.
@@ -93,6 +97,7 @@ Just Another Explorer is free and there's no account to create. Your nicknames, 
 **Tokens and network**
 - Price charts from 24 hours to a year, safety checks, top holders and a holder map
 - A token's life story, from launch to today
+- Just Another Solana City: blocks as buses, transactions as people, whales in limos, and weather that follows the failure rate
 - Stock tokens, explained: what each issuer gives you, and each token's price against the real share
 - A whale feed in plain English
 - Price sparklines on trending tokens, and search from anywhere with ⌘K or Ctrl K

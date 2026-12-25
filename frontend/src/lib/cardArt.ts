@@ -4,7 +4,7 @@ export type Animal = 'whale' | 'cat' | 'robot' | 'bull' | 'fox' | 'magpie' | 'ow
 type Ctx = CanvasRenderingContext2D;
 
 export const INK = '#12141a';
-const pen = (ctx: Ctx, t: number) => ({
+export const pen = (ctx: Ctx, t: number) => ({
   c: (x: number, y: number, r: number, fill: string) => {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 7);

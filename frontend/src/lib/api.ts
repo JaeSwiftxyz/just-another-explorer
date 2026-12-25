@@ -1,3 +1,4 @@
+import type { CityBlock } from './city';
 export class ApiRequestError extends Error {
   status: number;
   code: string;
@@ -366,6 +367,7 @@ export interface Stock {
   volume: number;
   liquidity: number;
 }
+export const fetchCity = () => request<{ ok: true } & CityBlock>('/api/city');
 export const fetchStocks = () => request<{ ok: true; stocks: Stock[] }>('/api/stocks');
 
 export interface NetworkResponse {
